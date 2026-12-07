@@ -27,6 +27,11 @@ window.WEDDING_CONFIG = {
     youtubeId: "o_1aF54DO60",
     // Ưu tiên 3: Nhạc không lời dự phòng nếu máy không kết nối được YouTube
     fallbackUrl: "https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3",
+    // Nhạc quẩy khi bấm nút "🕺 Quẩy" trong Sảnh tiệc online
+    partyTitle: "Lên Nóc Nhà (Nonstop Remix — Lương Gia Huy)",
+    partyUrl: "./assets/audio/len-noc-nha.mp3",
+    partyYoutubeId: "nT3qLMernNo",
+    partyStartSeconds: 18,
   },
 
   // 3. THÔNG TIN CẶP ĐÔI & NGÀY CƯỚI

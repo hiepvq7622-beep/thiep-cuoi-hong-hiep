@@ -207,14 +207,12 @@ window.WeddingHallArt = (function () {
          </g>`
       : "";
 
-    // Champagne glass when toasting
-    const glass = opts.toast
-      ? `<g transform="translate(79 36)">
-           <path d="M-4.5 -10 L4.5 -10 L2.5 2 L-2.5 2 Z" fill="#ffe999" stroke="#fff8e1" stroke-width="1.2" />
-           <line x1="0" y1="2" x2="0" y2="9" stroke="#fff8e1" stroke-width="1.4" />
-           <line x1="-3.5" y1="9" x2="3.5" y2="9" stroke="#fff8e1" stroke-width="1.4" />
-         </g>`
-      : "";
+    // Champagne glass (luôn sẵn trong SVG, chỉ hiện khi có class .av--toast -> không cần vẽ lại DOM!)
+    const glass = `<g class="av-glass" transform="translate(79 36)">
+         <path d="M-4.5 -10 L4.5 -10 L2.5 2 L-2.5 2 Z" fill="#ffe999" stroke="#fff8e1" stroke-width="1.2" />
+         <line x1="0" y1="2" x2="0" y2="9" stroke="#fff8e1" stroke-width="1.4" />
+         <line x1="-3.5" y1="9" x2="3.5" y2="9" stroke="#fff8e1" stroke-width="1.4" />
+       </g>`;
 
     // Articulated arms (bride has white puff shoulder + skin arm)
     const armStroke = isBride ? skin : c1;
@@ -226,7 +224,7 @@ window.WeddingHallArt = (function () {
       </g>
     `;
 
-    const rightArmRaised = opts.wave || opts.toast;
+    const rightArmRaised = opts.wave || opts.toast || opts.seated;
     const rightArm = rightArmRaised
       ? `
         <g class="av-arm-r av-wave-arm">

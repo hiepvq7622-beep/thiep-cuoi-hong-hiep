@@ -162,13 +162,16 @@
     btn.addEventListener("click", () => window.WeddingLightbox.open(Number(btn.dataset.albumIdx)));
   });
 
-  // 6. Background Music (Ưu tiên MP3 nội bộ -> YouTube "Young and Beautiful" -> Nhạc dự phòng) & Opening Envelope
+  // 6. Background Music (Young and Beautiful + Nhạc Quẩy "Lên Nóc Nhà") & Opening Envelope
   let audio = null;
+  let partyAudio = null;
   let ytPlayer = null;
   let ytReady = false;
-  let ytPendingPlay = false;
+  let ytPendingVideo = null; // { id, startSeconds, title, volume }
   let usingYouTube = false;
   let isPlaying = false;
+  let inPartyMusic = false;
+  let wasPlayingBeforeParty = true;
   const musicBtn = document.getElementById("btn-music");
 
   function setMusicState(playing) {
@@ -195,23 +198,23 @@
       .catch(() => setMusicState(false));
   }
 
-  function ensureYouTubePlayer() {
-    if (!cfg.music?.youtubeId) return;
+  function playYouTubeVideo(videoId, { startSeconds = 0, title = "", volume = 55 } = {}) {
+    if (!videoId) return;
+    usingYouTube = true;
+
     if (ytPlayer) {
       if (ytReady) {
-        ytPlayer.setVolume(55);
-        ytPlayer.playVideo();
-        usingYouTube = true;
+        ytPlayer.setVolume(volume);
+        ytPlayer.loadVideoById({ videoId, startSeconds });
         setMusicState(true);
-        window.showToast(`Đang phát nhạc nền: "${cfg.music.title}"`);
+        if (title) window.showToast(title);
       } else {
-        ytPendingPlay = true;
+        ytPendingVideo = { id: videoId, startSeconds, title, volume };
       }
       return;
     }
 
-    ytPendingPlay = true;
-    usingYouTube = true;
+    ytPendingVideo = { id: videoId, startSeconds, title, volume };
 
     let holder = document.getElementById("yt-bg-player");
     if (!holder) {
@@ -222,28 +225,33 @@
     }
 
     const createPlayer = () => {
+      const target = ytPendingVideo || { id: videoId, startSeconds, title, volume };
       ytPlayer = new window.YT.Player("yt-bg-player", {
         height: "1",
         width: "1",
-        videoId: cfg.music.youtubeId,
+        videoId: target.id,
         playerVars: {
           autoplay: 1,
           controls: 0,
+          start: target.startSeconds || 0,
           loop: 1,
-          playlist: cfg.music.youtubeId,
+          playlist: target.id,
           playsinline: 1,
           origin: window.location.origin,
         },
         events: {
           onReady: (e) => {
             ytReady = true;
-            e.target.setVolume(55);
-            if (ytPendingPlay) {
-              ytPendingPlay = false;
+            const cur = ytPendingVideo || target;
+            ytPendingVideo = null;
+            e.target.setVolume(cur.volume || 55);
+            if (cur.id !== target.id) {
+              e.target.loadVideoById({ videoId: cur.id, startSeconds: cur.startSeconds || 0 });
+            } else {
               e.target.playVideo();
-              setMusicState(true);
-              window.showToast(`Đang phát nhạc nền: "${cfg.music.title}"`);
             }
+            setMusicState(true);
+            if (cur.title) window.showToast(cur.title);
           },
           onStateChange: (e) => {
             if (e.data === window.YT.PlayerState.PLAYING) setMusicState(true);
@@ -251,8 +259,10 @@
             if (e.data === window.YT.PlayerState.ENDED) e.target.playVideo();
           },
           onError: () => {
-            usingYouTube = false;
-            playFallbackAudio();
+            if (!inPartyMusic) {
+              usingYouTube = false;
+              playFallbackAudio();
+            }
           },
         },
       });
@@ -272,15 +282,21 @@
 
   function startMusic() {
     if (!cfg.music?.enabled) return;
+    inPartyMusic = false;
+    if (partyAudio) {
+      partyAudio.pause();
+      partyAudio.currentTime = 0;
+    }
 
-    if (usingYouTube && ytPlayer && ytReady) {
-      ytPlayer.playVideo();
-      setMusicState(true);
-      window.showToast(`Đang phát nhạc nền: "${cfg.music.title}"`);
+    if (usingYouTube && ytPlayer && ytReady && cfg.music.youtubeId) {
+      playYouTubeVideo(cfg.music.youtubeId, {
+        startSeconds: 0,
+        title: `Đang phát nhạc nền: "${cfg.music.title}"`,
+        volume: 55,
+      });
       return;
     }
 
-    // Ưu tiên 1: Thử file MP3 nội bộ ./assets/audio/young-and-beautiful.mp3
     if (cfg.music.url) {
       fetch(cfg.music.url, { method: "HEAD" })
         .then((res) => {
@@ -296,23 +312,98 @@
               window.showToast(`Đang phát nhạc nền: "${cfg.music.title}"`);
             });
           }
-          // Chưa có file MP3 nội bộ -> phát trực tiếp YouTube "Young and Beautiful"
           if (cfg.music.youtubeId) {
-            ensureYouTubePlayer();
+            playYouTubeVideo(cfg.music.youtubeId, {
+              startSeconds: 0,
+              title: `Đang phát nhạc nền: "${cfg.music.title}"`,
+              volume: 55,
+            });
           } else {
             playFallbackAudio();
           }
         })
         .catch(() => {
-          if (cfg.music.youtubeId) ensureYouTubePlayer();
-          else playFallbackAudio();
+          if (cfg.music.youtubeId) {
+            playYouTubeVideo(cfg.music.youtubeId, {
+              startSeconds: 0,
+              title: `Đang phát nhạc nền: "${cfg.music.title}"`,
+              volume: 55,
+            });
+          } else {
+            playFallbackAudio();
+          }
         });
     } else if (cfg.music.youtubeId) {
-      ensureYouTubePlayer();
+      playYouTubeVideo(cfg.music.youtubeId, {
+        startSeconds: 0,
+        title: `Đang phát nhạc nền: "${cfg.music.title}"`,
+        volume: 55,
+      });
     } else {
       playFallbackAudio();
     }
   }
+
+  function startPartyMusic() {
+    if (!cfg.music?.enabled) return;
+    wasPlayingBeforeParty = isPlaying;
+    inPartyMusic = true;
+    if (audio) audio.pause();
+
+    const partyTitle = `🔥 Nhạc quẩy: "${cfg.music.partyTitle || "Lên Nóc Nhà"}"`;
+    const playPartyYT = () => {
+      if (cfg.music.partyYoutubeId) {
+        playYouTubeVideo(cfg.music.partyYoutubeId, {
+          startSeconds: cfg.music.partyStartSeconds || 0,
+          title: partyTitle,
+          volume: 78,
+        });
+      }
+    };
+
+    if (cfg.music.partyUrl) {
+      fetch(cfg.music.partyUrl, { method: "HEAD" })
+        .then((res) => {
+          if (res.ok) {
+            if (ytPlayer && ytReady) ytPlayer.pauseVideo();
+            if (!partyAudio) {
+              partyAudio = new Audio(cfg.music.partyUrl);
+              partyAudio.loop = true;
+              partyAudio.volume = 0.72;
+            }
+            return partyAudio.play().then(() => {
+              setMusicState(true);
+              window.showToast(partyTitle);
+            });
+          }
+          playPartyYT();
+        })
+        .catch(playPartyYT);
+    } else {
+      playPartyYT();
+    }
+  }
+
+  function stopPartyMusic() {
+    if (!inPartyMusic) return;
+    inPartyMusic = false;
+    if (partyAudio) {
+      partyAudio.pause();
+      partyAudio.currentTime = 0;
+    }
+    if (wasPlayingBeforeParty) {
+      startMusic();
+    } else {
+      if (ytPlayer && ytReady) ytPlayer.pauseVideo();
+      if (audio) audio.pause();
+      setMusicState(false);
+    }
+  }
+
+  window.WeddingMusic = {
+    startPartyMode: startPartyMusic,
+    stopPartyMode: stopPartyMusic,
+  };
 
   if (!cfg.music?.enabled) {
     musicBtn.style.display = "none";
@@ -321,6 +412,7 @@
       if (isPlaying) {
         if (usingYouTube && ytPlayer && ytReady) ytPlayer.pauseVideo();
         if (audio) audio.pause();
+        if (partyAudio) partyAudio.pause();
         setMusicState(false);
         window.showToast("Đã tắt nhạc nền");
       } else {

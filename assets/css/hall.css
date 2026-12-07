@@ -109,6 +109,14 @@
 }
 
 /* Toasting champagne glass */
+.av-glass {
+  display: none;
+}
+
+.av--toast .av-glass {
+  display: block;
+}
+
 .av--toast .av-wave-arm {
   transform-origin: 67px 78px;
   animation: avToast 0.65s ease-in-out infinite;
@@ -666,9 +674,12 @@
 .world {
   position: relative;
   transform-origin: 0 0;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   overflow: hidden;
   background: #23090b;
+}
+
+.world.is-zooming {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .world-bg {
@@ -912,13 +923,19 @@
   margin-bottom: 1px;
 }
 
-.seat-bub {
+.seat-bub-slot {
   position: absolute;
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
   margin-bottom: 4px;
   z-index: 30;
+  pointer-events: none;
+}
+
+.seat-bub {
+  position: relative;
+  margin-bottom: 0;
 }
 
 .seat-plus {
