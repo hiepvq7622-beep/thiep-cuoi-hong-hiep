@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#9b1a1e" />
+    <title>Hồng &amp; Hiệp | Thiệp Mời Cưới</title>
+    <meta name="description" content="Trân trọng kính mời bạn đến chung vui ngày trọng đại của Hồng & Hiệp — Chủ nhật, 17.01.2027." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Hồng &amp; Hiệp | Thiệp Mời Cưới — 17.01.2027" />
+    <meta property="og:description" content="Trân trọng kính mời bạn đến chung vui ngày trọng đại của Hồng & Hiệp (Chủ nhật, 17.01.2027 · tức 10/12 năm Bính Ngọ)." />
+    <meta property="og:image" content="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=85" />
+    <meta property="og:url" content="https://hiepvq7622-beep.github.io/thiep-cuoi-hong-hiep/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,400;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/css/style.css?v=13" />
+    <link rel="stylesheet" href="./assets/css/hall.css?v=13" />
+  </head>
+  <body class="no-scroll">
+    <!-- 1. OPENING ENVELOPE SPLASH -->
+    <div id="envelope-splash" class="envelope-splash" role="button" tabindex="0" aria-label="Chạm để mở thiệp mời cưới">
+      <div class="splash-meta">
+        <div class="splash-badge" id="splash-badge">Thiệp mời cưới</div>
+        <h1 class="splash-guest" id="splash-guest">Thiệp mời gửi tới Quý khách</h1>
+      </div>
+
+      <div class="envelope-stage" aria-hidden="true">
+        <div class="envelope-back"></div>
+        <div class="envelope-card">
+          <div class="envelope-card-kicker">Trân trọng kính mời</div>
+          <div class="envelope-card-names" id="splash-names">Hồng &amp; Hiệp</div>
+          <div class="envelope-card-date" id="splash-date">17.01.2027</div>
+        </div>
+        <div class="envelope-front"></div>
+        <div class="envelope-seal">囍</div>
+      </div>
+
+      <div class="splash-hint">Chạm để mở thiệp</div>
+    </div>
+
+    <!-- 2. STICKY HEADER -->
+    <header class="wp-head">
+      <a class="brand" href="#top" id="brand-monogram">
+        <span>H</span><span class="brand-xi">囍</span><span>H</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Điều hướng">
+        <a href="#loi-moi">Lời mời</a>
+        <a href="#chuyen-tinh">Chuyện tình</a>
+        <a href="#le-cuoi">Lễ cưới</a>
+        <a href="#album">Album</a>
+        <a href="#xac-nhan">Tham dự</a>
+        <a href="#luu-but">Lưu bút</a>
+        <a href="#mung-cuoi">Mừng cưới</a>
+      </nav>
+
+      <div class="head-actions">
+        <button type="button" class="live-pill" id="header-party-btn" data-open-party>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          Tiệc online
+        </button>
+        <button type="button" class="icon-btn" id="btn-share-card" title="Tạo ảnh báo hỷ" aria-label="Tạo ảnh báo hỷ">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <path d="M21 15l-5-5L5 21"></path>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-music" title="Bật/tắt nhạc nền" aria-label="Bật/tắt nhạc nền">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- 3. HERO -->
+      <section class="wp-hero">
+        <img id="hero-bg" class="hero-bg" src="" alt="Ảnh cưới cặp đôi" />
+        <div class="hero-scrim"></div>
+
+        <div class="wrap hero-inner">
+          <div class="hero-copy">
+            <div class="hero-badge" id="hero-badge">Thiệp mời cưới</div>
+            <h2 class="hero-title" id="hero-title">Hồng <em>và</em> Hiệp</h2>
+            <p class="hero-date" id="hero-date"></p>
+            <div class="hero-ctas">
+              <a href="#xac-nhan" class="btn btn-primary">Xác nhận tham dự</a>
+              <button type="button" class="btn btn-glass" id="hero-party-btn" data-open-party>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                Vào tiệc cưới online
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. LỜI MỜI & GIA ĐÌNH -->
+      <section id="loi-moi" class="section">
+        <div class="wrap">
+          <div class="invite-card">
+            <span class="section-kicker">Trân trọng kính mời</span>
+            <h2 class="invite-guest" id="invite-guest">Quý khách</h2>
+            <p class="invite-text" id="invite-message"></p>
+            <div class="ornament" aria-hidden="true">❖</div>
+          </div>
+
+          <div class="parents-grid" id="parents-grid"></div>
+          <div class="couple-grid" id="couple-grid"></div>
+        </div>
+      </section>
+
+      <!-- 5. CHUYỆN TÌNH -->
+      <section id="chuyen-tinh" class="section section-tinted">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="section-kicker">Hành trình bên nhau</span>
+            <h2 class="section-title">Chuyện tình của chúng mình</h2>
+            <p class="section-sub">Những dấu mốc nhỏ đã dẫn hai đứa tới ngày hôm nay.</p>
+          </div>
+          <div class="timeline" id="story-timeline"></div>
+        </div>
+      </section>
+
+      <!-- 6. LỊCH TRÌNH LỄ CƯỚI -->
+      <section id="le-cuoi" class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="section-kicker">Thời gian &amp; Địa điểm</span>
+            <h2 class="section-title">Lịch trình ngày vui</h2>
+            <p class="section-sub" id="schedule-date-sub"></p>
+          </div>
+          <div class="events-grid" id="events-grid"></div>
+
+          <div class="live-banner" id="party-promo-box">
+            <div>
+              <span class="section-kicker" style="margin-bottom: 4px">Trải nghiệm tương tác</span>
+              <h3>Tiệc cưới online</h3>
+              <p id="party-promo-desc"></p>
+            </div>
+            <button type="button" class="btn btn-primary" data-open-party>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              Vào tiệc cưới online
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. ALBUM ẢNH -->
+      <section id="album" class="section section-tinted">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="section-kicker">Khoảnh khắc</span>
+            <h2 class="section-title">Album ảnh cưới</h2>
+            <p class="section-sub">Chạm vào từng bức ảnh để xem trọn kích thước.</p>
+          </div>
+          <div class="album-grid" id="album-grid"></div>
+        </div>
+      </section>
+
+      <!-- 8. XÁC NHẬN THAM DỰ (RSVP) -->
+      <section id="xac-nhan" class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="section-kicker">RSVP</span>
+            <h2 class="section-title">Bạn sẽ đến chung vui chứ?</h2>
+            <p class="section-sub">Phản hồi của bạn giúp gia đình chúng mình đón tiếp chu đáo hơn.</p>
+          </div>
+
+          <div class="rsvp-card">
+            <form id="rsvp-form">
+              <div class="field">
+                <label>Tình trạng tham dự</label>
+                <div class="choice-group" data-choice="status">
+                  <button type="button" class="choice-btn is-active" data-value="Chắc chắn đến">Chắc chắn đến</button>
+                  <button type="button" class="choice-btn" data-value="Dự tiệc online">Dự tiệc online</button>
+                  <button type="button" class="choice-btn" data-value="Rất tiếc, không đến được">Tiếc quá, vắng mặt</button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="rsvp-name">Tên của bạn *</label>
+                  <input id="rsvp-name" class="input" type="text" required placeholder="Nhập tên của bạn..." />
+                </div>
+                <div class="field">
+                  <label>Khách của bên</label>
+                  <div class="choice-group two-col" data-choice="side">
+                    <button type="button" class="choice-btn is-active" data-value="Nhà gái">Nhà gái</button>
+                    <button type="button" class="choice-btn" data-value="Nhà trai">Nhà trai</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Số người tham dự</label>
+                <div class="choice-group five-col" data-choice="guests">
+                  <button type="button" class="choice-btn is-active" data-value="1">1</button>
+                  <button type="button" class="choice-btn" data-value="2">2</button>
+                  <button type="button" class="choice-btn" data-value="3">3</button>
+                  <button type="button" class="choice-btn" data-value="4">4</button>
+                  <button type="button" class="choice-btn" data-value="5">5</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="rsvp-note">Ghi chú thêm (không bắt buộc)</label>
+                <textarea id="rsvp-note" class="textarea" placeholder="VD: Ăn chay, đi cùng bé nhỏ..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%" id="rsvp-submit-btn">
+                Gửi xác nhận
+              </button>
+            </form>
+
+            <div id="rsvp-done" class="rsvp-done" hidden>
+              <h3 id="rsvp-done-title">Cảm ơn bạn!</h3>
+              <p id="rsvp-done-summary"></p>
+              <div class="rsvp-done-actions">
+                <button type="button" class="btn btn-primary" id="rsvp-add-cal">Thêm tiệc cưới vào lịch</button>
+                <button type="button" class="btn btn-outline" id="rsvp-edit-btn">Sửa câu trả lời</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. SỔ LƯU BÚT -->
+      <section id="luu-but" class="section section-tinted">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="section-kicker">Lời chúc yêu thương</span>
+            <h2 class="section-title">Sổ lưu bút</h2>
+            <p class="section-sub" id="wishes-count">Gửi gắm đôi lời chúc phúc tới cô dâu và chú rể.</p>
+          </div>
+
+          <div class="wish-form-card">
+            <form id="wish-form">
+              <div class="form-row">
+                <div class="field">
+                  <label for="wish-name">Tên của bạn *</label>
+                  <input id="wish-name" class="input" type="text" required placeholder="Nhập tên của bạn..." />
+                </div>
+                <div class="field">
+                  <label for="wish-relation">Bạn là</label>
+                  <select id="wish-relation" class="select">
+                    <option value="Bạn của cô dâu">Bạn của cô dâu</option>
+                    <option value="Bạn của chú rể">Bạn của chú rể</option>
+                    <option value="Người thân nhà gái">Người thân nhà gái</option>
+                    <option value="Người thân nhà trai">Người thân nhà trai</option>
+                    <option value="Đồng nghiệp">Đồng nghiệp</option>
+                    <option value="Khách mời">Khách mời</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="wish-message">Lời chúc *</label>
+                <textarea id="wish-message" class="textarea" required placeholder="Viết lời chúc của bạn tại đây..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" id="wish-submit-btn">Gửi lời chúc</button>
+            </form>
+          </div>
+
+          <div class="wishes-grid" id="wishes-grid"></div>
+        </div>
+      </section>
+
+      <!-- 10. MỪNG CƯỚI TỪ XA -->
+      <section id="mung-cuoi" class="gift-band">
+        <div class="wrap gift-band-inner">
+          <div class="gift-copy">
+            <span class="section-kicker">Gửi quà mừng từ xa</span>
+            <h2 class="section-title">Hộp mừng cưới</h2>
+            <p>
+              Sự có mặt của bạn đã là món quà lớn nhất. Nếu ở xa không thể trực tiếp chung vui,
+              bạn có thể gửi lời chúc và món quà nhỏ tới cô dâu hoặc chú rể qua mã VietQR.
+            </p>
+            <div class="gift-actions">
+              <button type="button" class="btn btn-ivory" data-open-gift="groom">Gửi tới chú rể</button>
+              <button type="button" class="btn btn-glass" data-open-gift="bride">Gửi tới cô dâu</button>
+            </div>
+          </div>
+
+          <svg class="gift-envelope-art" viewBox="0 0 180 140" fill="none" aria-hidden="true">
+            <rect x="6" y="14" width="168" height="114" rx="14" fill="#7D1216" stroke="#E2BF82" stroke-width="2" />
+            <path d="M12 20L90 78L168 20" stroke="#E2BF82" stroke-width="2" fill="#8E171B" />
+            <circle cx="90" cy="76" r="22" fill="#D4AF6A" />
+            <text x="90" y="83" text-anchor="middle" fill="#630D11" font-size="20" font-family="serif">囍</text>
+          </svg>
+        </div>
+      </section>
+    </main>
+
+    <!-- 11. FOOTER -->
+    <footer class="wp-foot">
+      <div class="wrap">
+        <p class="foot-title" id="footer-title">Hẹn gặp bạn ngày 17.01.2027 · Hồng &amp; Hiệp</p>
+        <p>Cảm ơn bạn đã dành thời gian ghé thăm thiệp cưới của chúng mình.</p>
+      </div>
+    </footer>
+
+    <!-- MODAL: THÊM VÀO LỊCH -->
+    <div class="modal" id="modal-calendar" role="dialog" aria-modal="true" aria-labelledby="cal-modal-title">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3 class="sheet-title" id="cal-modal-title">Thêm vào lịch</h3>
+          <button type="button" class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <div class="cal-options" id="cal-options"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: MỪNG CƯỚI VIETQR -->
+    <div class="modal" id="modal-gift" role="dialog" aria-modal="true" aria-labelledby="gift-modal-title">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3 class="sheet-title" id="gift-modal-title">Gửi quà mừng</h3>
+          <button type="button" class="close-btn" data-close-modal>&times;</button>
+        </div>
+
+        <div class="choice-group two-col" style="margin-bottom: 14px" id="gift-target-tabs">
+          <button type="button" class="choice-btn is-active" data-gift-target="groom">Chú rể</button>
+          <button type="button" class="choice-btn" data-gift-target="bride">Cô dâu</button>
+        </div>
+
+        <div class="preset-row" id="gift-presets"></div>
+
+        <div class="field">
+          <label for="gift-amount">Số tiền (VNĐ - để trống nếu tự nhập trong app ngân hàng)</label>
+          <input id="gift-amount" class="input" type="number" min="0" step="50000" placeholder="VD: 500000" />
+        </div>
+
+        <div class="qr-box">
+          <img id="gift-qr-img" src="" alt="Mã VietQR mừng cưới" />
+          <div class="bank-meta">
+            <div><strong id="gift-bank-name"></strong> · <strong id="gift-account-name"></strong></div>
+            <div class="copy-row">
+              <span id="gift-account-no"></span>
+              <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 12px" id="btn-copy-stk">
+                Sao chép STK
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="gift-sender">Tên của bạn (để ghi vào sổ lưu bút)</label>
+          <input id="gift-sender" class="input" type="text" placeholder="Nhập tên của bạn..." />
+        </div>
+        <div class="field">
+          <label for="gift-wish">Lời chúc kèm theo (không bắt buộc)</label>
+          <input id="gift-wish" class="input" type="text" placeholder="Chúc hai bạn trăm năm hạnh phúc!" />
+        </div>
+
+        <button type="button" class="btn btn-primary" style="width: 100%" id="btn-gift-confirm">
+          Tôi đã chuyển khoản &amp; gửi lời chúc
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: ẢNH BÁO HỶ (CANVAS) -->
+    <div class="modal" id="modal-share" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3 class="sheet-title" id="share-modal-title">Tạo ảnh báo hỷ</h3>
+          <button type="button" class="close-btn" data-close-modal>&times;</button>
+        </div>
+
+        <div class="sc-canvas-wrap">
+          <canvas id="share-canvas" class="sc-canvas" width="1080" height="1350"></canvas>
+        </div>
+
+        <div class="sc-controls">
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px">Khổ ảnh</label>
+            <div class="choice-group" id="sc-format-group">
+              <button type="button" class="choice-btn is-active" data-format="post">Bài đăng 4:5</button>
+              <button type="button" class="choice-btn" data-format="story">Dọc 9:16</button>
+              <button type="button" class="choice-btn" data-format="square">Vuông 1:1</button>
+            </div>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px">Mẫu thiệp</label>
+            <div class="choice-group" id="sc-theme-group">
+              <button type="button" class="choice-btn is-active" data-theme="lacquer">Sơn son</button>
+              <button type="button" class="choice-btn" data-theme="ivory">Ngà</button>
+              <button type="button" class="choice-btn" data-theme="photo">Ảnh cưới</button>
+            </div>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px">Dòng tiêu đề</label>
+            <div class="choice-group two-col" id="sc-caption-group">
+              <button type="button" class="choice-btn is-active" data-caption="Trân trọng báo tin vui">Trân trọng báo tin vui</button>
+              <button type="button" class="choice-btn" data-caption="Chúng mình cưới rồi!">Chúng mình cưới rồi!</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <button type="button" class="btn btn-primary" style="flex: 1" id="btn-download-card">Tải ảnh PNG</button>
+          <button type="button" class="btn btn-outline" style="flex: 1" id="btn-copy-caption">Sao chép chú thích</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIGHTBOX ALBUM -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh cưới">
+      <div class="lb-bar">
+        <span id="lb-counter">1 / 12</span>
+        <button type="button" class="close-btn" id="lb-close" style="background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.28)">
+          &times;
+        </button>
+      </div>
+      <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Ảnh trước">&#8249;</button>
+      <img id="lb-img" class="lb-img" src="" alt="" />
+      <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Ảnh tiếp theo">&#8250;</button>
+      <div class="lb-caption" id="lb-caption"></div>
+    </div>
+
+    <!-- TIỆC CƯỚI ONLINE (FULLSCREEN OVERLAY) -->
+    <div id="hall-root" class="hall-root" hidden></div>
+
+    <!-- MODAL: THỰC ĐƠN TIỆC CƯỚI -->
+    <div class="modal" id="modal-menu" role="dialog" aria-modal="true" aria-labelledby="menu-modal-title">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3 class="sheet-title" id="menu-modal-title">Thực đơn tiệc cưới</h3>
+          <button type="button" class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <div id="menu-list" class="menu-list"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: CHỤP ẢNH KỶ NIỆM TẠI SẢNH NGOÀI (3 KHUNG + SELFIE) -->
+    <div class="modal" id="modal-photobooth" role="dialog" aria-modal="true" aria-labelledby="pb-modal-title">
+      <div class="sheet" style="width: min(600px, 100%)">
+        <div class="sheet-head">
+          <h3 class="sheet-title" id="pb-modal-title">Chụp ảnh cùng cô dâu chú rể</h3>
+          <button type="button" class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <div class="sc-canvas-wrap">
+          <canvas id="photobooth-canvas" class="sc-canvas" width="1080" height="810"></canvas>
+        </div>
+        <div style="display:grid; gap:10px; margin-bottom:14px">
+          <div class="choice-group">
+            <button type="button" class="choice-btn is-active" data-pb-theme="crimson">Sơn son</button>
+            <button type="button" class="choice-btn" data-pb-theme="royal">Vàng hoàng gia</button>
+            <button type="button" class="choice-btn" data-pb-theme="ivory">Ngà thanh lịch</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <label class="btn btn-outline" style="flex:1; cursor:pointer">
+              📷 Ghép ảnh thật của bạn
+              <input id="pb-selfie-input" type="file" accept="image/*" hidden />
+            </label>
+            <button type="button" class="btn btn-outline" id="pb-clear-selfie" hidden>Dùng lại Chibi</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" style="width: 100%" id="btn-photobooth-download">
+          Tải ảnh kỷ niệm PNG
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: ĐỐ VUI CÔ DÂU & CHÚ RỂ -->
+    <div class="modal" id="modal-quiz" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3 class="sheet-title" id="quiz-modal-title">🎯 Bạn hiểu cặp đôi đến đâu?</h3>
+          <button type="button" class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <div id="quiz-body"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: KÝ SỔ LƯU BÚT NHANH TẠI SẢNH NGOÀI -->
+    <div class="modal" id="modal-quick-wish" role="dialog" aria-modal="true" aria-labelledby="qw-modal-title">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3 class="sheet-title" id="qw-modal-title">Ký sổ lưu bút</h3>
+          <button type="button" class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <form id="qw-form">
+          <div class="field">
+            <label for="qw-name">Tên của bạn</label>
+            <input id="qw-name" class="input" type="text" required placeholder="Nhập tên của bạn..." />
+          </div>
+          <div class="field">
+            <label for="qw-msg">Lời chúc gửi tới cô dâu &amp; chú rể *</label>
+            <textarea id="qw-msg" class="textarea" required placeholder="Viết lời chúc của bạn tại đây..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%">Gửi vào sổ lưu bút</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: RÚT QUẺ ĐI ĂN CƯỚI -->
+    <div class="modal" id="modal-fortune" role="dialog" aria-modal="true" aria-labelledby="fortune-modal-title">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3 class="sheet-title" id="fortune-modal-title">🧧 Rút quẻ đi ăn cưới</h3>
+          <button type="button" class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <div id="fortune-body"></div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Thư viện QR nhẹ để vẽ QR vào Ảnh báo hỷ <canvas> không bị lỗi CORS -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script src="./config.js?v=11"></script>
+    <script src="./assets/js/calendar.js?v=10"></script>
+    <script src="./assets/js/lightbox.js?v=10"></script>
+    <script src="./assets/js/gift.js?v=10"></script>
+    <script src="./assets/js/share-card.js?v=10"></script>
+    <script src="./assets/js/hall-art.js?v=12"></script>
+    <script src="./assets/js/hall-fun.js?v=12"></script>
+    <script src="./assets/js/hall-extras.js?v=12"></script>
+    <script src="./assets/js/hall.js?v=13"></script>
+    <script src="./assets/js/app.js?v=10"></script>
+  </body>
+</html>

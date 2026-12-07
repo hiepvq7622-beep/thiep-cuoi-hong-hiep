@@ -1,0 +1,552 @@
+/**
+ * Điều phối chính của Thiệp Cưới Online
+ */
+(function () {
+  const cfg = window.WEDDING_CONFIG;
+  if (!cfg) return;
+
+  const coupleNames = `${cfg.couple.bride.name} & ${cfg.couple.groom.name}`;
+  const params = new URLSearchParams(window.location.search);
+  const guestName = (params.get("guest") || "").trim() || cfg.meta.defaultGuestName;
+
+  // Toast helper
+  let toastTimer = null;
+  window.showToast = function (msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("is-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("is-show"), 3200);
+  };
+
+  function escapeHTML(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // 1. Meta & Hero & Splash
+  document.title = cfg.meta.title;
+  document.getElementById("splash-badge").textContent = cfg.meta.badgeText;
+  document.getElementById("splash-guest").textContent = `Thiệp mời gửi tới ${guestName}`;
+  document.getElementById("splash-names").textContent = coupleNames;
+  document.getElementById("splash-date").textContent = cfg.couple.dateDisplay;
+
+  document.getElementById("brand-monogram").innerHTML = `
+    <span>${escapeHTML(cfg.meta.monogramLeft)}</span>
+    <span class="brand-xi">囍</span>
+    <span>${escapeHTML(cfg.meta.monogramRight)}</span>
+  `;
+
+  document.getElementById("hero-bg").src = cfg.couple.heroPhoto;
+  document.getElementById("hero-badge").textContent = cfg.meta.badgeText;
+  document.getElementById("hero-title").innerHTML = `${escapeHTML(cfg.couple.bride.name)} <em>và</em> ${escapeHTML(cfg.couple.groom.name)}`;
+  document.getElementById("hero-date").textContent = `${cfg.couple.weekday}, ${cfg.couple.dateDisplay} · ${cfg.couple.lunarDate}`;
+
+  document.getElementById("invite-guest").textContent = guestName;
+  document.getElementById("invite-message").textContent = cfg.couple.invitationMessage;
+  document.getElementById("schedule-date-sub").textContent = `${cfg.couple.weekday}, ${cfg.couple.dateDisplay} (${cfg.couple.lunarDate})`;
+  document.getElementById("footer-title").textContent = `Hẹn gặp bạn ngày ${cfg.couple.dateDisplay} · ${coupleNames}`;
+
+  // Pre-fill tên khách vào form RSVP & Lưu bút nếu URL có ?guest=
+  if (params.get("guest")) {
+    document.getElementById("rsvp-name").value = guestName;
+    document.getElementById("wish-name").value = guestName;
+  }
+
+  // Online Party promo toggle
+  if (cfg.onlineParty?.enabled) {
+    const descEl = document.getElementById("party-promo-desc");
+    if (descEl) descEl.textContent = cfg.onlineParty.description;
+  } else {
+    document.querySelectorAll("[data-open-party], #party-promo-box").forEach((el) => el.remove());
+  }
+
+  // 2. Parents & Couple cards
+  const { bride, groom } = cfg.couple;
+  document.getElementById("parents-grid").innerHTML = `
+    <div class="parent-box">
+      <h3>${escapeHTML(bride.parentsTitle)}</h3>
+      <p>${escapeHTML(bride.father)}</p>
+      <p>${escapeHTML(bride.mother)}</p>
+      <p class="parent-addr">${escapeHTML(bride.address)}</p>
+    </div>
+    <div class="parents-xi" aria-hidden="true">囍</div>
+    <div class="parent-box">
+      <h3>${escapeHTML(groom.parentsTitle)}</h3>
+      <p>${escapeHTML(groom.father)}</p>
+      <p>${escapeHTML(groom.mother)}</p>
+      <p class="parent-addr">${escapeHTML(groom.address)}</p>
+    </div>
+  `;
+
+  document.getElementById("couple-grid").innerHTML = [bride, groom]
+    .map(
+      (p) => `
+      <article class="person-card">
+        <img class="person-photo" src="${escapeHTML(p.photo)}" alt="${escapeHTML(p.fullName)}" loading="lazy" />
+        <div class="person-body">
+          <div class="person-role">${escapeHTML(p.role)}</div>
+          <h3 class="person-name">${escapeHTML(p.fullName || p.name)}</h3>
+          <p class="person-bio">${escapeHTML(p.bio)}</p>
+        </div>
+      </article>
+    `
+    )
+    .join("");
+
+  // 3. Story Timeline
+  document.getElementById("story-timeline").innerHTML = cfg.story
+    .map(
+      (s) => `
+      <article class="story-item">
+        <div class="story-media">
+          <img src="${escapeHTML(s.photo)}" alt="${escapeHTML(s.title)}" loading="lazy" />
+        </div>
+        <div class="story-copy">
+          <div class="story-year">${escapeHTML(s.year)}</div>
+          <h3 class="story-title">${escapeHTML(s.title)}</h3>
+          <p class="story-text">${escapeHTML(s.text)}</p>
+        </div>
+      </article>
+    `
+    )
+    .join("");
+
+  // 4. Events Schedule
+  const eventsGrid = document.getElementById("events-grid");
+  eventsGrid.innerHTML = cfg.events
+    .map(
+      (ev) => `
+      <article class="event-card">
+        <div>
+          <div class="event-top">
+            <div class="event-time">${escapeHTML(ev.time)}</div>
+          </div>
+          <h3 class="event-title">${escapeHTML(ev.title)}</h3>
+          <p class="event-venue">${escapeHTML(ev.venue)}</p>
+          <p class="event-address">${escapeHTML(ev.address)}</p>
+        </div>
+        <div class="event-actions">
+          <a class="btn btn-outline" href="${escapeHTML(ev.mapUrl)}" target="_blank" rel="noopener">Chỉ đường</a>
+          <button type="button" class="btn btn-primary" data-cal-event="${escapeHTML(ev.id)}">Thêm vào lịch</button>
+        </div>
+      </article>
+    `
+    )
+    .join("");
+
+  eventsGrid.querySelectorAll("[data-cal-event]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const ev = cfg.events.find((e) => e.id === btn.dataset.calEvent);
+      if (ev) window.WeddingCalendar.openModal(ev, cfg.events, coupleNames);
+    });
+  });
+
+  // 5. Album & Lightbox
+  const albumGrid = document.getElementById("album-grid");
+  albumGrid.innerHTML = cfg.album
+    .map(
+      (item, idx) => `
+      <button type="button" class="album-item" data-album-idx="${idx}" aria-label="Xem ảnh ${idx + 1}">
+        <img src="${escapeHTML(item.src)}" alt="${escapeHTML(item.caption || `Ảnh ${idx + 1}`)}" loading="lazy" />
+      </button>
+    `
+    )
+    .join("");
+
+  window.WeddingLightbox.init(cfg.album);
+  albumGrid.querySelectorAll("[data-album-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => window.WeddingLightbox.open(Number(btn.dataset.albumIdx)));
+  });
+
+  // 6. Background Music (Ưu tiên MP3 nội bộ -> YouTube "Young and Beautiful" -> Nhạc dự phòng) & Opening Envelope
+  let audio = null;
+  let ytPlayer = null;
+  let ytReady = false;
+  let ytPendingPlay = false;
+  let usingYouTube = false;
+  let isPlaying = false;
+  const musicBtn = document.getElementById("btn-music");
+
+  function setMusicState(playing) {
+    isPlaying = playing;
+    musicBtn.classList.toggle("is-playing", playing);
+  }
+
+  function playFallbackAudio() {
+    if (!cfg.music?.fallbackUrl) return;
+    usingYouTube = false;
+    if (!audio) {
+      audio = new Audio(cfg.music.fallbackUrl);
+      audio.loop = true;
+      audio.volume = 0.45;
+    } else if (audio.src !== cfg.music.fallbackUrl) {
+      audio.src = cfg.music.fallbackUrl;
+    }
+    audio
+      .play()
+      .then(() => {
+        setMusicState(true);
+        window.showToast(`Đang phát nhạc nền: "${cfg.music.title}"`);
+      })
+      .catch(() => setMusicState(false));
+  }
+
+  function ensureYouTubePlayer() {
+    if (!cfg.music?.youtubeId) return;
+    if (ytPlayer) {
+      if (ytReady) {
+        ytPlayer.setVolume(55);
+        ytPlayer.playVideo();
+        usingYouTube = true;
+        setMusicState(true);
+        window.showToast(`Đang phát nhạc nền: "${cfg.music.title}"`);
+      } else {
+        ytPendingPlay = true;
+      }
+      return;
+    }
+
+    ytPendingPlay = true;
+    usingYouTube = true;
+
+    let holder = document.getElementById("yt-bg-player");
+    if (!holder) {
+      holder = document.createElement("div");
+      holder.id = "yt-bg-player";
+      holder.style.cssText = "position:fixed;width:1px;height:1px;left:-9999px;top:-9999px;opacity:0;pointer-events:none;";
+      document.body.appendChild(holder);
+    }
+
+    const createPlayer = () => {
+      ytPlayer = new window.YT.Player("yt-bg-player", {
+        height: "1",
+        width: "1",
+        videoId: cfg.music.youtubeId,
+        playerVars: {
+          autoplay: 1,
+          controls: 0,
+          loop: 1,
+          playlist: cfg.music.youtubeId,
+          playsinline: 1,
+          origin: window.location.origin,
+        },
+        events: {
+          onReady: (e) => {
+            ytReady = true;
+            e.target.setVolume(55);
+            if (ytPendingPlay) {
+              ytPendingPlay = false;
+              e.target.playVideo();
+              setMusicState(true);
+              window.showToast(`Đang phát nhạc nền: "${cfg.music.title}"`);
+            }
+          },
+          onStateChange: (e) => {
+            if (e.data === window.YT.PlayerState.PLAYING) setMusicState(true);
+            if (e.data === window.YT.PlayerState.PAUSED) setMusicState(false);
+            if (e.data === window.YT.PlayerState.ENDED) e.target.playVideo();
+          },
+          onError: () => {
+            usingYouTube = false;
+            playFallbackAudio();
+          },
+        },
+      });
+    };
+
+    if (window.YT && window.YT.Player) {
+      createPlayer();
+    } else {
+      window.onYouTubeIframeAPIReady = createPlayer;
+      if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(tag);
+      }
+    }
+  }
+
+  function startMusic() {
+    if (!cfg.music?.enabled) return;
+
+    if (usingYouTube && ytPlayer && ytReady) {
+      ytPlayer.playVideo();
+      setMusicState(true);
+      window.showToast(`Đang phát nhạc nền: "${cfg.music.title}"`);
+      return;
+    }
+
+    // Ưu tiên 1: Thử file MP3 nội bộ ./assets/audio/young-and-beautiful.mp3
+    if (cfg.music.url) {
+      fetch(cfg.music.url, { method: "HEAD" })
+        .then((res) => {
+          if (res.ok) {
+            usingYouTube = false;
+            if (!audio) {
+              audio = new Audio(cfg.music.url);
+              audio.loop = true;
+              audio.volume = 0.45;
+            }
+            return audio.play().then(() => {
+              setMusicState(true);
+              window.showToast(`Đang phát nhạc nền: "${cfg.music.title}"`);
+            });
+          }
+          // Chưa có file MP3 nội bộ -> phát trực tiếp YouTube "Young and Beautiful"
+          if (cfg.music.youtubeId) {
+            ensureYouTubePlayer();
+          } else {
+            playFallbackAudio();
+          }
+        })
+        .catch(() => {
+          if (cfg.music.youtubeId) ensureYouTubePlayer();
+          else playFallbackAudio();
+        });
+    } else if (cfg.music.youtubeId) {
+      ensureYouTubePlayer();
+    } else {
+      playFallbackAudio();
+    }
+  }
+
+  if (!cfg.music?.enabled) {
+    musicBtn.style.display = "none";
+  } else {
+    musicBtn.addEventListener("click", () => {
+      if (isPlaying) {
+        if (usingYouTube && ytPlayer && ytReady) ytPlayer.pauseVideo();
+        if (audio) audio.pause();
+        setMusicState(false);
+        window.showToast("Đã tắt nhạc nền");
+      } else {
+        startMusic();
+      }
+    });
+  }
+
+  const splash = document.getElementById("envelope-splash");
+  function openEnvelope() {
+    if (splash.classList.contains("is-opening")) return;
+    splash.classList.add("is-opening");
+    startMusic();
+    setTimeout(() => {
+      splash.classList.add("is-opened");
+      document.body.classList.remove("no-scroll");
+    }, 680);
+  }
+  splash.addEventListener("click", openEnvelope);
+  splash.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openEnvelope();
+    }
+  });
+
+  // 7. Generic Modal Close
+  document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => btn.closest(".modal").classList.remove("is-open"));
+  });
+  document.querySelectorAll(".modal").forEach((m) => {
+    m.addEventListener("click", (e) => {
+      if (e.target === m) m.classList.remove("is-open");
+    });
+  });
+
+  // 8. Backend helper (Google Apps Script + fallback localStorage khi chưa cấu hình)
+  const STORAGE_WISHES_KEY = "wedding_wishes_v1";
+
+  async function postToBackend(payload) {
+    if (!cfg.meta.appsScriptUrl) return { ok: true, local: true };
+    // Dùng text/plain để tránh CORS preflight với Google Apps Script Web App
+    await fetch(cfg.meta.appsScriptUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+    });
+    return { ok: true, local: false };
+  }
+
+  // 9. RSVP Form
+  const rsvpState = {
+    status: "Chắc chắn đến",
+    side: "Nhà gái",
+    guests: "1",
+  };
+
+  document.querySelectorAll("#rsvp-form [data-choice]").forEach((group) => {
+    const key = group.dataset.choice;
+    group.querySelectorAll(".choice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        rsvpState[key] = btn.dataset.value;
+        group.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+      });
+    });
+  });
+
+  const rsvpForm = document.getElementById("rsvp-form");
+  const rsvpDone = document.getElementById("rsvp-done");
+
+  rsvpForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const submitBtn = document.getElementById("rsvp-submit-btn");
+    const name = document.getElementById("rsvp-name").value.trim();
+    const note = document.getElementById("rsvp-note").value.trim();
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Đang gửi...";
+
+    try {
+      await postToBackend({
+        type: "rsvp",
+        name,
+        status: rsvpState.status,
+        side: rsvpState.side,
+        guests: Number(rsvpState.guests),
+        note,
+      });
+
+      document.getElementById("rsvp-done-title").textContent = `Cảm ơn ${name}!`;
+      document.getElementById("rsvp-done-summary").textContent =
+        `Đã ghi nhận: ${rsvpState.status} · ${rsvpState.guests} người (${rsvpState.side}).`;
+      rsvpForm.hidden = true;
+      rsvpDone.hidden = false;
+      window.showToast("Đã gửi xác nhận tham dự");
+    } catch {
+      window.showToast("Có lỗi kết nối, bạn vui lòng thử lại nhé");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Gửi xác nhận";
+    }
+  });
+
+  document.getElementById("rsvp-edit-btn").addEventListener("click", () => {
+    rsvpDone.hidden = true;
+    rsvpForm.hidden = false;
+  });
+
+  document.getElementById("rsvp-add-cal").addEventListener("click", () => {
+    const party = cfg.events[cfg.events.length - 1];
+    if (party) window.WeddingCalendar.openModal(party, cfg.events, coupleNames);
+  });
+
+  // 10. Guestbook / Lưu bút
+  let wishes = [];
+
+  function renderWishes() {
+    const grid = document.getElementById("wishes-grid");
+    const countEl = document.getElementById("wishes-count");
+    countEl.textContent = `${wishes.length} lời chúc đã được gửi tới ${coupleNames}`;
+
+    grid.innerHTML = wishes
+      .map(
+        (w) => `
+        <article class="wish-card">
+          <p class="wish-msg">${escapeHTML(w.message)}</p>
+          <div class="wish-foot">
+            <div>
+              <div class="wish-author">${escapeHTML(w.name)}</div>
+              <div class="wish-rel">${escapeHTML(w.relation || "Khách mời")}</div>
+            </div>
+            ${w.hasGift ? '<span class="wish-gift-tag">Kèm quà mừng</span>' : ""}
+          </div>
+        </article>
+      `
+      )
+      .join("");
+  }
+
+  async function loadWishes() {
+    // Luôn có sẵn local + mẫu
+    const localSaved = JSON.parse(localStorage.getItem(STORAGE_WISHES_KEY) || "[]");
+    wishes = [...localSaved, ...(cfg.sampleWishes || [])];
+    renderWishes();
+
+    if (cfg.meta.appsScriptUrl) {
+      try {
+        const res = await fetch(`${cfg.meta.appsScriptUrl}?action=wishes`);
+        const data = await res.json();
+        if (Array.isArray(data.wishes) && data.wishes.length) {
+          wishes = data.wishes;
+          renderWishes();
+        }
+      } catch {
+        // Giữ dữ liệu fallback nếu Google Script chưa phản hồi
+      }
+    }
+  }
+
+  async function addWish(entry) {
+    wishes.unshift(entry);
+    renderWishes();
+
+    const localSaved = JSON.parse(localStorage.getItem(STORAGE_WISHES_KEY) || "[]");
+    localSaved.unshift(entry);
+    localStorage.setItem(STORAGE_WISHES_KEY, JSON.stringify(localSaved.slice(0, 50)));
+
+    try {
+      await postToBackend({ type: "wish", ...entry });
+    } catch {
+      // Đã hiển thị trên UI & lưu local
+    }
+  }
+
+  document.getElementById("wish-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nameEl = document.getElementById("wish-name");
+    const relEl = document.getElementById("wish-relation");
+    const msgEl = document.getElementById("wish-message");
+
+    const name = nameEl.value.trim();
+    const message = msgEl.value.trim();
+    if (!name || !message) return;
+
+    await addWish({
+      name,
+      relation: relEl.value,
+      message,
+      hasGift: false,
+    });
+
+    msgEl.value = "";
+    window.showToast("Cảm ơn lời chúc ngọt ngào của bạn!");
+  });
+
+  loadWishes();
+
+  // 11. Gift VietQR & Share Card
+  if (cfg.gifts?.enabled) {
+    window.WeddingGift.init(cfg.gifts, addWish);
+    document.querySelectorAll("[data-open-gift]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        window.WeddingGift.open(btn.dataset.openGift, params.get("guest") ? guestName : "");
+      });
+    });
+  } else {
+    document.getElementById("mung-cuoi")?.remove();
+  }
+
+  window.WeddingShareCard.init(cfg);
+
+  // 12. Tiệc cưới online (#tiec-cuoi)
+  if (cfg.onlineParty?.enabled && window.WeddingHall) {
+    window.WeddingHall.init(cfg, {
+      defaultGuest: params.get("guest") ? guestName : "",
+      onOpenGift: (target) => window.WeddingGift.open(target || "groom", params.get("guest") ? guestName : ""),
+      onSubmitWish: (entry) => addWish(entry),
+    });
+    document.querySelectorAll("[data-open-party]").forEach((btn) => {
+      btn.addEventListener("click", () => window.WeddingHall.open());
+    });
+    if (window.location.hash === "#tiec-cuoi") {
+      openEnvelope();
+      setTimeout(() => window.WeddingHall.open(), 200);
+    }
+  }
+})();

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tạo Link Mời Cưới Hàng Loạt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+Display:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/css/style.css" />
+    <style>
+      .maker-wrap {
+        width: min(980px, calc(100% - 32px));
+        margin: 36px auto 64px;
+      }
+      .maker-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+      .maker-card {
+        background: var(--ivory-card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow: var(--shadow-soft);
+        margin-bottom: 24px;
+      }
+      .maker-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .guest-list {
+        display: grid;
+        gap: 10px;
+      }
+      .guest-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #fff;
+        border: 1px solid var(--line);
+      }
+      .guest-row__info {
+        min-width: 0;
+        flex: 1;
+      }
+      .guest-row__name {
+        font-weight: 700;
+        color: var(--lacquer);
+      }
+      .guest-row__url {
+        font-size: 12.5px;
+        color: var(--ink-muted);
+        word-break: break-all;
+      }
+      .guest-row__btns {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .guest-row__btns .btn {
+        padding: 7px 12px;
+        font-size: 12.5px;
+      }
+      @media (max-width: 720px) {
+        .maker-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="maker-wrap">
+      <div class="maker-head">
+        <div>
+          <span class="section-kicker" style="margin-bottom: 4px">Công cụ dành riêng cho Cô dâu &amp; Chú rể</span>
+          <h1 class="section-title" style="margin: 0; font-size: clamp(26px, 4vw, 38px)">Tạo link mời cá nhân hóa hàng loạt</h1>
+        </div>
+        <a href="./index.html" class="btn btn-outline">← Quay lại thiệp cưới</a>
+      </div>
+
+      <div class="maker-card">
+        <div class="maker-grid">
+          <div class="field">
+            <label for="base-url">Đường dẫn trang thiệp cưới của bạn</label>
+            <input id="base-url" class="input" type="url" />
+          </div>
+          <div class="field">
+            <label for="msg-template">Mẫu tin nhắn gửi Zalo / Facebook (dùng {ten} và {link})</label>
+            <input id="msg-template" class="input" type="text" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom: 12px">
+          <label for="names-input">Danh sách tên khách mời (mỗi dòng 1 khách)</label>
+          <textarea id="names-input" class="textarea" style="min-height: 140px">Gia đình Bác ...
+Anh/Chị ...
+Bạn thân ...
+Nhóm bạn học ...</textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between">
+          <span id="count-label" style="font-size: 13.5px; color: var(--ink-muted)"></span>
+          <button type="button" class="btn btn-primary" id="btn-copy-all">Sao chép toàn bộ tin nhắn mời</button>
+        </div>
+      </div>
+
+      <div class="guest-list" id="guest-list"></div>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="./config.js"></script>
+    <script>
+      (function () {
+        const cfg = window.WEDDING_CONFIG;
+        const couple = cfg ? `${cfg.couple.bride.name} & ${cfg.couple.groom.name}` : "Hồng & Hiệp";
+        const dateStr = cfg ? cfg.couple.dateDisplay : "";
+
+        const baseUrlEl = document.getElementById("base-url");
+        const tplEl = document.getElementById("msg-template");
+        const namesEl = document.getElementById("names-input");
+        const listEl = document.getElementById("guest-list");
+        const countEl = document.getElementById("count-label");
+        const toastEl = document.getElementById("toast");
+
+        let toastTimer = null;
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("is-show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2600);
+        }
+
+        const defaultBase = window.location.href.replace(/tao-link\.html.*$/i, "");
+        baseUrlEl.value = defaultBase;
+        tplEl.value = `Trân trọng kính mời {ten} đến chung vui đám cưới của ${couple} (${dateStr}). Xem thiệp mời & vào tiệc online tại: {link}`;
+
+        function buildRows() {
+          const base = (baseUrlEl.value || "").trim().replace(/\?.*$/, "");
+          const tpl = tplEl.value || "{ten}: {link}";
+          const names = namesEl.value
+            .split(/\r?\n/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+          countEl.textContent = `Đã tạo ${names.length} link mời cá nhân hóa`;
+          listEl.innerHTML = "";
+
+          const allMessages = [];
+          names.forEach((name) => {
+            const url = `${base}?guest=${encodeURIComponent(name)}`;
+            const message = tpl.replaceAll("{ten}", name).replaceAll("{link}", url);
+            allMessages.push(message);
+
+            const row = document.createElement("div");
+            row.className = "guest-row";
+            row.innerHTML = `
+              <div class="guest-row__info">
+                <div class="guest-row__name"></div>
+                <div class="guest-row__url"></div>
+              </div>
+              <div class="guest-row__btns">
+                <button type="button" class="btn btn-primary" data-copy-msg>Copy tin nhắn Zalo</button>
+                <button type="button" class="btn btn-outline" data-copy-url>Copy link</button>
+                <a class="btn btn-outline" target="_blank" rel="noopener">Mở thử ↗</a>
+              </div>
+            `;
+            row.querySelector(".guest-row__name").textContent = name;
+            row.querySelector(".guest-row__url").textContent = url;
+            row.querySelector("a").href = url;
+            row.querySelector("[data-copy-msg]").addEventListener("click", async () => {
+              await navigator.clipboard.writeText(message);
+              toast(`Đã sao chép tin nhắn mời ${name}`);
+            });
+            row.querySelector("[data-copy-url]").addEventListener("click", async () => {
+              await navigator.clipboard.writeText(url);
+              toast(`Đã sao chép link mời ${name}`);
+            });
+            listEl.appendChild(row);
+          });
+
+          document.getElementById("btn-copy-all").onclick = async () => {
+            await navigator.clipboard.writeText(allMessages.join("\n\n"));
+            toast(`Đã sao chép toàn bộ ${allMessages.length} tin nhắn mời!`);
+          };
+        }
+
+        baseUrlEl.addEventListener("input", buildRows);
+        tplEl.addEventListener("input", buildRows);
+        namesEl.addEventListener("input", buildRows);
+        buildRows();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+Hãy tải file MP3 bài "Young and Beautiful" (Lana Del Rey) và đặt vào đúng thư mục này với tên:
+young-and-beautiful.mp3
+
+Đường dẫn đầy đủ:
+D:\thiep-cuoi\assets\audio\young-and-beautiful.mp3
+
+Sau khi đặt file vào đây, thiệp cưới sẽ tự động phát đúng bài "Young and Beautiful" khi khách chạm mở phong bì!
