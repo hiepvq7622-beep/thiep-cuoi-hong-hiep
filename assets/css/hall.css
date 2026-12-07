@@ -526,7 +526,8 @@
 }
 
 .hall-top__left,
-.hall-top__right {
+.hall-top__util,
+.hall-top__party {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -535,7 +536,23 @@
 }
 
 .hall-top__left {
+  flex: 1 1 auto;
   flex-shrink: 1;
+}
+
+.hall-top__party {
+  order: 2;
+}
+
+.hall-top__util {
+  order: 3;
+}
+
+.dock-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
 }
 
 .hall-top__brand {
@@ -1293,6 +1310,19 @@
 
   .hall-top__left {
     flex: 1 1 auto;
+    order: 1;
+  }
+
+  .hall-top__util {
+    order: 2;
+  }
+
+  .hall-top__party {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 240, 220, 0.12);
   }
 
   .hall-top__title {
@@ -1300,18 +1330,6 @@
   }
 
   .hall-steps {
-    display: none;
-  }
-
-  .hall-top__right {
-    width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-    justify-content: flex-start;
-    padding-bottom: 1px;
-  }
-
-  .hall-top__right::-webkit-scrollbar {
     display: none;
   }
 

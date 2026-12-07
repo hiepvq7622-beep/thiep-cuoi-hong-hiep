@@ -463,7 +463,7 @@ window.WeddingHall = (function () {
     return `
       <header class="hall-top">
         <div class="hall-top__left">
-          <button type="button" class="hall-back-circle" style="width:36px;height:36px;font-size:18px" data-hall-close title="Về trang cưới" aria-label="Về trang cưới">&#8249;</button>
+          <button type="button" class="hall-back-circle" style="width:34px;height:34px;font-size:18px" data-hall-close title="Về trang cưới" aria-label="Về trang cưới">&#8249;</button>
           <div class="hall-top__brand">
             <div class="hall-top__title">${esc(couple)}</div>
             <div class="hall-steps">
@@ -478,20 +478,23 @@ window.WeddingHall = (function () {
           </div>
         </div>
 
-        <div class="hall-top__right">
-          ${
-            state.step === "sanh"
-              ? `
-                <button type="button" class="hall-pill-btn ${state.partyMode ? "is-party-on" : ""}" data-toggle-party>🕺 ${state.partyMode ? "Đang quẩy" : "Quẩy"}</button>
-                <button type="button" class="hall-pill-btn" data-toss-bouquet>💐 Tung hoa</button>
-                <button type="button" class="hall-pill-btn" data-hall-zoom>${state.zoomed ? "Toàn cảnh" : "Lại gần"}</button>
-              `
-              : ""
-          }
+        <div class="hall-top__util">
           <button type="button" class="hall-pill-btn" data-toggle-sfx title="Bật/tắt âm thanh hiệu ứng">${state.soundOn ? "🔊" : "🔇"}</button>
           <button type="button" class="hall-pill-btn hall-pill-btn--gold" data-hall-bye>Ra về</button>
           <span class="hall-count">👥 ${totalGuests()}</span>
         </div>
+
+        ${
+          state.step === "sanh"
+            ? `
+              <div class="hall-top__party">
+                <button type="button" class="hall-pill-btn ${state.partyMode ? "is-party-on" : ""}" data-toggle-party>🕺 ${state.partyMode ? "Đang quẩy" : "Quẩy"}</button>
+                <button type="button" class="hall-pill-btn" data-toss-bouquet>💐 Tung hoa</button>
+                <button type="button" class="hall-pill-btn" data-hall-zoom>${state.zoomed ? "Toàn cảnh" : "Lại gần"}</button>
+              </div>
+            `
+            : ""
+        }
       </header>
     `;
   }
@@ -788,7 +791,14 @@ window.WeddingHall = (function () {
     if (state.step === "sanh_ngoai") {
       return `
         <div class="hall-dock">
-          <p class="dock-prompt">Sảnh ngoài: chụp ảnh kỷ niệm, gửi quà mừng, ký sổ lưu bút, rồi vào cửa sảnh tiệc.</p>
+          <p class="dock-prompt">Sảnh ngoài: chọn hoạt động bên dưới rồi vào cửa sảnh tiệc.</p>
+          <div class="dock-quick-pills">
+            <button type="button" class="hall-pill-btn" data-hall-photobooth>📷 Chụp ảnh</button>
+            <button type="button" class="hall-pill-btn" data-open-fortune>🧧 Rút quẻ</button>
+            <button type="button" class="hall-pill-btn" data-hall-gift>🎁 Mừng cưới</button>
+            <button type="button" class="hall-pill-btn" data-hall-quickwish>✍️ Lưu bút</button>
+            <button type="button" class="hall-pill-btn" data-open-quiz>🎯 Đố vui</button>
+          </div>
           <div class="dock-btns">
             <button type="button" class="hall-gold-cta" data-hall-step="bo_me">› Vào cửa sảnh tiệc</button>
           </div>
@@ -913,21 +923,15 @@ window.WeddingHall = (function () {
     const worldW = isHall ? 1600 : 1200;
     const worldH = isHall ? 1500 : 800;
 
-    const availW = Math.max(300, vp.clientWidth - 12);
-    const availH = Math.max(240, vp.clientHeight - 12);
-    const isMobile = vp.clientWidth < 640;
+    const availW = Math.max(280, vp.clientWidth - 12);
+    const availH = Math.max(220, vp.clientHeight - 12);
+    const isMobile = vp.clientWidth < 680;
 
+    // Luôn thu vừa khít 100% khung hình điện thoại & máy tính (không bị cắt 2 bên)
     let scale = Math.min(availW / worldW, availH / worldH);
     if (isHall && state.zoomed) {
-      scale = Math.max(scale * 1.65, availW / (isMobile ? 560 : 920));
-    } else if (isHall) {
-      // Trên mobile cho phép cuộn chạm mượt với tỷ lệ đủ rõ để bấm ghế +
-      scale = isMobile
-        ? Math.max(availW / 860, availH / worldH)
-        : Math.min(availW / worldW, Math.max(availH / worldH, availW / 1600));
-    } else if (isMobile) {
-      // Cổng hoa / Sảnh ngoài / Bố mẹ trên mobile: phóng vừa tầm nhìn rõ nhân vật & vuốt ngang mượt
-      scale = Math.max(scale, availH / worldH * 0.92);
+      // Chỉ phóng to khi khách bấm "Lại gần" hoặc đã ngồi vào bàn
+      scale = Math.max(scale * 1.75, availW / (isMobile ? 640 : 920));
     }
 
     sizer.style.width = `${Math.round(worldW * scale)}px`;
@@ -936,7 +940,7 @@ window.WeddingHall = (function () {
     world.style.height = `${worldH}px`;
     world.style.transform = `scale(${scale})`;
 
-    // Tự cuộn tới bàn đang ngồi khi zoom, hoặc căn giữa cổng/sảnh trên điện thoại
+    // Tự cuộn tới bàn đang ngồi khi zoom
     if (isHall && state.zoomed && state.seatedTableId) {
       const pos = TABLE_POSITIONS[state.seatedTableId];
       if (pos) {
@@ -948,10 +952,9 @@ window.WeddingHall = (function () {
           });
         });
       }
-    } else if (isMobile) {
-      requestAnimationFrame(() => {
-        vp.scrollLeft = Math.max(0, (worldW * scale - vp.clientWidth) / 2);
-      });
+    } else {
+      vp.scrollLeft = 0;
+      vp.scrollTop = 0;
     }
   }
 
