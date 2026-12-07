@@ -1,7 +1,10 @@
-Hãy tải file MP3 bài "Young and Beautiful" (Lana Del Rey) và đặt vào đúng thư mục này với tên:
-young-and-beautiful.mp3
+ĐỂ PHÁT NHẠC 0 QUẢNG CÁO & CHẠY MƯỢT 100% TRÊN CẢ IPHONE LẪN ANDROID:
+Hãy đặt 2 file .mp3 vào đúng thư mục D:\thiep-cuoi\assets\audio\ với tên:
 
-Đường dẫn đầy đủ:
-D:\thiep-cuoi\assets\audio\young-and-beautiful.mp3
+1. Nhạc nền thiệp cưới:
+   young-and-beautiful.mp3
 
-Sau khi đặt file vào đây, thiệp cưới sẽ tự động phát đúng bài "Young and Beautiful" khi khách chạm mở phong bì!
+2. Nhạc quẩy khi bấm nút "🕺 Quẩy":
+   len-noc-nha.mp3
+
+Sau khi chép 2 file vào đây, chỉ cần nhắn "đẩy lên GitHub" để cập nhật ngay lên trang online!
