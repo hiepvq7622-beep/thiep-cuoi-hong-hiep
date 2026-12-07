@@ -2032,14 +2032,15 @@
 }
 
 .m-side-tab {
-  padding: 9px 10px;
+  padding: 8px 6px;
   border-radius: 999px;
   border: 0;
   background: transparent;
   color: rgba(255, 250, 246, 0.8);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .m-side-tab.is-active {
@@ -2070,6 +2071,23 @@
   top: auto !important;
   margin: 0;
   transform: scale(0.95);
+}
+
+.m-table-slot .seat-name {
+  font-size: 9px;
+  padding: 1px 5px;
+  max-width: 62px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-table-slot .seat-bub {
+  max-width: 145px;
+  white-space: normal;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.25;
+  padding: 4px 8px;
 }
 
 @media (max-width: 680px) {
