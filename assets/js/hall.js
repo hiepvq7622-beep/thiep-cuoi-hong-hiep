@@ -91,6 +91,7 @@ window.WeddingHall = (function () {
     outfitIdx: 0,
     skin: SKINS[0],
     side: "bride",
+    mobileTabSide: "bride",
     relation: "Bạn thân",
     walking: false,
     facingLeft: false,
@@ -961,11 +962,200 @@ window.WeddingHall = (function () {
   /* =========================================================
      INTERACTIONS: SEATING, NPC REPLIES, WALKING
      ========================================================= */
+  function isPortraitMobile() {
+    return window.innerWidth <= 680;
+  }
+
+  function renderMobileCongHoa() {
+    const { bride, groom } = cfg.couple;
+    const couple = `${bride.name} & ${groom.name}`;
+    return `
+      <div class="m-scene m-scene--cong">
+        <div class="m-carpet"></div>
+        <div class="m-arch-head">
+          <div class="m-venue-pill">📍 ${esc(cfg.onlineParty?.venueName || "Xóm 4, Hải Hưng, Ninh Bình")}</div>
+          <div class="m-arch-plaque">
+            <div class="m-arch-kicker">囍 TRÂN TRỌNG KÍNH MỜI 囍</div>
+            <div class="m-arch-names">${esc(couple)}</div>
+            <div class="m-arch-date">${esc(cfg.couple.weekday)}, ${esc(cfg.couple.dateDisplay)}</div>
+          </div>
+        </div>
+
+        <div class="m-cast-row">
+          <div class="m-actor">
+            <div class="m-actor__bub">Chào mừng bạn! 🥂</div>
+            <div class="m-actor__av">${Art.characterSVG({ charType: "nam", special: "groom", skin: SKINS[1], wave: true })}</div>
+            <span class="m-actor__tag">${esc(groom.name)}<span class="m-actor__sub">Chú rể</span></span>
+          </div>
+          <div class="m-actor">
+            <div class="m-actor__av m-actor__av--me">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
+            <span class="m-actor__tag" style="background:#1c5f41">${esc(state.name || "Khách mời")}</span>
+          </div>
+          <div class="m-actor">
+            <div class="m-actor__bub">Cảm ơn đã đến! ❤️</div>
+            <div class="m-actor__av">${Art.characterSVG({ charType: "nu", special: "bride", skin: SKINS[0], wave: true })}</div>
+            <span class="m-actor__tag">${esc(bride.name)}<span class="m-actor__sub">Cô dâu</span></span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMobileSanhNgoai() {
+    const { bride, groom } = cfg.couple;
+    return `
+      <div class="m-scene m-scene--foyer">
+        <div class="m-carpet"></div>
+        <div class="m-foyer-top">
+          <div class="m-foyer-frame">
+            <span>囍</span>
+            <strong>${esc(bride.name)} &amp; ${esc(groom.name)}</strong>
+            <span>${esc(cfg.couple.dateDisplay)}</span>
+          </div>
+          <div class="m-foyer-door">SẢNH TIỆC</div>
+          <div class="m-foyer-desk">🎁 Mừng cưới<br/>✍️ Lưu bút</div>
+        </div>
+
+        <div class="m-cast-row">
+          <div class="m-actor">
+            <div class="m-actor__bub">Chụp ảnh nhé! 📸</div>
+            <div class="m-actor__av">${Art.characterSVG({ charType: "nu", special: "bride", skin: SKINS[0], wave: true })}</div>
+            <span class="m-actor__tag">${esc(bride.name)}<span class="m-actor__sub">Cô dâu</span></span>
+          </div>
+          <div class="m-actor">
+            <div class="m-actor__av m-actor__av--me">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
+            <span class="m-actor__tag" style="background:#1c5f41">${esc(state.name || "Khách mời")}</span>
+          </div>
+          <div class="m-actor">
+            <div class="m-actor__bub">Rút quẻ vui nha! 🧧</div>
+            <div class="m-actor__av">${Art.characterSVG({ charType: "nam", special: "groom", skin: SKINS[1], wave: true })}</div>
+            <span class="m-actor__tag">${esc(groom.name)}<span class="m-actor__sub">Chú rể</span></span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMobileBoMe() {
+    const { bride, groom } = cfg.couple;
+    const blackVest = { id: "parent_black_vest", label: "Vest đen", c1: "#1f2026", c1d: "#101115", c2: "#faf6f0", c3: "#b8282c", style: "vest" };
+    const parents = [
+      { type: "ong", outfit: blackVest, name: bride.father, role: "Bố cô dâu", msg: "Cảm ơn cháu đã đến!" },
+      { type: "ba", outfit: Art.getOutfits("ba")[0], name: bride.mother, role: "Mẹ cô dâu", msg: "Vào sảnh chọn bàn nhé!" },
+      { type: "ba", outfit: Art.getOutfits("ba")[1], name: groom.mother, role: "Mẹ chú rể", msg: "Rất vui đón tiếp cháu!" },
+      { type: "ong", outfit: Art.getOutfits("ong")[0], name: groom.father, role: "Bố chú rể", msg: "Chúc cháu dự tiệc vui!" },
+    ];
+
+    return `
+      <div class="m-scene m-scene--parents">
+        <div class="m-carpet"></div>
+        <div class="m-parents-grid">
+          ${parents
+            .map(
+              (p) => `
+              <div class="m-actor">
+                <div class="m-actor__bub">${esc(p.msg)}</div>
+                <div class="m-actor__av" style="width:66px;height:96px">${Art.characterSVG({ charType: p.type, outfit: p.outfit, skin: SKINS[0], hairColor: "#231715", wave: true })}</div>
+                <span class="m-actor__tag">${esc(p.name)}<span class="m-actor__sub">${esc(p.role)}</span></span>
+              </div>
+            `
+            )
+            .join("")}
+        </div>
+        <div class="m-player-center">
+          <div class="m-actor__av" style="width:64px;height:92px">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
+          <span class="m-actor__tag" style="background:#1c5f41">${esc(state.name || "Khách mời")}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMobileSanhTiec() {
+    const { bride, groom } = cfg.couple;
+    const couple = `${bride.name} & ${groom.name}`;
+    const blackVest = { c1: "#1f2026", c1d: "#101115", c2: "#faf6f0", c3: "#b8282c", style: "vest" };
+    const allTables = cfg.onlineParty?.tables || [];
+    const activeTables = allTables.filter((t) => t.side === state.mobileTabSide);
+
+    return `
+      <div class="m-hall">
+        <div class="m-stage">
+          <div class="m-stage-screen">
+            <div style="font-size:11px;letter-spacing:0.18em;color:#f3d79d">囍 LỄ THÀNH HÔN 囍</div>
+            <h3>${esc(couple)}</h3>
+            <p>${esc(cfg.couple.dateDisplay)} · ${esc(cfg.onlineParty?.venueName || "")}</p>
+          </div>
+
+          ${state.coupleBubble ? `<div class="m-actor__bub" style="display:inline-block;margin-bottom:8px">${esc(state.coupleBubble)}</div>` : ""}
+          ${state.stageBubble ? `<div class="m-actor__bub" style="display:inline-block;margin-bottom:8px">${esc(state.stageBubble)}</div>` : ""}
+
+          <div class="m-stage-couple">
+            <div class="m-actor">
+              <div class="m-actor__av" style="width:62px;height:90px">${Art.characterSVG({ charType: "nu", special: "bride", skin: SKINS[0], wave: true })}</div>
+              <span class="m-actor__tag">${esc(bride.name)}</span>
+            </div>
+            <div class="m-actor">
+              <div class="m-actor__av" style="width:62px;height:90px">${Art.characterSVG({ charType: "nam", special: "groom", skin: SKINS[1], wave: true })}</div>
+              <span class="m-actor__tag">${esc(groom.name)}</span>
+            </div>
+          </div>
+
+          <div class="m-stage-parents">
+            <div class="m-mini-parent">
+              <div class="m-mini-parent__av">${Art.characterSVG({ charType: "ong", outfit: blackVest, skin: SKINS[0], hairColor: "#231715" })}</div>
+              <div class="m-mini-parent__name">${esc(bride.father)}</div>
+            </div>
+            <div class="m-mini-parent">
+              <div class="m-mini-parent__av">${Art.characterSVG({ charType: "ba", outfit: Art.getOutfits("ba")[0], skin: SKINS[0], hairColor: "#231715" })}</div>
+              <div class="m-mini-parent__name">${esc(bride.mother)}</div>
+            </div>
+            <div class="m-mini-parent">
+              <div class="m-mini-parent__av">${Art.characterSVG({ charType: "ba", outfit: Art.getOutfits("ba")[1], skin: SKINS[0], hairColor: "#231715" })}</div>
+              <div class="m-mini-parent__name">${esc(groom.mother)}</div>
+            </div>
+            <div class="m-mini-parent">
+              <div class="m-mini-parent__av">${Art.characterSVG({ charType: "ong", outfit: Art.getOutfits("ong")[0], skin: SKINS[0], hairColor: "#231715" })}</div>
+              <div class="m-mini-parent__name">${esc(groom.father)}</div>
+            </div>
+          </div>
+
+          <div class="m-stage-rituals">
+            <button type="button" class="hall-pill-btn" data-pour-champagne>🥂 Rót Champagne</button>
+            <button type="button" class="hall-pill-btn" data-cut-cake>🎂 Cắt bánh cưới</button>
+            <button type="button" class="hall-pill-btn" data-grab-mic>🎤 Cầm mic</button>
+          </div>
+        </div>
+
+        <div class="m-side-tabs">
+          <button type="button" class="m-side-tab ${state.mobileTabSide === "bride" ? "is-active" : ""}" data-m-side="bride">🌸 Nhà gái (Bàn 1–4)</button>
+          <button type="button" class="m-side-tab ${state.mobileTabSide === "groom" ? "is-active" : ""}" data-m-side="groom">💐 Nhà trai (Bàn 5–8)</button>
+        </div>
+
+        <div class="m-tables-stack">
+          ${activeTables
+            .map(
+              (tbl) => `
+              <div class="m-table-slot" id="m-table-${tbl.id}">
+                ${renderTableHTML(tbl)}
+              </div>
+            `
+            )
+            .join("")}
+        </div>
+
+        <div style="text-align:center; padding: 6px 12px 10px">
+          <button type="button" class="hall-gold-cta" style="width:min(100%, 260px)" data-hall-gift>🎁 Mở Hòm mừng cưới</button>
+        </div>
+      </div>
+    `;
+  }
+
   function sitAt(tableId, seatIdx) {
     const tbl = (cfg.onlineParty?.tables || []).find((t) => t.id === tableId);
     if (!tbl) return;
     state.seatedTableId = tableId;
     state.seatedSeatIdx = seatIdx;
+    state.mobileTabSide = tbl.side;
     state.zoomed = true;
     const greeter = tbl.guests[0] || "Bạn cùng bàn";
     state.messages = [
@@ -977,6 +1167,11 @@ window.WeddingHall = (function () {
     ];
     render();
     showBubble(tableId, 0, `Chào ${state.name || "bạn"}! 👋`);
+    if (isPortraitMobile()) {
+      requestAnimationFrame(() => {
+        document.getElementById(`m-table-${tableId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
   }
 
   function triggerNpcReply() {
@@ -1066,6 +1261,13 @@ window.WeddingHall = (function () {
     root.querySelectorAll("[data-pick-side]").forEach((b) =>
       b.addEventListener("click", () => {
         state.side = b.dataset.pickSide;
+        state.mobileTabSide = state.side;
+        render();
+      })
+    );
+    root.querySelectorAll("[data-m-side]").forEach((b) =>
+      b.addEventListener("click", () => {
+        state.mobileTabSide = b.dataset.mSide;
         render();
       })
     );
@@ -1084,6 +1286,12 @@ window.WeddingHall = (function () {
 
     // Stage 1: Walk through Flower Gate animation
     root.querySelector("[data-walk-gate]")?.addEventListener("click", () => {
+      if (isPortraitMobile()) {
+        state.step = "sanh_ngoai";
+        resetPlayerPosForStep("sanh_ngoai");
+        render();
+        return;
+      }
       walkPlayerTo(600, 535);
       setTimeout(() => {
         state.step = "sanh_ngoai";
@@ -1395,6 +1603,24 @@ window.WeddingHall = (function () {
       return;
     }
 
+    if (isPortraitMobile()) {
+      let mobileHTML = "";
+      if (state.step === "cong") mobileHTML = renderMobileCongHoa();
+      else if (state.step === "sanh_ngoai") mobileHTML = renderMobileSanhNgoai();
+      else if (state.step === "bo_me") mobileHTML = renderMobileBoMe();
+      else mobileHTML = renderMobileSanhTiec();
+
+      root.innerHTML = `
+        <div class="hall ${state.partyMode ? "is-party-mode" : ""}" data-scene="${state.step}">
+          ${renderTopBar()}
+          <div class="hall-vp">${mobileHTML}</div>
+          ${renderDock()}
+        </div>
+      `;
+      bindEvents();
+      return;
+    }
+
     let bgHTML = "";
     let layerHTML = "";
     if (state.step === "cong") {
@@ -1438,8 +1664,16 @@ window.WeddingHall = (function () {
     startAmbientLoop();
     if (!resizeBound) {
       resizeBound = true;
+      let lastMobile = isPortraitMobile();
       window.addEventListener("resize", () => {
-        if (!root.hidden) fitWorld();
+        if (root.hidden) return;
+        const nowMobile = isPortraitMobile();
+        if (nowMobile !== lastMobile) {
+          lastMobile = nowMobile;
+          render();
+        } else {
+          fitWorld();
+        }
       });
     }
   }
