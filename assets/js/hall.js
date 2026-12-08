@@ -1468,7 +1468,7 @@ window.WeddingHall = (function () {
         poseTimer = setTimeout(() => {
           state.allTableToast = false;
           syncAvatarActionDOM();
-        }, 3800);
+        }, 4500);
       });
     });
 

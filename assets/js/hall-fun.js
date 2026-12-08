@@ -249,14 +249,14 @@ window.WeddingHallFun = (function () {
 
   function getDzoAudio() {
     if (!dzoAudio) {
-      dzoAudio = new Audio("./assets/audio/123-zo.mp3");
+      dzoAudio = new Audio("./assets/audio/123-zo.mp3?v=22");
       dzoAudio.preload = "auto";
       dzoAudio.volume = 1.0;
       dzoAudio.setAttribute("playsinline", "");
     }
     return dzoAudio;
   }
-  // Tải sẵn file giọng lồng tiếng "1, 2, 3, Zô! 2, 3, Uống!" để bấm phát chạy ngay 0ms trên iPhone & Android
+  // Tải sẵn file tiếng hô đồng thanh "Anh em ơi! 1-2-3 Zô! 2-3 Zô! 2-3 Uống!" để phát 0ms trên iPhone & Android
   getDzoAudio();
 
   function runDzoSequence(soundOn, onFinish) {
@@ -265,7 +265,7 @@ window.WeddingHallFun = (function () {
 
     let voicePlaying = false;
     if (soundOn) {
-      window.WeddingMusic?.duckBriefly?.(5200);
+      window.WeddingMusic?.duckBriefly?.(7600);
       try {
         const a = getDzoAudio();
         a.pause();
@@ -283,15 +283,18 @@ window.WeddingHallFun = (function () {
       }
     }
 
-    // Đồng bộ khớp từng nhịp lời hô trong assets/audio/123-zo.mp3
+    // Đồng bộ khớp chuẩn từng nhịp hô đồng thanh 7.0s trong assets/audio/123-zo.mp3
     const timeline = [
-      { at: 100, label: "1…", dur: 580, kind: "count" },
-      { at: 747, label: "2…", dur: 480, kind: "count" },
-      { at: 1271, label: "3…", dur: 490, kind: "count" },
-      { at: 1807, label: "DZÔ!!! 🍻", dur: 1050, kind: "dzo_first" },
-      { at: 2962, label: "2…", dur: 490, kind: "count" },
-      { at: 3509, label: "3…", dur: 460, kind: "count" },
-      { at: 4023, label: "UỐNG 100%!!! 🥂", dur: 1450, kind: "dzo_final" },
+      { at: 80, label: "📣 ANH EM ƠIII!!", dur: 1120, kind: "call" },
+      { at: 1250, label: "🙌 ƠIIII!!!", dur: 1100, kind: "call" },
+      { at: 2500, label: "1…", dur: 380, kind: "count" },
+      { at: 2900, label: "2…", dur: 380, kind: "count" },
+      { at: 3300, label: "3…", dur: 420, kind: "count" },
+      { at: 3750, label: "DZÔ!!! 🍻", dur: 740, kind: "dzo_first" },
+      { at: 4550, label: "2… 3…", dur: 640, kind: "count" },
+      { at: 5250, label: "DZÔ!!! 🍻", dur: 620, kind: "dzo_mid" },
+      { at: 5900, label: "2… 3…", dur: 540, kind: "count" },
+      { at: 6500, label: "UỐNG 100%!!! 🥂", dur: 1500, kind: "dzo_final" },
     ];
 
     timeline.forEach((step) => {
@@ -303,10 +306,13 @@ window.WeddingHallFun = (function () {
           playSound("dzo", soundOn);
           burstConfetti(22);
           onFinish?.();
+        } else if (step.kind === "dzo_mid") {
+          playSound("dzo", soundOn);
+          burstConfetti(18);
         } else if (step.kind === "dzo_final") {
           playSound("dzo", soundOn);
           playSound("cheer", soundOn);
-          burstConfetti(30);
+          burstConfetti(32);
         }
       }, step.at);
       dzoTimers.push(tid);
