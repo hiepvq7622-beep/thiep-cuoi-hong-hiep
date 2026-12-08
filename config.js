@@ -17,21 +17,14 @@ window.WEDDING_CONFIG = {
     appsScriptUrl: "",
   },
 
-  // 2. NHẠC NỀN (Tự phát sau khi khách chạm mở phong bì)
+  // 2. NHẠC NỀN & NHẠC QUẨY (Phát trực tiếp từ file MP3 nội bộ — 0 quảng cáo, chuẩn iPhone & Android)
   music: {
     enabled: true,
     title: "Young and Beautiful — Lana Del Rey",
-    // Ưu tiên 1: File MP3 nội bộ nếu bạn đặt tại D:\thiep-cuoi\assets\audio\young-and-beautiful.mp3
     url: "./assets/audio/young-and-beautiful.mp3",
-    // Ưu tiên 2: Phát trực tiếp bài "Young and Beautiful" chính thức trên YouTube (không cần tải MP3)
-    youtubeId: "o_1aF54DO60",
-    // Ưu tiên 3: Nhạc không lời dự phòng nếu máy không kết nối được YouTube
-    fallbackUrl: "https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3",
-    // Nhạc quẩy khi bấm nút "🕺 Quẩy" trong Sảnh tiệc online
-    partyTitle: "Lên Nóc Nhà (Nonstop Remix — Lương Gia Huy)",
-    partyUrl: "./assets/audio/len-noc-nha.mp3",
-    partyYoutubeId: "nT3qLMernNo",
-    partyStartSeconds: 18,
+    partyTitle: "999 Đóa Hoa Hồng Remix — DJ Thái Hoàng",
+    partyUrl: "./assets/audio/999-doa-hoa-hong-remix.mp3",
+    partyStartSeconds: 22,
   },
 
   // 3. THÔNG TIN CẶP ĐÔI & NGÀY CƯỚI

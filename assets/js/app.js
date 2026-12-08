@@ -162,20 +162,13 @@
     btn.addEventListener("click", () => window.WeddingLightbox.open(Number(btn.dataset.albumIdx)));
   });
 
-  // 6. Background Music (Chuẩn iPhone/Android đồng bộ, âm lượng to rõ, 0 quảng cáo khi có file MP3)
-  const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
+  // 6. Background Music (100% file MP3 nội bộ — 0 quảng cáo, phát đồng bộ tức thì trên iPhone & Android)
   let mainAudio = null;
   let partyAudio = null;
-  let hasLocalMain = false;
-  let hasLocalParty = false;
-  let ytPlayer = null;
-  let ytReady = false;
-  let ytPendingVideo = null;
-  let usingYouTube = false;
   let isPlaying = false;
   let inPartyMusic = false;
   let wasPlayingBeforeParty = true;
+  const partyStartSec = Number(cfg.music?.partyStartSeconds) || 0;
   const musicBtn = document.getElementById("btn-music");
 
   function setMusicState(playing) {
@@ -183,210 +176,110 @@
     musicBtn.classList.toggle("is-playing", playing);
   }
 
-  function createHtmlAudio(src, vol) {
+  function createHtmlAudio(src, vol, loop) {
     const a = new Audio();
     a.src = src;
-    a.loop = true;
+    a.loop = !!loop;
     a.preload = "auto";
     a.volume = vol;
     a.setAttribute("playsinline", "");
     return a;
   }
 
-  // Kiểm tra sẵn file MP3 nội bộ ngay khi tải trang để lúc khách chạm mở thiệp gọi .play() ĐỒNG BỘ (bắt buộc cho iPhone!)
-  if (cfg.music?.enabled) {
-    if (cfg.music.fallbackUrl) {
-      mainAudio = createHtmlAudio(cfg.music.fallbackUrl, 0.92);
+  function seekPartyToStart() {
+    if (!partyAudio || partyStartSec <= 0) return false;
+    try {
+      if (partyAudio.readyState >= 1) {
+        partyAudio.currentTime = partyStartSec;
+        return true;
+      }
+    } catch {
+      // iOS sẽ seek ngay khi loadedmetadata / playing kích hoạt
     }
-    if (cfg.music.url) {
-      fetch(cfg.music.url, { method: "HEAD" })
-        .then((res) => {
-          if (res.ok) {
-            hasLocalMain = true;
-            mainAudio = createHtmlAudio(cfg.music.url, 0.92);
-          }
-        })
-        .catch(() => {});
-    }
-    if (cfg.music.partyUrl) {
-      fetch(cfg.music.partyUrl, { method: "HEAD" })
-        .then((res) => {
-          if (res.ok) {
-            hasLocalParty = true;
-            partyAudio = createHtmlAudio(cfg.music.partyUrl, 1.0);
-          }
-        })
-        .catch(() => {});
-    }
+    return false;
   }
 
-  function playYouTubeVideo(videoId, { startSeconds = 0, title = "", volume = 95 } = {}) {
-    if (!videoId) return;
-    usingYouTube = true;
-
-    if (ytPlayer) {
-      if (ytReady) {
-        ytPlayer.setVolume(volume);
-        ytPlayer.loadVideoById({ videoId, startSeconds });
-        setMusicState(true);
-        if (title) window.showToast(title);
-      } else {
-        ytPendingVideo = { id: videoId, startSeconds, title, volume };
-      }
-      return;
+  // Khởi tạo sẵn cả 2 file MP3 ngay khi tải trang -> gọi .play() đồng bộ 0ms trong cú chạm tay (chuẩn iPhone Safari!)
+  if (cfg.music?.enabled) {
+    if (cfg.music.url) {
+      mainAudio = createHtmlAudio(cfg.music.url, 0.92, true);
     }
-
-    ytPendingVideo = { id: videoId, startSeconds, title, volume };
-
-    let holder = document.getElementById("yt-bg-player");
-    if (!holder) {
-      holder = document.createElement("div");
-      holder.id = "yt-bg-player";
-      holder.style.cssText = "position:fixed;width:1px;height:1px;left:-9999px;top:-9999px;opacity:0;pointer-events:none;";
-      document.body.appendChild(holder);
-    }
-
-    const createPlayer = () => {
-      const target = ytPendingVideo || { id: videoId, startSeconds, title, volume };
-      ytPlayer = new window.YT.Player("yt-bg-player", {
-        height: "1",
-        width: "1",
-        videoId: target.id,
-        playerVars: {
-          autoplay: 1,
-          controls: 0,
-          start: target.startSeconds || 0,
-          loop: 1,
-          playlist: target.id,
-          playsinline: 1,
-          origin: window.location.origin,
-        },
-        events: {
-          onReady: (e) => {
-            ytReady = true;
-            const cur = ytPendingVideo || target;
-            ytPendingVideo = null;
-            e.target.setVolume(cur.volume || 95);
-            if (cur.id !== target.id) {
-              e.target.loadVideoById({ videoId: cur.id, startSeconds: cur.startSeconds || 0 });
-            } else {
-              e.target.playVideo();
-            }
-            setMusicState(true);
-            if (cur.title) window.showToast(cur.title);
-          },
-          onStateChange: (e) => {
-            if (e.data === window.YT.PlayerState.PLAYING) setMusicState(true);
-            if (e.data === window.YT.PlayerState.PAUSED) setMusicState(false);
-            if (e.data === window.YT.PlayerState.ENDED) e.target.playVideo();
-          },
-          onError: () => {
-            if (!inPartyMusic && mainAudio) {
-              usingYouTube = false;
-              mainAudio.play().then(() => setMusicState(true)).catch(() => setMusicState(false));
-            }
-          },
-        },
+    if (cfg.music.partyUrl) {
+      partyAudio = createHtmlAudio(cfg.music.partyUrl, 1.0, partyStartSec <= 0);
+      const ensureSkipIntro = () => {
+        if (partyStartSec <= 0) return;
+        if (partyAudio.currentTime < partyStartSec - 0.5) {
+          seekPartyToStart();
+        } else if (partyAudio.muted) {
+          partyAudio.muted = false;
+        }
+      };
+      partyAudio.addEventListener("loadedmetadata", ensureSkipIntro);
+      partyAudio.addEventListener("canplay", ensureSkipIntro);
+      partyAudio.addEventListener("playing", ensureSkipIntro);
+      partyAudio.addEventListener("seeked", () => {
+        if (partyAudio.currentTime >= partyStartSec - 0.5) partyAudio.muted = false;
       });
-    };
-
-    if (window.YT && window.YT.Player) {
-      createPlayer();
-    } else {
-      window.onYouTubeIframeAPIReady = createPlayer;
-      if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
-        const tag = document.createElement("script");
-        tag.src = "https://www.youtube.com/iframe_api";
-        document.head.appendChild(tag);
+      if (partyStartSec > 0) {
+        partyAudio.addEventListener("ended", () => {
+          if (!inPartyMusic) return;
+          seekPartyToStart();
+          partyAudio.play().catch(() => {});
+        });
       }
     }
   }
 
   function startMusic() {
-    if (!cfg.music?.enabled) return;
+    if (!cfg.music?.enabled || !mainAudio) return;
     inPartyMusic = false;
     if (partyAudio) {
       partyAudio.pause();
-      partyAudio.currentTime = 0;
     }
-
-    // Ưu tiên 1: File MP3 nội bộ -> phát ĐỒNG BỘ 100% mượt trên cả iPhone & Android, 0 quảng cáo!
-    if (hasLocalMain && mainAudio) {
-      usingYouTube = false;
-      if (ytPlayer && ytReady) ytPlayer.pauseVideo();
-      mainAudio.volume = 0.92;
-      mainAudio
-        .play()
-        .then(() => {
-          setMusicState(true);
-          window.showToast(`Đang phát nhạc nền: "${cfg.music.title}"`);
-        })
-        .catch(() => setMusicState(false));
-      return;
-    }
-
-    // Trên iPhone khi chưa có file MP3 nội bộ: phát đồng bộ <audio> chuẩn vì iOS chặn YouTube iframe ẩn
-    if (isIOS && mainAudio) {
-      usingYouTube = false;
-      mainAudio.volume = 0.92;
-      mainAudio
-        .play()
-        .then(() => {
-          setMusicState(true);
-          window.showToast(`Đang phát nhạc nền (chép file MP3 vào assets/audio để phát đúng bài trên iPhone)`);
-        })
-        .catch(() => setMusicState(false));
-      return;
-    }
-
-    // Android / PC khi chưa có MP3 nội bộ: phát YouTube âm lượng 95%
-    if (cfg.music.youtubeId) {
-      playYouTubeVideo(cfg.music.youtubeId, {
-        startSeconds: 0,
-        title: `Đang phát nhạc nền: "${cfg.music.title}"`,
-        volume: 95,
-      });
-    } else if (mainAudio) {
-      mainAudio.volume = 0.92;
-      mainAudio.play().then(() => setMusicState(true)).catch(() => setMusicState(false));
-    }
+    mainAudio.volume = 0.92;
+    mainAudio
+      .play()
+      .then(() => {
+        setMusicState(true);
+        window.showToast(`Đang phát nhạc nền: "${cfg.music.title}"`);
+      })
+      .catch(() => setMusicState(false));
   }
 
   function startPartyMusic() {
-    if (!cfg.music?.enabled) return;
+    if (!cfg.music?.enabled || !partyAudio) return;
     wasPlayingBeforeParty = isPlaying;
     inPartyMusic = true;
     if (mainAudio) mainAudio.pause();
 
-    const partyTitle = `🔥 Nhạc quẩy: "${cfg.music.partyTitle || "Lên Nóc Nhà"}"`;
-
-    // Ưu tiên 1: File MP3 len-noc-nha.mp3 nội bộ -> 0 quảng cáo, chạy mượt trên 100% iPhone & Android!
-    if (hasLocalParty && partyAudio) {
-      if (ytPlayer && ytReady) ytPlayer.pauseVideo();
-      partyAudio.volume = 1.0;
-      partyAudio.currentTime = 0;
-      partyAudio
-        .play()
-        .then(() => {
-          setMusicState(true);
-          window.showToast(partyTitle);
-        })
-        .catch(() => setMusicState(false));
-      return;
-    }
-
-    // Nếu chưa có file MP3 trên Android/PC -> phát YouTube âm lượng 100%
-    if (!isIOS && cfg.music.partyYoutubeId) {
-      playYouTubeVideo(cfg.music.partyYoutubeId, {
-        startSeconds: cfg.music.partyStartSeconds || 0,
-        title: partyTitle,
-        volume: 100,
-      });
+    partyAudio.volume = 1.0;
+    const soughtNow = seekPartyToStart();
+    if (partyStartSec > 0 && (!soughtNow || partyAudio.currentTime < partyStartSec - 0.5)) {
+      // Tắt tiếng tạm ~0.2s trong lúc nhảy qua đoạn đầu 22 giây để không bị lọt intro
+      partyAudio.muted = true;
+      setTimeout(() => {
+        if (partyAudio) partyAudio.muted = false;
+      }, 1500);
     } else {
-      // iPhone chưa có file len-noc-nha.mp3: giữ tiếng sôi động bằng hiệu ứng nhạc ăn mừng
-      window.WeddingHallFun?.playSound("fanfare", true);
-      window.showToast("🕺 Đang quẩy! (Chép file len-noc-nha.mp3 để phát nhạc quẩy 0 quảng cáo trên iPhone)");
+      partyAudio.muted = false;
     }
+
+    const partyTitle = `🔥 Nhạc quẩy: "${cfg.music.partyTitle || "999 Đóa Hoa Hồng Remix"}"`;
+    partyAudio
+      .play()
+      .then(() => {
+        if (partyStartSec > 0 && partyAudio.currentTime < partyStartSec - 0.5) {
+          seekPartyToStart();
+        } else {
+          partyAudio.muted = false;
+        }
+        setMusicState(true);
+        window.showToast(partyTitle);
+      })
+      .catch(() => {
+        partyAudio.muted = false;
+        setMusicState(false);
+      });
   }
 
   function stopPartyMusic() {
@@ -394,12 +287,11 @@
     inPartyMusic = false;
     if (partyAudio) {
       partyAudio.pause();
-      partyAudio.currentTime = 0;
+      seekPartyToStart();
     }
     if (wasPlayingBeforeParty) {
       startMusic();
     } else {
-      if (ytPlayer && ytReady) ytPlayer.pauseVideo();
       if (mainAudio) mainAudio.pause();
       setMusicState(false);
     }
@@ -415,11 +307,12 @@
   } else {
     musicBtn.addEventListener("click", () => {
       if (isPlaying) {
-        if (usingYouTube && ytPlayer && ytReady) ytPlayer.pauseVideo();
         if (mainAudio) mainAudio.pause();
         if (partyAudio) partyAudio.pause();
         setMusicState(false);
         window.showToast("Đã tắt nhạc nền");
+      } else if (inPartyMusic) {
+        startPartyMusic();
       } else {
         startMusic();
       }
