@@ -1490,7 +1490,12 @@
   100% { transform: translate(35%, 230px) scale(1.1) rotate(340deg); opacity: 0.95; }
 }
 
-/* 4. Party Mode (Quẩy nhạc tiệc — Đèn sân khấu + Cả sảnh nhún nhảy) */
+/* 4. Party Mode — Điệu Múa Quạt Vinahouse (142 BPM + Đèn sân khấu + Vệt quạt sáng) */
+.av-fan-trail {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .hall.is-party-mode .hall-vp::after {
   content: "";
   position: fixed;
@@ -1498,24 +1503,86 @@
   pointer-events: none;
   z-index: 22;
   background:
-    radial-gradient(circle at 25% 20%, rgba(255, 209, 102, 0.22), transparent 45%),
-    radial-gradient(circle at 75% 25%, rgba(255, 92, 138, 0.22), transparent 45%),
-    radial-gradient(circle at 50% 65%, rgba(164, 114, 255, 0.16), transparent 50%);
-  animation: partyLights 1.2s ease-in-out infinite alternate;
+    radial-gradient(circle at 25% 20%, rgba(255, 209, 102, 0.24), transparent 45%),
+    radial-gradient(circle at 75% 25%, rgba(255, 92, 138, 0.24), transparent 45%),
+    radial-gradient(circle at 50% 65%, rgba(164, 114, 255, 0.18), transparent 50%);
+  animation: partyLights 0.84s ease-in-out infinite alternate;
 }
 
 @keyframes partyLights {
   0% { opacity: 0.55; filter: hue-rotate(0deg); }
-  100% { opacity: 0.95; filter: hue-rotate(48deg); }
+  100% { opacity: 0.96; filter: hue-rotate(65deg); }
 }
 
 .hall.is-party-mode .av-body {
-  animation: avDance 0.42s ease-in-out infinite !important;
+  transform-origin: 50px 118px;
+  animation: avMuaQuatBody 0.42s cubic-bezier(0.36, 0, 0.66, 1) infinite !important;
 }
 
-@keyframes avDance {
-  0%, 100% { transform: translateY(0) rotate(-6deg); }
-  50% { transform: translateY(-7px) rotate(6deg); }
+.hall.is-party-mode .av-arm-l {
+  transform-origin: 33px 78px;
+  animation: avMuaQuatArmL 0.42s ease-in-out infinite !important;
+}
+
+.hall.is-party-mode .av-arm-r,
+.hall.is-party-mode .av--wave .av-wave-arm {
+  transform-origin: 67px 78px;
+  animation: avMuaQuatArmR 0.42s ease-in-out infinite !important;
+}
+
+.hall.is-party-mode .av-leg-l {
+  transform-origin: 42px 114px;
+  animation: avMuaQuatLegL 0.42s ease-in-out infinite !important;
+}
+
+.hall.is-party-mode .av-leg-r {
+  transform-origin: 58px 114px;
+  animation: avMuaQuatLegR 0.42s ease-in-out infinite !important;
+}
+
+.hall.is-party-mode .av-fan-trail {
+  animation: avFanFlash 0.42s ease-in-out infinite;
+}
+
+/* Nhún gối + lắc vai theo nhịp bass */
+@keyframes avMuaQuatBody {
+  0% { transform: translateY(0) rotate(-6deg) scaleY(1); }
+  25% { transform: translateY(4px) rotate(0deg) scaleY(0.95); }
+  50% { transform: translateY(-4px) rotate(6deg) scaleY(1.03); }
+  75% { transform: translateY(4px) rotate(0deg) scaleY(0.95); }
+  100% { transform: translateY(0) rotate(-6deg) scaleY(1); }
+}
+
+/* Tay trái quạt chéo vung cao rồi gập vào ngực */
+@keyframes avMuaQuatArmL {
+  0% { transform: rotate(22deg) translateY(0); }
+  35% { transform: rotate(108deg) translateY(-4px); }
+  65% { transform: rotate(-38deg) translateY(2px); }
+  100% { transform: rotate(22deg) translateY(0); }
+}
+
+/* Tay phải quạt ngược pha chéo liên hoàn */
+@keyframes avMuaQuatArmR {
+  0% { transform: rotate(-28deg) translateY(-2px); }
+  35% { transform: rotate(62deg) translateY(4px); }
+  65% { transform: rotate(-68deg) translateY(-6px); }
+  100% { transform: rotate(-28deg) translateY(-2px); }
+}
+
+/* Đá gót nhún chân Vinahouse */
+@keyframes avMuaQuatLegL {
+  0%, 100% { transform: rotate(-14deg) translateY(0); }
+  50% { transform: rotate(12deg) translateY(-4px); }
+}
+
+@keyframes avMuaQuatLegR {
+  0%, 100% { transform: rotate(14deg) translateY(-4px); }
+  50% { transform: rotate(-12deg) translateY(0); }
+}
+
+@keyframes avFanFlash {
+  0%, 100% { opacity: 0.25; }
+  45% { opacity: 0.88; }
 }
 
 .hall-pill-btn.is-party-on {

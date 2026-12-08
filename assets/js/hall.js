@@ -367,10 +367,10 @@ window.WeddingHall = (function () {
     if (state.partyMode) {
       window.WeddingMusic?.startPartyMode();
       Fun?.burstConfetti(32);
-      Fun?.showCenterBanner("🕺 999 ĐÓA HOA HỒNG — QUẨY THÔI CẢ SẢNH ƠI! 💃", 2000);
+      Fun?.showCenterBanner("🕺 MÚA QUẠT 999 ĐÓA HOA HỒNG — QUẨY THÔI! 💃", 2000);
       (cfg.onlineParty?.tables || []).forEach((t, i) => {
         if (t.guests.length) {
-          showBubble(t.id, 0, i % 2 === 0 ? "Lên nhạc quẩy thôi! 🕺" : "Sung quá trời! 🔥");
+          showBubble(t.id, 0, i % 2 === 0 ? "Múa quạt căng đét! 🕺💨" : "Quẩy cháy quá trời! 🔥");
         }
       });
       partyTimer = setTimeout(() => {

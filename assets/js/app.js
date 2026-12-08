@@ -297,9 +297,22 @@
     }
   }
 
+  let duckTimer = null;
+  function duckBriefly(ms = 2400) {
+    const active = inPartyMusic ? partyAudio : mainAudio;
+    if (!active || !isPlaying) return;
+    const normalVol = inPartyMusic ? 1.0 : 0.92;
+    active.volume = 0.25;
+    clearTimeout(duckTimer);
+    duckTimer = setTimeout(() => {
+      if (active) active.volume = normalVol;
+    }, ms);
+  }
+
   window.WeddingMusic = {
     startPartyMode: startPartyMusic,
     stopPartyMode: stopPartyMusic,
+    duckBriefly,
   };
 
   if (!cfg.music?.enabled) {

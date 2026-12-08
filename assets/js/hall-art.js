@@ -214,10 +214,12 @@ window.WeddingHallArt = (function () {
          <line x1="-3.5" y1="9" x2="3.5" y2="9" stroke="#fff8e1" stroke-width="1.4" />
        </g>`;
 
-    // Articulated arms (bride has white puff shoulder + skin arm)
+    // Articulated arms (bride has white puff shoulder + skin arm; includes hidden Múa Quạt fan-trail arcs)
     const armStroke = isBride ? skin : c1;
     const leftArm = `
       <g class="av-arm-l">
+        <path class="av-fan-trail" d="M12 68 Q18 92 26 112" stroke="#ffe799" stroke-width="4" stroke-linecap="round" fill="none" />
+        <path class="av-fan-trail" d="M6 76 Q12 96 20 112" stroke="#ff85a2" stroke-width="2.5" stroke-linecap="round" fill="none" />
         ${isBride ? `<circle cx="34" cy="77" r="6" fill="#ffffff" stroke="#e3dbd2" stroke-width="1" />` : ""}
         <path d="M33 78 C24 86, 24 102, 29 110" stroke="${armStroke}" stroke-width="${isBride ? 7.5 : 9}" stroke-linecap="round" fill="none" />
         <circle cx="29" cy="111" r="4.6" fill="${skin}" />
@@ -228,6 +230,8 @@ window.WeddingHallArt = (function () {
     const rightArm = rightArmRaised
       ? `
         <g class="av-arm-r av-wave-arm">
+          <path class="av-fan-trail" d="M88 42 Q94 64 82 84" stroke="#ffe799" stroke-width="4" stroke-linecap="round" fill="none" />
+          <path class="av-fan-trail" d="M94 50 Q98 68 88 84" stroke="#ff85a2" stroke-width="2.5" stroke-linecap="round" fill="none" />
           ${isBride ? `<circle cx="66" cy="77" r="6" fill="#ffffff" stroke="#e3dbd2" stroke-width="1" />` : ""}
           <path d="M67 78 C77 70, 82 58, 80 46" stroke="${armStroke}" stroke-width="${isBride ? 7.5 : 9}" stroke-linecap="round" fill="none" />
           <circle cx="80" cy="44" r="4.8" fill="${skin}" />
@@ -236,6 +240,8 @@ window.WeddingHallArt = (function () {
       `
       : `
         <g class="av-arm-r">
+          <path class="av-fan-trail" d="M88 68 Q82 92 74 112" stroke="#ffe799" stroke-width="4" stroke-linecap="round" fill="none" />
+          <path class="av-fan-trail" d="M94 76 Q88 96 80 112" stroke="#ff85a2" stroke-width="2.5" stroke-linecap="round" fill="none" />
           ${isBride ? `<circle cx="66" cy="77" r="6" fill="#ffffff" stroke="#e3dbd2" stroke-width="1" />` : ""}
           <path d="M67 78 C76 86, 76 102, 71 110" stroke="${armStroke}" stroke-width="${isBride ? 7.5 : 9}" stroke-linecap="round" fill="none" />
           <circle cx="71" cy="111" r="4.6" fill="${skin}" />

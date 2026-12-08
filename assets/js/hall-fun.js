@@ -97,6 +97,92 @@ window.WeddingHallFun = (function () {
             osc.stop(now + delay + 0.48);
           });
         });
+      } else if (kind === "bouquet_throw") {
+        // 1. Tiếng vút bay lên (airy whoosh) + Đàn Harp lấp lánh chạy nốt lên cao (C5 -> C7)
+        const len = Math.floor(ctx.sampleRate * 0.42);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = Math.sin((i / len) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * env * 0.35;
+        }
+        const noise = ctx.createBufferSource();
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(520, now);
+        bp.frequency.exponentialRampToValueAtTime(2400, now + 0.4);
+        const nGain = ctx.createGain();
+        nGain.gain.value = 0.22;
+        noise.buffer = buf;
+        noise.connect(bp).connect(nGain).connect(ctx.destination);
+        noise.start(now);
+
+        // Chuỗi hợp âm đàn Harp lãng mạn lấp lánh
+        const harpNotes = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51, 1567.98, 2093.0];
+        harpNotes.forEach((freq, i) => {
+          const t = now + i * 0.085;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.14, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.58);
+        });
+      } else if (kind === "bouquet_catch") {
+        // 2. Tiếng nổ pháo giấy POP + Kèn chúc mừng đám cưới + Chuông lấp lánh + Vỗ tay reo hò
+        const popOsc = ctx.createOscillator();
+        const popGain = ctx.createGain();
+        popOsc.type = "triangle";
+        popOsc.frequency.setValueAtTime(220, now);
+        popOsc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+        popGain.gain.setValueAtTime(0.28, now);
+        popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        popOsc.connect(popGain).connect(ctx.destination);
+        popOsc.start(now);
+        popOsc.stop(now + 0.18);
+
+        // Khúc kèn chúc mừng (Ta-da-da-DAAA!)
+        const fanfare = [
+          { f: 523.25, t: 0.05, d: 0.14 },
+          { f: 659.25, t: 0.18, d: 0.14 },
+          { f: 783.99, t: 0.31, d: 0.14 },
+          { f: 1046.5, t: 0.45, d: 0.72 },
+          { f: 1318.51, t: 0.45, d: 0.72 },
+          { f: 1567.98, t: 0.45, d: 0.72 },
+        ];
+        fanfare.forEach((n) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          gain.gain.setValueAtTime(0.001, now + n.t);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + n.t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.05);
+        });
+
+        // Vỗ tay rào rào ngắn
+        [0.12, 0.24, 0.36, 0.5, 0.64].forEach((offset) => {
+          const len = Math.floor(ctx.sampleRate * 0.075);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+          const src = ctx.createBufferSource();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          filter.type = "bandpass";
+          filter.frequency.value = 1250;
+          gain.gain.value = 0.12;
+          src.buffer = buf;
+          src.connect(filter).connect(gain).connect(ctx.destination);
+          src.start(now + offset);
+        });
       } else if (kind === "spin") {
         [320, 440, 560, 680].forEach((f, i) => {
           const osc = ctx.createOscillator();
@@ -158,7 +244,9 @@ window.WeddingHallFun = (function () {
   }
 
   function runBouquetToss(playerName, tables, soundOn, onCatch) {
-    playSound("fanfare", soundOn);
+    // Hạ nhẹ nhạc nền ~2.5s để tiếng đàn harp + pháo giấy + kèn ăn mừng tung hoa nổi bật rõ ràng
+    window.WeddingMusic?.duckBriefly?.(2600);
+    playSound("bouquet_throw", soundOn);
 
     // Flying bouquet overlay
     const bq = document.createElement("div");
@@ -168,7 +256,8 @@ window.WeddingHallFun = (function () {
 
     setTimeout(() => {
       bq.remove();
-      burstConfetti(36);
+      playSound("bouquet_catch", soundOn);
+      burstConfetti(42);
 
       const userWins = Math.random() < 0.7;
       let winner = playerName || "Bạn";
