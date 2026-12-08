@@ -183,6 +183,23 @@ window.WeddingHallFun = (function () {
           src.connect(filter).connect(gain).connect(ctx.destination);
           src.start(now + offset);
         });
+      } else if (kind === "cheer") {
+        // Tiếng vỗ tay reo hò rộn ràng khi hô UỐNG 100%!
+        [0.08, 0.2, 0.32, 0.44, 0.56].forEach((offset) => {
+          const len = Math.floor(ctx.sampleRate * 0.07);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+          const src = ctx.createBufferSource();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          filter.type = "bandpass";
+          filter.frequency.value = 1300;
+          gain.gain.value = 0.13;
+          src.buffer = buf;
+          src.connect(filter).connect(gain).connect(ctx.destination);
+          src.start(now + offset);
+        });
       } else if (kind === "spin") {
         [320, 440, 560, 680].forEach((f, i) => {
           const osc = ctx.createOscillator();
@@ -227,19 +244,72 @@ window.WeddingHallFun = (function () {
     setTimeout(() => el.remove(), duration);
   }
 
+  let dzoAudio = null;
+  let dzoTimers = [];
+
+  function getDzoAudio() {
+    if (!dzoAudio) {
+      dzoAudio = new Audio("./assets/audio/123-zo.mp3");
+      dzoAudio.preload = "auto";
+      dzoAudio.volume = 1.0;
+      dzoAudio.setAttribute("playsinline", "");
+    }
+    return dzoAudio;
+  }
+  // Tải sẵn file giọng lồng tiếng "1, 2, 3, Zô! 2, 3, Uống!" để bấm phát chạy ngay 0ms trên iPhone & Android
+  getDzoAudio();
+
   function runDzoSequence(soundOn, onFinish) {
-    const steps = ["1…", "2…", "3…", "DZÔ!!! 🍻"];
-    steps.forEach((label, idx) => {
-      setTimeout(() => {
-        showCenterBanner(label, idx === 3 ? 1300 : 520);
-        if (idx < 3) {
-          playSound("count", soundOn);
-        } else {
-          playSound("dzo", soundOn);
-          burstConfetti(26);
-          onFinish?.();
+    dzoTimers.forEach((id) => clearTimeout(id));
+    dzoTimers = [];
+
+    let voicePlaying = false;
+    if (soundOn) {
+      window.WeddingMusic?.duckBriefly?.(5200);
+      try {
+        const a = getDzoAudio();
+        a.pause();
+        a.currentTime = 0;
+        a.volume = 1.0;
+        const p = a.play();
+        voicePlaying = true;
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            voicePlaying = false;
+          });
         }
-      }, idx * 540);
+      } catch {
+        voicePlaying = false;
+      }
+    }
+
+    // Đồng bộ khớp từng nhịp lời hô trong assets/audio/123-zo.mp3
+    const timeline = [
+      { at: 100, label: "1…", dur: 580, kind: "count" },
+      { at: 747, label: "2…", dur: 480, kind: "count" },
+      { at: 1271, label: "3…", dur: 490, kind: "count" },
+      { at: 1807, label: "DZÔ!!! 🍻", dur: 1050, kind: "dzo_first" },
+      { at: 2962, label: "2…", dur: 490, kind: "count" },
+      { at: 3509, label: "3…", dur: 460, kind: "count" },
+      { at: 4023, label: "UỐNG 100%!!! 🥂", dur: 1450, kind: "dzo_final" },
+    ];
+
+    timeline.forEach((step) => {
+      const tid = setTimeout(() => {
+        showCenterBanner(step.label, step.dur);
+        if (step.kind === "count") {
+          if (!voicePlaying) playSound("count", soundOn);
+        } else if (step.kind === "dzo_first") {
+          playSound("dzo", soundOn);
+          burstConfetti(22);
+          onFinish?.();
+        } else if (step.kind === "dzo_final") {
+          playSound("dzo", soundOn);
+          playSound("cheer", soundOn);
+          burstConfetti(30);
+        }
+      }, step.at);
+      dzoTimers.push(tid);
     });
   }
 

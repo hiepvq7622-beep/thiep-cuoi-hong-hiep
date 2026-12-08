@@ -241,7 +241,6 @@
       .play()
       .then(() => {
         setMusicState(true);
-        window.showToast(`Đang phát nhạc nền: "${cfg.music.title}"`);
       })
       .catch(() => setMusicState(false));
   }
@@ -264,7 +263,6 @@
       partyAudio.muted = false;
     }
 
-    const partyTitle = `🔥 Nhạc quẩy: "${cfg.music.partyTitle || "999 Đóa Hoa Hồng Remix"}"`;
     partyAudio
       .play()
       .then(() => {
@@ -274,7 +272,6 @@
           partyAudio.muted = false;
         }
         setMusicState(true);
-        window.showToast(partyTitle);
       })
       .catch(() => {
         partyAudio.muted = false;
@@ -323,7 +320,6 @@
         if (mainAudio) mainAudio.pause();
         if (partyAudio) partyAudio.pause();
         setMusicState(false);
-        window.showToast("Đã tắt nhạc nền");
       } else if (inPartyMusic) {
         startPartyMusic();
       } else {
