@@ -157,7 +157,7 @@ window.WeddingHallExtras = (function () {
           score,
           total: questions.length,
           badge: badge.title,
-          shareText: `🎯 Mình vừa đạt ${score}/${questions.length} đố vui và nhận danh hiệu "${badge.title}"!`,
+          shareText: canShare ? `🎯 Mình vừa đạt ${score}/${questions.length} đố vui và nhận danh hiệu "${badge.title}"!` : "",
         });
         closeQuizModal();
         window.showToast?.(`Đã gắn danh hiệu: ${badge.title}`);

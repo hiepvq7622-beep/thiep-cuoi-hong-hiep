@@ -224,7 +224,6 @@ window.WeddingHallFun = (function () {
   const effectTimers = new Set();
   const effectNodes = new Set();
   const catchSources = new Set();
-  let activeEffect = false;
   let bannerTimer;
 
   function scheduleEffect(callback, delay) {
@@ -257,7 +256,7 @@ window.WeddingHallFun = (function () {
     effectTimers.clear();
     effectNodes.forEach((node) => node.remove());
     effectNodes.clear();
-    activeEffect = false;
+    dzoTimers = [];
     if (dzoAudio) {
       try {
         dzoAudio.pause();
@@ -298,6 +297,7 @@ window.WeddingHallFun = (function () {
   }
 
   let dzoAudio = null;
+  let dzoTimers = [];
 
   function getDzoAudio() {
     if (!dzoAudio) {
@@ -312,8 +312,11 @@ window.WeddingHallFun = (function () {
   getDzoAudio();
 
   function runDzoSequence(soundOn, onFinish) {
-    if (activeEffect) return;
-    activeEffect = true;
+    dzoTimers.forEach((timer) => {
+      clearTimeout(timer);
+      effectTimers.delete(timer);
+    });
+    dzoTimers = [];
 
     let voicePlaying = false;
     if (soundOn) {
@@ -349,7 +352,7 @@ window.WeddingHallFun = (function () {
       { at: 6500, label: "UỐNG 100%!!! 🥂", dur: 1500, kind: "dzo_final" },
     ];
 
-    timeline.forEach((step) => {
+    dzoTimers = timeline.map((step) =>
       scheduleEffect(() => {
         showCenterBanner(step.label, step.dur);
         if (step.kind === "count") {
@@ -366,18 +369,14 @@ window.WeddingHallFun = (function () {
           playSound("cheer", soundOn);
           burstConfetti(32);
         }
-      }, step.at);
-    });
-    const last = timeline[timeline.length - 1];
-    scheduleEffect(() => { activeEffect = false; }, last.at + last.dur);
+      }, step.at)
+    );
   }
 
-  function runBouquetToss(playerName, tables, isSoundOn, onCatch, isCurrent) {
-    if (activeEffect) return;
-    activeEffect = true;
+  function runBouquetToss(playerName, tables, soundOn, onCatch, isCurrent) {
     // Hạ nhẹ nhạc nền ~2.5s để tiếng đàn harp + pháo giấy + kèn ăn mừng tung hoa nổi bật rõ ràng
     window.WeddingMusic?.duckBriefly?.(2600);
-    playSound("bouquet_throw", isSoundOn());
+    playSound("bouquet_throw", soundOn);
 
     // Flying bouquet overlay
     const bq = document.createElement("div");
@@ -387,7 +386,7 @@ window.WeddingHallFun = (function () {
 
     scheduleEffect(() => {
       if (!isCurrent()) return;
-      playSound("bouquet_catch", isSoundOn());
+      playSound("bouquet_catch", soundOn);
       burstConfetti(42);
 
       const userWins = Math.random() < 0.7;
@@ -404,7 +403,6 @@ window.WeddingHallFun = (function () {
       window.showToast?.(msg);
       onCatch?.({ winner, userWins, msg });
     }, 1050);
-    scheduleEffect(() => { activeEffect = false; }, 3450);
   }
 
   function pickDish() {

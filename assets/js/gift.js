@@ -174,17 +174,26 @@ window.WeddingGift = (function () {
       }
     });
 
-    document.getElementById("btn-gift-confirm").addEventListener("click", () => {
-      const name = senderInput.value.trim() || "Khách mời";
-      const msg = wishInput.value.trim() || "Chúc cô dâu và chú rể trăm năm hạnh phúc!";
-      const relation = currentTarget === "groom" ? "Gửi mừng chú rể" : "Gửi mừng cô dâu";
+    const confirmButton = document.getElementById("btn-gift-confirm");
+    confirmButton.addEventListener("click", async () => {
+      if (confirmButton.disabled) return;
+      const sender = senderInput.value;
+      const wish = wishInput.value;
+      const target = currentTarget;
+      const name = sender.trim() || "Khách mời";
+      const msg = wish.trim() || "Chúc cô dâu và chú rể trăm năm hạnh phúc!";
+      const relation = target === "groom" ? "Gửi mừng chú rể" : "Gửi mừng cô dâu";
 
-      if (typeof onWishSubmit === "function") {
-        onWishSubmit({ name, relation, message: msg, hasGift: true });
+      confirmButton.disabled = true;
+      try {
+        const saved = await onWishSubmit?.({ name, relation, message: msg, hasGift: true });
+        if (saved && currentTarget === target && senderInput.value === sender && wishInput.value === wish) {
+          wishInput.value = "";
+          modal.classList.remove("is-open");
+        }
+      } finally {
+        confirmButton.disabled = false;
       }
-      wishInput.value = "";
-      modal.classList.remove("is-open");
-      window.showToast?.("Cảm ơn tấm lòng và lời chúc của bạn!");
     });
   }
 

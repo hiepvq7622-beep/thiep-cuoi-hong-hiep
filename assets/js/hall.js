@@ -536,19 +536,25 @@ window.WeddingHall = (function () {
     msgEl.value = "";
     modal.classList.add("is-open");
 
-    form.onsubmit = (e) => {
+    const submit = form.querySelector('[type="submit"]');
+    form.onsubmit = async (e) => {
       e.preventDefault();
+      if (submit.disabled) return;
       const name = nameEl.value.trim() || "Khách mời";
       const message = msgEl.value.trim();
       if (!message) return;
-      opts.onSubmitWish?.({
-        name,
-        relation: relationLabel(),
-        message,
-        hasGift: false,
-      });
-      modal.classList.remove("is-open");
-      window.showToast?.("Đã ký tên vào sổ lưu bút của cô dâu & chú rể!");
+      submit.disabled = true;
+      try {
+        const saved = await opts.onSubmitWish?.({
+          name,
+          relation: relationLabel(),
+          message,
+          hasGift: false,
+        });
+        if (saved && msgEl.value.trim() === message) modal.classList.remove("is-open");
+      } finally {
+        submit.disabled = false;
+      }
     };
   }
 
@@ -1424,15 +1430,6 @@ window.WeddingHall = (function () {
     });
 
     if (isPortraitMobile()) bindMobileWalking();
-    if (state.step === "sanh") {
-      const style = document.createElement("style");
-      style.textContent = `
-        .hall.is-party-mode .av--toast :is(.av-body, .av-arm-l, .av-arm-r, .av-wave-arm, .av-leg-l, .av-leg-r, .av-fan-trail) {
-          animation: none !important;
-        }
-      `;
-      root.appendChild(style);
-    }
 
     const chatInput = root.querySelector("#tchat-input");
     chatInput?.addEventListener("focus", () => {
@@ -1641,7 +1638,7 @@ window.WeddingHall = (function () {
       b.addEventListener("click", (e) => {
         e.stopPropagation();
         const isCurrent = currentSeat();
-        Fun?.runBouquetToss(state.name, cfg.onlineParty?.tables, () => state.soundOn, ({ msg }) => {
+        Fun?.runBouquetToss(state.name, cfg.onlineParty?.tables, state.soundOn, ({ msg }) => {
           if (state.seatedTableId) {
             pushChatMessage({ author: "MC Tiệc cưới", text: msg, isMe: false });
           }
@@ -1685,7 +1682,7 @@ window.WeddingHall = (function () {
           showBubble(state.seatedTableId, state.seatedSeatIdx, shareText.slice(0, 26) + "…");
           triggerNpcReply();
           return true;
-        }, { canShare: !!state.seatedTableId });
+        }, { canShare: state.step === "sanh" && !!state.seatedTableId });
       })
     );
 
@@ -1697,7 +1694,7 @@ window.WeddingHall = (function () {
         Extras?.openQuizModal(cfg, state.name, state.soundOn, ({ badge, shareText }) => {
           if (!isCurrent()) return;
           state.quizBadge = badge;
-          if (state.seatedTableId) {
+          if (state.step === "sanh" && state.seatedTableId) {
             const name = root.querySelector("[data-my-seat-name]");
             if (name) {
               let label = name.parentElement.querySelector(".vip-badge-mini");
@@ -1712,7 +1709,7 @@ window.WeddingHall = (function () {
             showBubble(state.seatedTableId, state.seatedSeatIdx, badge);
             if (shareText) triggerNpcReply();
           }
-        }, { canShare: !!state.seatedTableId });
+        }, { canShare: state.step === "sanh" && !!state.seatedTableId });
       })
     );
 
