@@ -80,6 +80,15 @@ window.WeddingHall = (function () {
   let resizeBound = false;
   let walkTimer = null;
   let poseTimer = null;
+  let tableToastTimer = null;
+  let gateTimer = null;
+  let seatSession = 0;
+  let stageRun = 0;
+  let stageTimer = null;
+  let zoomRun = 0;
+  let viewportFrame = null;
+  let viewportBaseline = 0;
+  const spinningTables = new Map();
   let partyTimer = null;
   let ambientTimer = null;
   let sfxCtx = null;
@@ -100,7 +109,7 @@ window.WeddingHall = (function () {
     allTableToast: false,
     drinkCount: 0,
     partyMode: false,
-    spinningTableId: null,
+    champagneToast: false,
     stageBubble: "",
     coupleBubble: "",
     quizBadge: "",
@@ -157,6 +166,106 @@ window.WeddingHall = (function () {
     } catch {
       // Bỏ qua nếu trình duyệt chặn audio
     }
+  }
+
+  function currentSeat() {
+    const { step, seatedTableId } = state;
+    const session = seatSession;
+    return () => !root.hidden && state.step === step &&
+      state.seatedTableId === seatedTableId && seatSession === session;
+  }
+
+  function clearSeatEffects(cancelEffects = true) {
+    seatSession++;
+    clearTimeout(poseTimer);
+    clearTimeout(tableToastTimer);
+    state.actionPose = null;
+    state.allTableToast = false;
+    state.champagneToast = false;
+    state.bubbles = {};
+    if (cancelEffects) Fun?.cancelEffects?.();
+  }
+
+  function leaveScene() {
+    clearSeatEffects();
+    clearTimeout(walkTimer);
+    state.walking = false;
+    clearTimeout(gateTimer);
+    gateTimer = null;
+    clearTimeout(stageTimer);
+    stageTimer = null;
+    stageRun++;
+    zoomRun++;
+    state.stageBubble = "";
+    state.coupleBubble = "";
+    spinningTables.forEach((timer) => clearTimeout(timer));
+    spinningTables.clear();
+    if (state.partyMode) setPartyMode(false);
+    Extras?.closePhotoBooth?.();
+    Extras?.closeQuizModal?.();
+    document.getElementById("modal-fortune")?.classList.remove("is-open");
+  }
+
+  function changeScene(step) {
+    if (state.step === step) return;
+    leaveScene();
+    state.step = step;
+    resetPlayerPosForStep(step);
+    render();
+  }
+
+  function finishStageRun(duration) {
+    const run = ++stageRun;
+    stageTimer = setTimeout(() => {
+      if (run !== stageRun) return;
+      stageTimer = null;
+      state.stageBubble = "";
+      state.coupleBubble = "";
+      state.champagneToast = false;
+      updateStageBubblesDOM();
+      syncAvatarActionDOM();
+    }, duration);
+  }
+
+  function bindMobileWalking() {
+    const actor = root.querySelector("[data-mobile-walker]");
+    if (!actor) return;
+    const floor = root.querySelector(".m-carpet, .m-tables-stack");
+    const scene = actor.closest(".m-scene") || floor;
+    scene.addEventListener("click", move);
+
+    function move(event) {
+      const target = event.target;
+      if (target.closest("button, a, input, .htbl, .m-stage, .m-arch-head, .m-actor")) return;
+      if (state.step === "cong" && !target.matches(".m-carpet, .m-scene--cong, .m-cast-row")) return;
+      const rect = floor.getBoundingClientRect();
+      const current = actor.getBoundingClientRect();
+      const matrix = new DOMMatrixReadOnly(getComputedStyle(actor).transform);
+      const baseX = current.left - matrix.m41 + current.width / 2;
+      const baseY = current.bottom - matrix.m42;
+      const x = Math.max(rect.left + current.width / 2, Math.min(rect.right - current.width / 2, event.clientX));
+      const y = Math.max(rect.top + current.height, Math.min(rect.bottom, event.clientY));
+      actor.style.transform = "translate(" + (x - baseX) + "px, " + (y - baseY) + "px)";
+    }
+  }
+
+  function updateViewport() {
+    if (viewportFrame !== null) return;
+    viewportFrame = requestAnimationFrame(() => {
+      viewportFrame = null;
+      const viewport = window.visualViewport;
+      if (root.hidden || !viewport) return;
+      const input = root.querySelector("#tchat-input");
+      const editing = !!input && input === document.activeElement;
+      if (!editing) viewportBaseline = window.innerHeight;
+      const keyboard = editing ? Math.max(0, viewportBaseline - viewport.height - viewport.offsetTop) : 0;
+      root.style.setProperty("--hall-vvh", viewport.height + "px");
+      root.style.setProperty("--hall-kb", keyboard + "px");
+      if (editing && (input.getBoundingClientRect().bottom > viewport.offsetTop + viewport.height ||
+        input.getBoundingClientRect().top < viewport.offsetTop)) {
+        input.scrollIntoView({ block: "nearest" });
+      }
+    });
   }
 
   function resetPlayerPosForStep(step) {
@@ -275,14 +384,16 @@ window.WeddingHall = (function () {
 
   function showBubble(tableId, seatIdx, text) {
     const key = `${tableId}-${seatIdx}`;
-    state.bubbles[key] = text;
+    const bubbles = state.bubbles;
+    const bubble = { text };
+    bubbles[key] = bubble;
     // Cập nhật trực tiếp vào đúng slot bong bóng trên DOM (KHÔNG render lại cả .world -> hết 100% co giật!)
     const slot = root?.querySelector(`[data-bub-slot="${key}"]`);
     if (slot) {
       slot.innerHTML = `<div class="speech-bub seat-bub">${esc(text)}</div>`;
     }
     setTimeout(() => {
-      if (state.bubbles[key] === text) {
+      if (state.bubbles === bubbles && bubbles[key] === bubble) {
         delete state.bubbles[key];
         const s = root?.querySelector(`[data-bub-slot="${key}"]`);
         if (s) s.innerHTML = "";
@@ -332,12 +443,12 @@ window.WeddingHall = (function () {
     const tblEl = root.querySelector(`[data-table-id="${state.seatedTableId}"]`);
     if (!tblEl) return;
     tblEl.querySelectorAll(".seat-av:not(.seat-av--me) svg.av").forEach((svg) => {
-      svg.classList.toggle("av--toast", !!state.allTableToast);
+      svg.classList.toggle("av--toast", state.allTableToast || state.champagneToast);
     });
     const mySvg = tblEl.querySelector(".seat-av--me svg.av");
     if (mySvg) {
-      const isToast = state.actionPose === "toast" || state.allTableToast;
-      const isClap = state.actionPose === "clap";
+      const isToast = state.actionPose === "toast" || state.allTableToast || state.champagneToast;
+      const isClap = !isToast && state.actionPose === "clap";
       mySvg.classList.toggle("av--toast", isToast);
       mySvg.classList.toggle("av--clap", isClap);
       mySvg.classList.toggle("av--tipsy", state.drinkCount >= 3);
@@ -722,7 +833,7 @@ window.WeddingHall = (function () {
       const top = 85 + so.dy;
       const depthClass = so.back ? "seat-wrap--back" : "seat-wrap--front";
       const bub = state.bubbles[`${tbl.id}-${i}`];
-      const bubHTML = `<div class="seat-bub-slot" data-bub-slot="${tbl.id}-${i}">${bub ? `<div class="speech-bub seat-bub">${esc(bub)}</div>` : ""}</div>`;
+      const bubHTML = `<div class="seat-bub-slot" data-bub-slot="${tbl.id}-${i}">${bub ? `<div class="speech-bub seat-bub">${esc(bub.text)}</div>` : ""}</div>`;
 
       if (i < tbl.guests.length) {
         const gName = tbl.guests[i];
@@ -738,7 +849,7 @@ window.WeddingHall = (function () {
                 outfit: npcOutfit,
                 skin: SKINS[i % SKINS.length],
                 seated: true,
-                toast: isMyTable && state.allTableToast,
+                toast: isMyTable && (state.allTableToast || state.champagneToast),
               })}
             </div>
             <span class="seat-name">${esc(gName)}</span>
@@ -756,10 +867,10 @@ window.WeddingHall = (function () {
                 outfit: currentOutfit(),
                 skin: state.skin,
                 seated: true,
-                toast: state.actionPose === "toast" || state.allTableToast,
-                clap: state.actionPose === "clap",
+                toast: state.actionPose === "toast" || state.allTableToast || state.champagneToast,
+                clap: state.actionPose === "clap" && !state.allTableToast && !state.champagneToast,
                 tipsy: state.drinkCount >= 3,
-                wave: !state.actionPose && !state.allTableToast,
+                wave: !state.actionPose && !state.allTableToast && !state.champagneToast,
               })}
             </div>
             <span class="seat-name" data-my-seat-name style="background:#1c5f41;color:#fff">${esc(state.name || "Bạn")}${state.drinkCount >= 3 ? " 🥴" : ""}</span>
@@ -777,7 +888,7 @@ window.WeddingHall = (function () {
       `;
     }).join("");
 
-    const isSpinning = state.spinningTableId === tbl.id;
+    const isSpinning = spinningTables.has(tbl.id);
     return `
       <div class="htbl ${isMyTable ? "is-seated" : ""} ${isSpinning ? "is-spinning" : ""}" data-table-id="${tbl.id}" style="left:${pos.x}px; top:${pos.y}px">
         ${Art.tableSVG(isHeadTable)}
@@ -1078,7 +1189,7 @@ window.WeddingHall = (function () {
             <div class="m-actor__av">${Art.characterSVG({ charType: "nam", special: "groom", skin: SKINS[1], wave: true })}</div>
             <span class="m-actor__tag">${esc(groom.name)}<span class="m-actor__sub">Chú rể</span></span>
           </div>
-          <div class="m-actor">
+          <div class="m-actor" data-mobile-walker style="pointer-events:none;transition:transform 380ms linear">
             <div class="m-actor__av m-actor__av--me">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
             <span class="m-actor__tag" style="background:#1c5f41">${esc(state.name || "Khách mời")}</span>
           </div>
@@ -1169,7 +1280,7 @@ window.WeddingHall = (function () {
     const activeTables = allTables.filter((t) => t.side === state.mobileTabSide);
 
     return `
-      <div class="m-hall">
+      <div class="m-hall" style="position:relative">
         <div class="m-stage">
           <div class="m-stage-screen">
             <div style="font-size:11px;letter-spacing:0.18em;color:#f3d79d">囍 LỄ THÀNH HÔN 囍</div>
@@ -1222,7 +1333,12 @@ window.WeddingHall = (function () {
           <button type="button" class="m-side-tab ${state.mobileTabSide === "groom" ? "is-active" : ""}" data-m-side="groom">💐 Nhà trai (Bàn 5–8)</button>
         </div>
 
-        <div class="m-tables-stack">
+        <div class="m-tables-stack" style="position:relative">
+        ${state.seatedTableId ? "" : `
+          <div class="m-actor" data-mobile-walker style="position:absolute;left:8px;top:0;z-index:8;pointer-events:none;transition:transform 380ms linear">
+            <div class="m-actor__av" style="width:42px;height:60px">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
+          </div>
+        `}
           ${activeTables
             .map(
               (tbl) => `
@@ -1244,6 +1360,7 @@ window.WeddingHall = (function () {
   function sitAt(tableId, seatIdx) {
     const tbl = (cfg.onlineParty?.tables || []).find((t) => t.id === tableId);
     if (!tbl) return;
+    clearSeatEffects(state.seatedTableId !== null);
     state.seatedTableId = tableId;
     state.seatedSeatIdx = seatIdx;
     state.mobileTabSide = tbl.side;
@@ -1272,9 +1389,10 @@ window.WeddingHall = (function () {
     if (!tbl || !tbl.guests.length) return;
     const idx = Math.floor(Math.random() * tbl.guests.length);
     const npcName = tbl.guests[idx];
+    const isCurrent = currentSeat();
     const reply = NPC_REPLIES[Math.floor(Math.random() * NPC_REPLIES.length)];
     setTimeout(() => {
-      if (state.seatedTableId !== tbl.id) return;
+      if (!isCurrent()) return;
       pushChatMessage({ author: npcName, text: reply, isMe: false });
       showBubble(tbl.id, idx, reply.slice(0, 28) + (reply.length > 28 ? "…" : ""));
     }, 650);
@@ -1290,17 +1408,12 @@ window.WeddingHall = (function () {
     );
     root.querySelectorAll("[data-hall-bye]").forEach((b) =>
       b.addEventListener("click", () => {
-        if (state.partyMode) setPartyMode(false);
-        state.step = "bye";
-        render();
+        changeScene("bye");
       })
     );
     root.querySelectorAll("[data-hall-step]").forEach((b) =>
       b.addEventListener("click", () => {
-        if (state.partyMode && b.dataset.hallStep !== "sanh") setPartyMode(false);
-        state.step = b.dataset.hallStep;
-        resetPlayerPosForStep(state.step);
-        render();
+        changeScene(b.dataset.hallStep);
       })
     );
 
@@ -1309,6 +1422,24 @@ window.WeddingHall = (function () {
       e.currentTarget.textContent = state.soundOn ? "🔊" : "🔇";
       window.showToast?.(state.soundOn ? "Đã bật âm thanh hiệu ứng" : "Đã tắt âm thanh hiệu ứng");
     });
+
+    if (isPortraitMobile()) bindMobileWalking();
+    if (state.step === "sanh") {
+      const style = document.createElement("style");
+      style.textContent = `
+        .hall.is-party-mode .av--toast :is(.av-body, .av-arm-l, .av-arm-r, .av-wave-arm, .av-leg-l, .av-leg-r, .av-fan-trail) {
+          animation: none !important;
+        }
+      `;
+      root.appendChild(style);
+    }
+
+    const chatInput = root.querySelector("#tchat-input");
+    chatInput?.addEventListener("focus", () => {
+      chatInput.scrollIntoView({ block: "nearest" });
+      updateViewport();
+    });
+    chatInput?.addEventListener("blur", updateViewport);
 
     // Click anywhere on the world floor to walk freely!
     const worldEl = root.querySelector(".world");
@@ -1374,25 +1505,15 @@ window.WeddingHall = (function () {
     );
     root.querySelector("[data-hall-enter]")?.addEventListener("click", () => {
       state.name = (state.name || "").trim() || "Khách mời";
-      state.step = "cong";
-      resetPlayerPosForStep("cong");
-      render();
+      changeScene("cong");
     });
 
     // Stage 1: Walk through Flower Gate animation
-    root.querySelector("[data-walk-gate]")?.addEventListener("click", () => {
-      if (isPortraitMobile()) {
-        state.step = "sanh_ngoai";
-        resetPlayerPosForStep("sanh_ngoai");
-        render();
-        return;
-      }
-      walkPlayerTo(600, 535);
-      setTimeout(() => {
-        state.step = "sanh_ngoai";
-        resetPlayerPosForStep("sanh_ngoai");
-        render();
-      }, 650);
+    root.querySelector("[data-walk-gate]")?.addEventListener("click", (e) => {
+      if (gateTimer !== null) return;
+      e.currentTarget.disabled = true;
+      if (!isPortraitMobile()) walkPlayerTo(600, 535);
+      gateTimer = setTimeout(() => changeScene("sanh_ngoai"), 650);
     });
 
     // Stage 4: Zoom, seating, chat, reactions (KHÔNG render lại cả DOM để tránh giật)
@@ -1402,7 +1523,10 @@ window.WeddingHall = (function () {
       const w = root?.querySelector(".world");
       if (w) {
         w.classList.add("is-zooming");
-        setTimeout(() => w.classList.remove("is-zooming"), 400);
+        const run = ++zoomRun;
+        setTimeout(() => {
+          if (run === zoomRun) w.classList.remove("is-zooming");
+        }, 400);
       }
       fitWorld();
       if (state.zoomed && state.seatedTableId) scrollToSeatedTable(true);
@@ -1419,6 +1543,7 @@ window.WeddingHall = (function () {
     });
 
     root.querySelector("[data-leave-seat]")?.addEventListener("click", () => {
+      clearSeatEffects();
       state.seatedTableId = null;
       state.seatedSeatIdx = null;
       state.zoomed = false;
@@ -1446,7 +1571,9 @@ window.WeddingHall = (function () {
     root.querySelector("[data-dzo-all]")?.addEventListener("click", () => {
       if (!Fun || !state.seatedTableId) return;
       const tbl = (cfg.onlineParty?.tables || []).find((t) => t.id === state.seatedTableId);
+      const isCurrent = currentSeat();
       Fun.runDzoSequence(state.soundOn, () => {
+        if (!isCurrent()) return;
         state.drinkCount += 1;
         state.allTableToast = true;
         spawnFloatingEmoji("🍻");
@@ -1460,12 +1587,13 @@ window.WeddingHall = (function () {
         showBubble(state.seatedTableId, state.seatedSeatIdx, state.drinkCount >= 3 ? "DZÔ! Má đỏ rồi 🥴" : "DZÔ!! 🍻");
         if (state.drinkCount >= 3 && tbl?.guests?.length) {
           setTimeout(() => {
+            if (!isCurrent()) return;
             const teaser = tbl.guests[0];
             pushChatMessage({ author: teaser, text: Fun.pickDrunkTease(), isMe: false });
           }, 900);
         }
-        clearTimeout(poseTimer);
-        poseTimer = setTimeout(() => {
+        clearTimeout(tableToastTimer);
+        tableToastTimer = setTimeout(() => {
           state.allTableToast = false;
           syncAvatarActionDOM();
         }, 4500);
@@ -1477,23 +1605,27 @@ window.WeddingHall = (function () {
       b.addEventListener("click", (e) => {
         e.stopPropagation();
         const tid = Number(b.dataset.spinTable);
+        if (spinningTables.has(tid)) return;
         const dish = Fun?.pickDish();
         if (!dish) return;
         Fun.playSound("spin", state.soundOn);
-        state.spinningTableId = tid;
         const tblEl = root?.querySelector(`[data-table-id="${tid}"]`);
         if (tblEl) tblEl.classList.add("is-spinning");
-        setTimeout(() => {
-          state.spinningTableId = null;
+        const spinTimer = setTimeout(() => {
+          if (spinningTables.get(tid) !== spinTimer) return;
+          spinningTables.delete(tid);
           root?.querySelector(`[data-table-id="${tid}"]`)?.classList.remove("is-spinning");
         }, 900);
+        spinningTables.set(tid, spinTimer);
 
         if (state.seatedTableId === tid) {
           pushChatMessage({ author: state.name || "Bạn", text: dish.myLine, isMe: true });
           showBubble(tid, state.seatedSeatIdx, dish.name);
           const tbl = (cfg.onlineParty?.tables || []).find((t) => t.id === tid);
           if (tbl?.guests?.length) {
+            const isCurrent = currentSeat();
             setTimeout(() => {
+              if (!isCurrent()) return;
               pushChatMessage({ author: tbl.guests[Math.min(1, tbl.guests.length - 1)], text: dish.npcLine, isMe: false });
               showBubble(tid, Math.min(1, tbl.guests.length - 1), dish.npcLine.slice(0, 26) + "…");
             }, 700);
@@ -1508,11 +1640,12 @@ window.WeddingHall = (function () {
     root.querySelectorAll("[data-toss-bouquet]").forEach((b) =>
       b.addEventListener("click", (e) => {
         e.stopPropagation();
-        Fun?.runBouquetToss(state.name, cfg.onlineParty?.tables, state.soundOn, ({ msg }) => {
+        const isCurrent = currentSeat();
+        Fun?.runBouquetToss(state.name, cfg.onlineParty?.tables, () => state.soundOn, ({ msg }) => {
           if (state.seatedTableId) {
             pushChatMessage({ author: "MC Tiệc cưới", text: msg, isMe: false });
           }
-        });
+        }, isCurrent);
       })
     );
 
@@ -1524,6 +1657,7 @@ window.WeddingHall = (function () {
     // 5. Cầm mic bục 囍 trên sân khấu
     root.querySelector("[data-grab-mic]")?.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (stageTimer !== null) return;
       const line = Fun?.pickMicLine();
       if (!line) return;
       playSfx("clap");
@@ -1537,25 +1671,21 @@ window.WeddingHall = (function () {
       if (state.seatedTableId) {
         pushChatMessage({ author: `🎤 ${state.name || "Khách mời"} (Bục sân khấu)`, text: line, isMe: true });
       }
-      setTimeout(() => {
-        if (state.stageBubble === line) {
-          state.stageBubble = "";
-          updateStageBubblesDOM();
-        }
-      }, 3600);
+      finishStageRun(3600);
     });
 
     // 6. Rút quẻ đi ăn cưới hài hước
     root.querySelectorAll("[data-open-fortune]").forEach((b) =>
       b.addEventListener("click", (e) => {
         e.stopPropagation();
+        const isCurrent = currentSeat();
         Fun?.openFortuneModal(state.name, state.soundOn, (shareText) => {
-          if (state.seatedTableId) {
-            pushChatMessage({ author: state.name || "Bạn", text: shareText, isMe: true });
-            showBubble(state.seatedTableId, state.seatedSeatIdx, shareText.slice(0, 26) + "…");
-            triggerNpcReply();
-          }
-        });
+          if (!isCurrent() || !state.seatedTableId) return false;
+          pushChatMessage({ author: state.name || "Bạn", text: shareText, isMe: true });
+          showBubble(state.seatedTableId, state.seatedSeatIdx, shareText.slice(0, 26) + "…");
+          triggerNpcReply();
+          return true;
+        }, { canShare: !!state.seatedTableId });
       })
     );
 
@@ -1563,26 +1693,38 @@ window.WeddingHall = (function () {
     root.querySelectorAll("[data-open-quiz]").forEach((b) =>
       b.addEventListener("click", (e) => {
         e.stopPropagation();
+        const isCurrent = currentSeat();
         Extras?.openQuizModal(cfg, state.name, state.soundOn, ({ badge, shareText }) => {
+          if (!isCurrent()) return;
           state.quizBadge = badge;
           if (state.seatedTableId) {
-            render();
-            pushChatMessage({ author: state.name || "Bạn", text: shareText, isMe: true });
+            const name = root.querySelector("[data-my-seat-name]");
+            if (name) {
+              let label = name.parentElement.querySelector(".vip-badge-mini");
+              if (!label) {
+                label = document.createElement("span");
+                label.className = "vip-badge-mini";
+                name.after(label);
+              }
+              label.textContent = badge;
+            }
+            if (shareText) pushChatMessage({ author: state.name || "Bạn", text: shareText, isMe: true });
             showBubble(state.seatedTableId, state.seatedSeatIdx, badge);
-            triggerNpcReply();
+            if (shareText) triggerNpcReply();
           }
-        });
+        }, { canShare: !!state.seatedTableId });
       })
     );
 
     // 8. Nghi thức Rót Tháp Champagne trên sân khấu
     root.querySelector("[data-pour-champagne]")?.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (stageTimer !== null) return;
       Fun?.playSound("dzo", state.soundOn);
       Fun?.burstConfetti(30);
       Fun?.showCenterBanner("🥂 NGHI THỨC RÓT THÁP CHAMPAGNE 🥂", 2000);
       state.coupleBubble = "Cảm ơn cả nhà đã nâng ly chúc phúc cho hai đứa! 🥂❤️";
-      state.allTableToast = true;
+      state.champagneToast = true;
       updateStageBubblesDOM();
       syncAvatarActionDOM();
       (cfg.onlineParty?.tables || []).forEach((t) => {
@@ -1599,17 +1741,13 @@ window.WeddingHall = (function () {
         layer.appendChild(sp);
         setTimeout(() => sp.remove(), 1700);
       }
-      setTimeout(() => {
-        state.coupleBubble = "";
-        state.allTableToast = false;
-        updateStageBubblesDOM();
-        syncAvatarActionDOM();
-      }, 3400);
+      finishStageRun(3400);
     });
 
     // 9. Nghi thức Cắt Bánh Cưới 3 tầng trên sân khấu
     root.querySelector("[data-cut-cake]")?.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (stageTimer !== null) return;
       Fun?.playSound("fanfare", state.soundOn);
       Fun?.burstConfetti(32);
       spawnFloatingEmoji("❤️");
@@ -1622,10 +1760,7 @@ window.WeddingHall = (function () {
       if (state.seatedTableId) {
         pushChatMessage({ author: "MC Tiệc cưới", text: "🎂 Cô dâu và Chú rể vừa cắt bánh cưới 3 tầng! Cả hội trường hô to: Hôn đi! 😘", isMe: false });
       }
-      setTimeout(() => {
-        state.coupleBubble = "";
-        updateStageBubblesDOM();
-      }, 3400);
+      finishStageRun(3400);
     });
 
     root.querySelectorAll("[data-react]").forEach((b) =>
@@ -1745,6 +1880,10 @@ window.WeddingHall = (function () {
 
   function open() {
     root.hidden = false;
+    viewportBaseline = window.innerHeight;
+    window.visualViewport?.addEventListener("resize", updateViewport);
+    window.visualViewport?.addEventListener("scroll", updateViewport);
+    updateViewport();
     document.body.classList.add("no-scroll");
     render();
     startAmbientLoop();
@@ -1773,8 +1912,24 @@ window.WeddingHall = (function () {
   }
 
   function close() {
-    if (state.partyMode) setPartyMode(false);
     root.hidden = true;
+    leaveScene();
+    if (state.step === "bye") {
+      state.step = "pick";
+      state.seatedTableId = null;
+      state.seatedSeatIdx = null;
+      state.messages = [];
+      state.zoomed = false;
+      state.drinkCount = 0;
+      state.quizBadge = "";
+      state.mobileTabSide = state.side;
+    }
+    window.visualViewport?.removeEventListener("resize", updateViewport);
+    window.visualViewport?.removeEventListener("scroll", updateViewport);
+    if (viewportFrame !== null) cancelAnimationFrame(viewportFrame);
+    viewportFrame = null;
+    root.style.removeProperty("--hall-vvh");
+    root.style.removeProperty("--hall-kb");
     document.body.classList.remove("no-scroll");
     clearInterval(ambientTimer);
   }
