@@ -12,12 +12,35 @@ window.WeddingCalendar = (function () {
     return `${y}${m}${d}T${pad(hh)}${pad(mm)}00`;
   }
 
+  function formatUTC(date) {
+    return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  }
+
+  function vietnamTimeToUTC(dateISO, timeHHMM) {
+    return formatUTC(new Date(`${dateISO}T${timeHHMM}:00+07:00`));
+  }
+
+  function foldICSLine(line, encoder) {
+    let folded = "";
+    let bytes = 0;
+    for (const char of line) {
+      const length = encoder.encode(char).length;
+      if (bytes + length > 75) {
+        folded += "\r\n ";
+        bytes = 1;
+      }
+      folded += char;
+      bytes += length;
+    }
+    return folded;
+  }
+
   function escapeICS(str) {
     return String(str || "")
       .replace(/\\/g, "\\\\")
       .replace(/,/g, "\\,")
       .replace(/;/g, "\\;")
-      .replace(/\n/g, "\\n");
+      .replace(/\r\n|\r|\n/g, "\\n");
   }
 
   function buildICSContent(events, coupleNames) {
@@ -26,14 +49,17 @@ window.WeddingCalendar = (function () {
       "VERSION:2.0",
       "PRODID:-//ThiepCuoiOnline//VI",
       "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
     ];
 
+    const stamp = formatUTC(new Date());
     events.forEach((ev) => {
       lines.push(
         "BEGIN:VEVENT",
         `UID:${ev.id}-${ev.dateISO}@thiepcuoi`,
-        `DTSTART;TZID=Asia/Ho_Chi_Minh:${toICSDate(ev.dateISO, ev.startTime)}`,
-        `DTEND;TZID=Asia/Ho_Chi_Minh:${toICSDate(ev.dateISO, ev.endTime)}`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART:${vietnamTimeToUTC(ev.dateISO, ev.startTime)}`,
+        `DTEND:${vietnamTimeToUTC(ev.dateISO, ev.endTime)}`,
         `SUMMARY:${escapeICS(`${ev.title} — ${coupleNames}`)}`,
         `LOCATION:${escapeICS(`${ev.venue}, ${ev.address}`)}`,
         `DESCRIPTION:${escapeICS(`Trân trọng kính mời bạn tham dự ${ev.title} của ${coupleNames}.`)}`,
@@ -42,7 +68,8 @@ window.WeddingCalendar = (function () {
     });
 
     lines.push("END:VCALENDAR");
-    return lines.join("\r\n");
+    const encoder = new TextEncoder();
+    return lines.map((line) => foldICSLine(line, encoder)).join("\r\n") + "\r\n";
   }
 
   function downloadICS(filename, events, coupleNames) {
@@ -85,7 +112,7 @@ window.WeddingCalendar = (function () {
     btnPhone.innerHTML = `<span>Lịch trên điện thoại (iPhone / Android .ics)</span><span>↓</span>`;
     btnPhone.addEventListener("click", () => {
       downloadICS(`${ev.id}.ics`, [ev], coupleNames);
-      window.showToast?.("Đã tải file lịch .ics");
+      window.showToast?.("Đã mở hoặc bắt đầu tải tệp lịch .ics");
       modal.classList.remove("is-open");
     });
 
@@ -102,7 +129,7 @@ window.WeddingCalendar = (function () {
     btnAll.innerHTML = `<span>Tải trọn bộ lịch cả ngày cưới (${allEvents.length} sự kiện)</span><span>↓</span>`;
     btnAll.addEventListener("click", () => {
       downloadICS("ngay-cuoi.ics", allEvents, coupleNames);
-      window.showToast?.("Đã tải trọn bộ lịch ngày cưới");
+      window.showToast?.("Đã mở hoặc bắt đầu tải tệp lịch ngày cưới");
       modal.classList.remove("is-open");
     });
 
