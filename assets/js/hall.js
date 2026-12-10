@@ -502,7 +502,10 @@ window.WeddingHall = (function () {
       .map(
         (m, i) => `
         <div class="menu-item">
-          <span><strong>${i + 1}.</strong> ${esc(m.name)}</span>
+          <div class="menu-text">
+            <strong class="menu-name">${i + 1}. ${esc(m.name)}</strong>
+            ${m.real ? `<span class="menu-real">${esc(m.real)}</span>` : ""}
+          </div>
           <span class="menu-course">${esc(m.course)}</span>
         </div>
       `
@@ -838,6 +841,7 @@ window.WeddingHall = (function () {
       const left = 150 + so.dx;
       const top = 85 + so.dy;
       const depthClass = so.back ? "seat-wrap--back" : "seat-wrap--front";
+      const edgeClass = so.dx === -146 ? "seat-wrap--edge-left" : so.dx === 146 ? "seat-wrap--edge-right" : "";
       const bub = state.bubbles[`${tbl.id}-${i}`];
       const bubHTML = `<div class="seat-bub-slot" data-bub-slot="${tbl.id}-${i}">${bub ? `<div class="speech-bub seat-bub">${esc(bub.text)}</div>` : ""}</div>`;
 
@@ -847,7 +851,7 @@ window.WeddingHall = (function () {
         const npcOutfits = Art.getOutfits(npcType);
         const npcOutfit = npcOutfits[(tbl.id + i) % npcOutfits.length];
         return `
-          <div class="seat-wrap ${depthClass}" style="left:${left}px; top:${top}px">
+          <div class="seat-wrap ${depthClass} ${edgeClass}" style="left:${left}px; top:${top}px">
             ${bubHTML}
             <div class="seat-av">
               ${Art.characterSVG({
@@ -865,7 +869,7 @@ window.WeddingHall = (function () {
 
       if (isMyTable && state.seatedSeatIdx === i) {
         return `
-          <div class="seat-wrap ${depthClass}" style="left:${left}px; top:${top}px">
+          <div class="seat-wrap ${depthClass} ${edgeClass}" style="left:${left}px; top:${top}px">
             ${bubHTML}
             <div class="seat-av seat-av--me">
               ${Art.characterSVG({
@@ -887,7 +891,7 @@ window.WeddingHall = (function () {
 
       const isMineSide = tbl.side === state.side;
       return `
-        <div class="seat-wrap ${depthClass}" style="left:${left}px; top:${top}px">
+        <div class="seat-wrap ${depthClass} ${edgeClass}" style="left:${left}px; top:${top}px">
           ${so.back ? Art.chairSVG() : ""}
           <button type="button" class="seat-plus ${isMineSide ? "seat-plus--mine" : ""}" style="${so.back ? "margin-top:-28px" : ""}" data-sit-table="${tbl.id}" data-sit-seat="${i}" title="Ngồi ghế trống tại ${esc(tbl.name)}">+</button>
         </div>
@@ -940,19 +944,19 @@ window.WeddingHall = (function () {
       </div>
 
       <!-- 4 Parents near stage front -->
-      <div class="w-actor" style="left:440px; top:492px; width:72px; height:108px; z-index:5">
+      <div class="w-actor w-actor--stage-parent" style="left:440px; top:492px; width:72px; height:108px; z-index:5">
         ${Art.characterSVG({ charType: "ong", outfit: { c1: "#1f2026", c1d: "#101115", c2: "#faf6f0", c3: "#b8282c", style: "vest" }, skin: SKINS[0], hairColor: "#231715" })}
         <span class="w-actor__tag">${esc(bride.father)}<span class="w-actor__sub">Bố cô dâu</span></span>
       </div>
-      <div class="w-actor" style="left:605px; top:492px; width:72px; height:108px; z-index:5">
+      <div class="w-actor w-actor--stage-parent" style="left:605px; top:492px; width:72px; height:108px; z-index:5">
         ${Art.characterSVG({ charType: "ba", outfit: Art.getOutfits("ba")[0], skin: SKINS[0], hairColor: "#231715" })}
         <span class="w-actor__tag">${esc(bride.mother)}<span class="w-actor__sub">Mẹ cô dâu</span></span>
       </div>
-      <div class="w-actor" style="left:995px; top:492px; width:72px; height:108px; z-index:5">
+      <div class="w-actor w-actor--stage-parent" style="left:995px; top:492px; width:72px; height:108px; z-index:5">
         ${Art.characterSVG({ charType: "ba", outfit: Art.getOutfits("ba")[1], skin: SKINS[0], hairColor: "#231715" })}
         <span class="w-actor__tag">${esc(groom.mother)}<span class="w-actor__sub">Mẹ chú rể</span></span>
       </div>
-      <div class="w-actor" style="left:1160px; top:492px; width:72px; height:108px; z-index:5">
+      <div class="w-actor w-actor--stage-parent" style="left:1160px; top:492px; width:72px; height:108px; z-index:5">
         ${Art.characterSVG({ charType: "ong", outfit: Art.getOutfits("ong")[0], skin: SKINS[0], hairColor: "#231715" })}
         <span class="w-actor__tag">${esc(groom.father)}<span class="w-actor__sub">Bố chú rể</span></span>
       </div>
@@ -1132,6 +1136,26 @@ window.WeddingHall = (function () {
     const isHall = state.step === "sanh";
     const worldW = isHall ? 1600 : 1200;
     const worldH = isHall ? 1500 : 800;
+
+    if (window.innerWidth > 680) {
+      const zoomed = isHall && state.zoomed;
+      // Trim background in overview mode while keeping the original world coordinates.
+      const cropTop = zoomed ? 0 : isHall ? 28 : 36;
+      const cropBottom = zoomed ? 0 : isHall ? 96 : 12;
+      const frameH = worldH - cropTop - cropBottom;
+      const availW = Math.max(1, vp.offsetWidth - 16);
+      const availH = Math.max(1, vp.offsetHeight - 16);
+      const overviewScale = Math.min(availW / worldW, availH / frameH, 1.5);
+      const scale = zoomed ? Math.min(2, Math.max(overviewScale * 1.75, availW / 920)) : overviewScale;
+
+      vp.classList.toggle("is-zoomed", zoomed);
+      sizer.style.width = `${worldW * scale}px`;
+      sizer.style.height = `${frameH * scale}px`;
+      world.style.width = `${worldW}px`;
+      world.style.height = `${worldH}px`;
+      world.style.transform = `translateY(${-cropTop * scale}px) scale(${scale})`;
+      return scale;
+    }
 
     const availW = Math.max(280, vp.clientWidth - 12);
     const availH = Math.max(220, vp.clientHeight - 12);
@@ -1449,7 +1473,9 @@ window.WeddingHall = (function () {
         const worldH = isHall ? 1500 : 800;
         const wx = ((e.clientX - rect.left) / rect.width) * worldW;
         const wy = ((e.clientY - rect.top) / rect.height) * worldH;
-        walkPlayerTo(wx, wy);
+        const frame = worldEl.parentElement.getBoundingClientRect();
+        const visibleBottom = ((frame.bottom - rect.top) / rect.height) * worldH;
+        walkPlayerTo(wx, Math.min(wy, visibleBottom - 18));
       });
     }
 
@@ -1894,10 +1920,10 @@ window.WeddingHall = (function () {
         const w = window.innerWidth;
         const h = window.innerHeight;
         // Chặn rung khung hình khi thanh địa chỉ Chrome/Safari ẩn hiện lúc cuộn
-        if (Math.abs(w - lastW) < 4 && Math.abs(h - lastH) < 110) return;
+        const nowMobile = isPortraitMobile();
+        if (nowMobile && lastMobile && Math.abs(w - lastW) < 4 && Math.abs(h - lastH) < 110) return;
         lastW = w;
         lastH = h;
-        const nowMobile = isPortraitMobile();
         if (nowMobile !== lastMobile) {
           lastMobile = nowMobile;
           render();
