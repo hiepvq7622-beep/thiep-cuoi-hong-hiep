@@ -142,6 +142,7 @@ window.WeddingHallFun = (function () {
         popGain.gain.setValueAtTime(0.28, now);
         popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         popOsc.connect(popGain).connect(ctx.destination);
+        trackCatchSound(popOsc);
         popOsc.start(now);
         popOsc.stop(now + 0.18);
 
@@ -163,6 +164,7 @@ window.WeddingHallFun = (function () {
           gain.gain.exponentialRampToValueAtTime(0.11, now + n.t + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
           osc.connect(gain).connect(ctx.destination);
+          trackCatchSound(osc);
           osc.start(now + n.t);
           osc.stop(now + n.t + n.d + 0.05);
         });
@@ -181,6 +183,7 @@ window.WeddingHallFun = (function () {
           gain.gain.value = 0.12;
           src.buffer = buf;
           src.connect(filter).connect(gain).connect(ctx.destination);
+          trackCatchSound(src);
           src.start(now + offset);
         });
       } else if (kind === "cheer") {
@@ -218,6 +221,56 @@ window.WeddingHallFun = (function () {
     }
   }
 
+  const effectTimers = new Set();
+  const effectNodes = new Set();
+  const catchSources = new Set();
+  let activeEffect = false;
+  let bannerTimer;
+
+  function scheduleEffect(callback, delay) {
+    const timer = setTimeout(() => {
+      effectTimers.delete(timer);
+      callback();
+    }, delay);
+    effectTimers.add(timer);
+    return timer;
+  }
+
+  function removeEffectNode(node) {
+    effectNodes.delete(node);
+    node.remove();
+  }
+
+  function mountEffectNode(node, duration) {
+    document.body.appendChild(node);
+    effectNodes.add(node);
+    return scheduleEffect(() => removeEffectNode(node), duration);
+  }
+
+  function trackCatchSound(source) {
+    catchSources.add(source);
+    source.addEventListener("ended", () => catchSources.delete(source), { once: true });
+  }
+
+  function cancelEffects() {
+    effectTimers.forEach((timer) => clearTimeout(timer));
+    effectTimers.clear();
+    effectNodes.forEach((node) => node.remove());
+    effectNodes.clear();
+    activeEffect = false;
+    if (dzoAudio) {
+      try {
+        dzoAudio.pause();
+        dzoAudio.currentTime = 0;
+      } catch {
+        // Metadata may still be loading.
+      }
+    }
+    // Tiếng bắt hoa dùng Web Audio.
+    catchSources.forEach((source) => source.stop());
+    catchSources.clear();
+  }
+
   function burstConfetti(count = 28) {
     const colors = ["#f3d79d", "#e85d75", "#ffdd57", "#fffaf0", "#d92b3a", "#66d9a3"];
     for (let i = 0; i < count; i++) {
@@ -228,24 +281,23 @@ window.WeddingHallFun = (function () {
       el.style.background = colors[i % colors.length];
       el.style.animationDuration = `${1.4 + Math.random() * 1.2}s`;
       el.style.transform = `rotate(${Math.random() * 360}deg)`;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 2700);
+      mountEffectNode(el, 2700);
     }
   }
 
   function showCenterBanner(text, duration = 900) {
     const existing = document.getElementById("hall-center-banner");
-    if (existing) existing.remove();
+    clearTimeout(bannerTimer);
+    effectTimers.delete(bannerTimer);
+    if (existing) removeEffectNode(existing);
     const el = document.createElement("div");
     el.id = "hall-center-banner";
     el.className = "hall-banner-pop";
     el.textContent = text;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), duration);
+    bannerTimer = mountEffectNode(el, duration);
   }
 
   let dzoAudio = null;
-  let dzoTimers = [];
 
   function getDzoAudio() {
     if (!dzoAudio) {
@@ -260,8 +312,8 @@ window.WeddingHallFun = (function () {
   getDzoAudio();
 
   function runDzoSequence(soundOn, onFinish) {
-    dzoTimers.forEach((id) => clearTimeout(id));
-    dzoTimers = [];
+    if (activeEffect) return;
+    activeEffect = true;
 
     let voicePlaying = false;
     if (soundOn) {
@@ -298,7 +350,7 @@ window.WeddingHallFun = (function () {
     ];
 
     timeline.forEach((step) => {
-      const tid = setTimeout(() => {
+      scheduleEffect(() => {
         showCenterBanner(step.label, step.dur);
         if (step.kind === "count") {
           if (!voicePlaying) playSound("count", soundOn);
@@ -315,24 +367,27 @@ window.WeddingHallFun = (function () {
           burstConfetti(32);
         }
       }, step.at);
-      dzoTimers.push(tid);
     });
+    const last = timeline[timeline.length - 1];
+    scheduleEffect(() => { activeEffect = false; }, last.at + last.dur);
   }
 
-  function runBouquetToss(playerName, tables, soundOn, onCatch) {
+  function runBouquetToss(playerName, tables, isSoundOn, onCatch, isCurrent) {
+    if (activeEffect) return;
+    activeEffect = true;
     // Hạ nhẹ nhạc nền ~2.5s để tiếng đàn harp + pháo giấy + kèn ăn mừng tung hoa nổi bật rõ ràng
     window.WeddingMusic?.duckBriefly?.(2600);
-    playSound("bouquet_throw", soundOn);
+    playSound("bouquet_throw", isSoundOn());
 
     // Flying bouquet overlay
     const bq = document.createElement("div");
     bq.className = "flying-bouquet";
     bq.textContent = "💐";
-    document.body.appendChild(bq);
+    mountEffectNode(bq, 1050);
 
-    setTimeout(() => {
-      bq.remove();
-      playSound("bouquet_catch", soundOn);
+    scheduleEffect(() => {
+      if (!isCurrent()) return;
+      playSound("bouquet_catch", isSoundOn());
       burstConfetti(42);
 
       const userWins = Math.random() < 0.7;
@@ -349,6 +404,7 @@ window.WeddingHallFun = (function () {
       window.showToast?.(msg);
       onCatch?.({ winner, userWins, msg });
     }, 1050);
+    scheduleEffect(() => { activeEffect = false; }, 3450);
   }
 
   function pickDish() {
@@ -363,7 +419,7 @@ window.WeddingHallFun = (function () {
     return DRUNK_TEASES[Math.floor(Math.random() * DRUNK_TEASES.length)];
   }
 
-  function openFortuneModal(playerName, soundOn, onShareToChat) {
+  function openFortuneModal(playerName, soundOn, onShareToChat, { canShare = true } = {}) {
     const modal = document.getElementById("modal-fortune");
     const body = document.getElementById("fortune-body");
     if (!modal || !body) return;
@@ -397,16 +453,19 @@ window.WeddingHallFun = (function () {
               <h4>${f.title}</h4>
               <p>${f.text}</p>
               <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px">
-                <button type="button" class="btn btn-primary" id="btn-fortune-share">Khoe vào chat bàn</button>
+                ${canShare ? '<button type="button" class="btn btn-primary" id="btn-fortune-share">Khoe vào chat bàn</button>' : ""}
                 <button type="button" class="btn btn-outline" id="btn-fortune-again">Rút quẻ khác</button>
               </div>
             </div>
           `;
           body.querySelector("#btn-fortune-again").addEventListener("click", renderPickers);
-          body.querySelector("#btn-fortune-share").addEventListener("click", () => {
-            onShareToChat?.(`🧧 Mình vừa rút được "${f.title}": ${f.text}`);
+          body.querySelector("#btn-fortune-share")?.addEventListener("click", (event) => {
+            const button = event.currentTarget;
+            if (button.disabled) return;
+            button.disabled = true;
+            const shared = onShareToChat?.(`🧧 Mình vừa rút được "${f.title}": ${f.text}`);
             modal.classList.remove("is-open");
-            window.showToast?.("Đã khoe quẻ vui của bạn!");
+            if (shared) window.showToast?.("Đã khoe quẻ vui của bạn!");
           });
         });
       });
@@ -420,6 +479,7 @@ window.WeddingHallFun = (function () {
     playSound,
     burstConfetti,
     showCenterBanner,
+    cancelEffects,
     runDzoSequence,
     runBouquetToss,
     pickDish,
