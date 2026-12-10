@@ -53,7 +53,18 @@ window.WeddingHallExtras = (function () {
     },
   ];
 
-  function openQuizModal(cfg, playerName, soundOn, onFinish) {
+  function closeQuizModal() {
+    document.getElementById("modal-quiz")?.classList.remove("is-open");
+  }
+
+  function bindModalClose(modal, close) {
+    modal.onclick = (event) => {
+      if (event.target === modal || event.target.closest("[data-close-modal]")) close();
+    };
+  }
+
+  function openQuizModal(cfg, playerName, soundOn, onFinish, opts = {}) {
+    const canShare = opts.canShare !== false;
     const modal = document.getElementById("modal-quiz");
     const body = document.getElementById("quiz-body");
     const questions = cfg?.onlineParty?.quiz?.length ? cfg.onlineParty.quiz : DEFAULT_QUIZ;
@@ -126,7 +137,7 @@ window.WeddingHallExtras = (function () {
           <h4>${badge.title}</h4>
           <p>${badge.desc}</p>
           <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:18px">
-            <button type="button" class="btn btn-primary" id="quiz-claim-btn">Gắn danh hiệu &amp; Khoe vào bàn</button>
+            <button type="button" class="btn btn-primary" id="quiz-claim-btn">Gắn danh hiệu${canShare ? " &amp; Khoe vào bàn" : ""}</button>
             <button type="button" class="btn btn-outline" id="quiz-retry-btn">Chơi lại</button>
           </div>
         </div>
@@ -138,19 +149,23 @@ window.WeddingHallExtras = (function () {
         renderQuestion();
       });
 
-      body.querySelector("#quiz-claim-btn").addEventListener("click", () => {
+      body.querySelector("#quiz-claim-btn").addEventListener("click", (event) => {
+        const button = event.currentTarget;
+        if (button.disabled || !modal.classList.contains("is-open")) return;
+        button.disabled = true;
         onFinish?.({
           score,
           total: questions.length,
           badge: badge.title,
           shareText: `🎯 Mình vừa đạt ${score}/${questions.length} đố vui và nhận danh hiệu "${badge.title}"!`,
         });
-        modal.classList.remove("is-open");
+        closeQuizModal();
         window.showToast?.(`Đã gắn danh hiệu: ${badge.title}`);
       });
     }
 
     renderQuestion();
+    bindModalClose(modal, closeQuizModal);
     modal.classList.add("is-open");
   }
 
@@ -164,37 +179,148 @@ window.WeddingHallExtras = (function () {
   };
 
   let pbTheme = "crimson";
-  let pbSelfieImg = null;
+  let renderToken = 0;
+  let disposePhotoBooth;
 
-  function svgToImage(svgMarkup) {
-    return new Promise((resolve) => {
-      const wrapped = svgMarkup.includes("xmlns=")
-        ? svgMarkup
-        : svgMarkup.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
-      const blob = new Blob([wrapped], { type: "image/svg+xml;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
+  function closePhotoBooth() {
+    renderToken += 1;
+    disposePhotoBooth?.();
+    disposePhotoBooth = undefined;
+  }
+
+  function loadImage(blob, signal) {
+    return new Promise((resolve, reject) => {
       const img = new Image();
-      img.onload = () => {
+      const url = URL.createObjectURL(blob);
+
+      function cleanup() {
+        signal.removeEventListener("abort", abort);
+        img.onload = img.onerror = null;
         URL.revokeObjectURL(url);
+      }
+
+      function abort() {
+        cleanup();
+        img.removeAttribute("src");
+        reject(new Error("Image load cancelled"));
+      }
+
+      img.onload = () => {
+        cleanup();
         resolve(img);
       };
       img.onerror = () => {
-        URL.revokeObjectURL(url);
-        resolve(null);
+        cleanup();
+        reject(new Error("Image decode failed"));
       };
-      img.src = url;
+      signal.addEventListener("abort", abort, { once: true });
+      if (signal.aborted) abort();
+      else img.src = url;
     });
+  }
+
+  function svgToImage(svgMarkup, signal) {
+    const wrapped = svgMarkup.includes("xmlns=")
+      ? svgMarkup
+      : svgMarkup.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+    return loadImage(new Blob([wrapped], { type: "image/svg+xml;charset=utf-8" }), signal);
+  }
+
+  async function resizeSelfie(file, signal) {
+    let bitmap;
+    let image;
+    try {
+      if (typeof window.createImageBitmap === "function") {
+        try {
+          bitmap = await window.createImageBitmap(file, { imageOrientation: "from-image" });
+        } catch {
+          // Try the browser's Image decoder if ImageBitmap fails.
+        }
+      }
+      if (signal.aborted) return null;
+      image = bitmap || await loadImage(file, signal);
+      if (signal.aborted) return null;
+
+      const width = bitmap ? bitmap.width : image.naturalWidth;
+      const height = bitmap ? bitmap.height : image.naturalHeight;
+      if (!width || !height) throw new Error("Empty image");
+      const scale = Math.min(1, 512 / Math.max(width, height));
+      const resized = document.createElement("canvas");
+      resized.width = Math.max(1, Math.round(width * scale));
+      resized.height = Math.max(1, Math.round(height * scale));
+      resized.getContext("2d").drawImage(image, 0, 0, resized.width, resized.height);
+      return resized;
+    } finally {
+      bitmap?.close();
+      if (!bitmap) image?.removeAttribute("src");
+    }
   }
 
   function openPhotoBooth(cfg, userState, relationText) {
     const modal = document.getElementById("modal-photobooth");
     const canvas = document.getElementById("photobooth-canvas");
-    if (!modal || !canvas) return;
-    modal.classList.add("is-open");
+    const download = document.getElementById("btn-photobooth-download");
+    const fileIn = document.getElementById("pb-selfie-input");
+    const clearBtn = document.getElementById("pb-clear-selfie");
+    if (!modal || !canvas || !download || !fileIn || !clearBtn) return;
+
+    closePhotoBooth();
+    const session = new AbortController();
+    let selfie;
+    let selfieRead;
+    let pendingSelfie;
+    const status = document.createElement("p");
+    status.hidden = true;
+    status.setAttribute("role", "status");
+    download.before(status);
+
+    function releaseSelfie() {
+      if (selfie) {
+        selfie.width = selfie.height = 0;
+        selfie = undefined;
+      }
+    }
+
+    disposePhotoBooth = () => {
+      session.abort();
+      selfieRead?.abort();
+      pendingSelfie = undefined;
+      releaseSelfie();
+      canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+      fileIn.value = "";
+      fileIn.onchange = null;
+      clearBtn.onclick = null;
+      download.onclick = null;
+      modal.querySelectorAll("[data-pb-theme]").forEach((button) => { button.onclick = null; });
+      status.remove();
+      modal.classList.remove("is-open");
+    };
+
+    function showStatus(message) {
+      status.textContent = message;
+      status.hidden = !message;
+    }
+
+    function setDownload(disabled, label = "Tải ảnh kỷ niệm PNG") {
+      download.disabled = disabled;
+      download.textContent = label;
+    }
+
+    function isCurrent(token) {
+      return token === renderToken && modal.classList.contains("is-open");
+    }
 
     const Art = window.WeddingHallArt;
+    async function loadCharacters() {
+      return Promise.all([
+        svgToImage(Art.characterSVG({ charType: "nu", special: "bride", skin: "#f7d5b9" }), session.signal),
+        svgToImage(Art.characterSVG({ charType: "nam", special: "groom", skin: "#e7b992" }), session.signal),
+        svgToImage(Art.characterSVG({ charType: userState.charType, outfit: userState.outfit, skin: userState.skin, wave: true }), session.signal),
+      ]);
+    }
+    const characters = loadCharacters().catch(() => null);
 
-    async function draw() {
+    function paint([brideImg, groomImg, userImg]) {
       const ctx = canvas.getContext("2d");
       const w = 1080;
       const h = 810;
@@ -226,16 +352,10 @@ window.WeddingHallExtras = (function () {
       ctx.font = "500 22px 'Be Vietnam Pro', sans-serif";
       ctx.fillText(`Kỷ niệm ngày chung đôi · ${cfg.couple.dateDisplay}`, w / 2, 232);
 
-      const [brideImg, groomImg, userImg] = await Promise.all([
-        svgToImage(Art.characterSVG({ charType: "nu", special: "bride", skin: "#f7d5b9" })),
-        svgToImage(Art.characterSVG({ charType: "nam", special: "groom", skin: "#e7b992" })),
-        svgToImage(Art.characterSVG({ charType: userState.charType, outfit: userState.outfit, skin: userState.skin, wave: true })),
-      ]);
+      ctx.drawImage(brideImg, 185, 290, 230, 345);
+      ctx.drawImage(groomImg, 405, 290, 230, 345);
 
-      if (brideImg) ctx.drawImage(brideImg, 185, 290, 230, 345);
-      if (groomImg) ctx.drawImage(groomImg, 405, 290, 230, 345);
-
-      if (pbSelfieImg) {
+      if (selfie) {
         // Vẽ ảnh selfie thật của khách trong khung tròn viền vàng sang trọng
         const cx = 775;
         const cy = 460;
@@ -245,17 +365,17 @@ window.WeddingHallExtras = (function () {
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.closePath();
         ctx.clip();
-        const scale = Math.max((r * 2) / pbSelfieImg.width, (r * 2) / pbSelfieImg.height);
-        const dw = pbSelfieImg.width * scale;
-        const dh = pbSelfieImg.height * scale;
-        ctx.drawImage(pbSelfieImg, cx - dw / 2, cy - dh / 2, dw, dh);
+        const scale = Math.max((r * 2) / selfie.width, (r * 2) / selfie.height);
+        const dw = selfie.width * scale;
+        const dh = selfie.height * scale;
+        ctx.drawImage(selfie, cx - dw / 2, cy - dh / 2, dw, dh);
         ctx.restore();
         ctx.strokeStyle = th.border;
         ctx.lineWidth = 6;
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.stroke();
-      } else if (userImg) {
+      } else {
         ctx.drawImage(userImg, 645, 290, 230, 345);
       }
 
@@ -267,7 +387,25 @@ window.WeddingHallExtras = (function () {
       ctx.fillText(`${userState.name || "Khách mời"} (${relationText}${badgeStr})`, w / 2, 710);
     }
 
-    // Bind theme buttons
+    async function draw() {
+      const token = ++renderToken;
+      setDownload(true, "Đang vẽ…");
+
+      try {
+        const [images, merged] = await Promise.all([characters, pendingSelfie]);
+        if (!isCurrent(token)) return;
+        pendingSelfie = undefined;
+        if (!images) throw new Error("Character artwork unavailable");
+        paint(images);
+        setDownload(false);
+        if (merged) window.showToast?.("Đã ghép ảnh của bạn vào khung kỷ niệm!");
+      } catch {
+        if (!isCurrent(token)) return;
+        setDownload(true);
+        showStatus("Không vẽ được ảnh kỷ niệm. Bạn hãy mở lại hộp chụp ảnh nhé.");
+      }
+    }
+
     modal.querySelectorAll("[data-pb-theme]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.pbTheme === pbTheme);
       btn.onclick = () => {
@@ -277,47 +415,89 @@ window.WeddingHallExtras = (function () {
       };
     });
 
-    // Bind selfie upload (100% local FileReader)
-    const fileIn = document.getElementById("pb-selfie-input");
-    const clearBtn = document.getElementById("pb-clear-selfie");
-    if (fileIn) {
-      fileIn.onchange = () => {
-        const file = fileIn.files && fileIn.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            pbSelfieImg = img;
-            if (clearBtn) clearBtn.hidden = false;
-            draw();
-            window.showToast?.("Đã ghép ảnh của bạn vào khung kỷ niệm!");
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      };
-    }
-    if (clearBtn) {
-      clearBtn.hidden = !pbSelfieImg;
-      clearBtn.onclick = () => {
-        pbSelfieImg = null;
-        if (fileIn) fileIn.value = "";
-        clearBtn.hidden = true;
-        draw();
-      };
-    }
-
-    document.getElementById("btn-photobooth-download").onclick = () => {
-      const a = document.createElement("a");
-      a.download = `anh-ky-niem-${pbTheme}.png`;
-      a.href = canvas.toDataURL("image/png");
-      a.click();
-      window.showToast?.("Đã tải ảnh kỷ niệm PNG xuống máy!");
+    clearBtn.hidden = true;
+    fileIn.onchange = () => {
+      const file = fileIn.files[0];
+      if (!file) return;
+      fileIn.value = "";
+      selfieRead?.abort();
+      selfieRead = new AbortController();
+      const { signal } = selfieRead;
+      showStatus("");
+      clearBtn.hidden = false;
+      pendingSelfie = resizeSelfie(file, signal).then((resized) => {
+        if (!resized) return false;
+        if (signal.aborted) {
+          resized.width = resized.height = 0;
+          return false;
+        }
+        releaseSelfie();
+        selfie = resized;
+        return true;
+      }).catch(() => {
+        if (!signal.aborted) {
+          clearBtn.hidden = !selfie;
+          showStatus("Không đọc được ảnh này, bạn hãy chọn ảnh JPG hoặc PNG nhé");
+        }
+        return false;
+      });
+      draw();
     };
 
+    clearBtn.onclick = () => {
+      selfieRead?.abort();
+      pendingSelfie = undefined;
+      releaseSelfie();
+      clearBtn.hidden = true;
+      showStatus("");
+      draw();
+    };
+
+    download.onclick = () => {
+      if (download.disabled) return;
+      const token = renderToken;
+      const theme = pbTheme;
+      setDownload(true, "Đang tạo PNG…");
+
+      function downloadFailed() {
+        if (!isCurrent(token)) return;
+        setDownload(false);
+        showStatus("Không tạo được ảnh PNG. Bạn hãy thử tải lại nhé.");
+      }
+
+      try {
+        canvas.toBlob((blob) => {
+          if (!isCurrent(token)) return;
+          if (!blob || !blob.size || blob.type !== "image/png") {
+            downloadFailed();
+            return;
+          }
+
+          try {
+            const a = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            try {
+              a.download = "anh-ky-niem-" + theme + ".png";
+              a.href = url;
+              a.click();
+            } finally {
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+            setDownload(false);
+            window.showToast?.("Đã bắt đầu tải ảnh kỷ niệm PNG!");
+          } catch {
+            downloadFailed();
+          }
+        }, "image/png");
+      } catch {
+        downloadFailed();
+      }
+    };
+
+    bindModalClose(modal, closePhotoBooth);
+    modal.classList.add("is-open");
     draw();
   }
 
-  return { openQuizModal, openPhotoBooth };
+  return { openQuizModal, openPhotoBooth, closePhotoBooth, closeQuizModal };
 })();
