@@ -313,9 +313,9 @@ window.WeddingHallExtras = (function () {
     const Art = window.WeddingHallArt;
     async function loadCharacters() {
       return Promise.all([
-        svgToImage(Art.characterSVG({ charType: "nu", special: "bride", skin: "#f7d5b9" }), session.signal),
-        svgToImage(Art.characterSVG({ charType: "nam", special: "groom", skin: "#e7b992" }), session.signal),
-        svgToImage(Art.characterSVG({ charType: userState.charType, outfit: userState.outfit, skin: userState.skin, wave: true }), session.signal),
+        svgToImage(Art.characterSVG({ preset: "bride", skin: "#f7d5b9" }), session.signal),
+        svgToImage(Art.characterSVG({ preset: "groom", skin: "#e7b992" }), session.signal),
+        svgToImage(Art.characterSVG({ charType: userState.charType, side: userState.side, outfit: userState.outfit, skin: userState.skin, wave: true }), session.signal),
       ]);
     }
     const characters = loadCharacters().catch(() => null);

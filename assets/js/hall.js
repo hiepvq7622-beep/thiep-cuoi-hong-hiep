@@ -354,8 +354,12 @@ window.WeddingHall = (function () {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
 
+  function playerSide() {
+    return state.side === "groom" ? "trai" : "gai";
+  }
+
   function currentOutfit() {
-    const list = Art.getOutfits(state.charType);
+    const list = Art.getOutfits(state.charType, playerSide());
     return list[state.outfitIdx % list.length];
   }
 
@@ -519,6 +523,7 @@ window.WeddingHall = (function () {
       {
         name: state.name,
         charType: state.charType,
+        side: playerSide(),
         outfit: currentOutfit(),
         skin: state.skin,
         quizBadge: state.quizBadge,
@@ -563,9 +568,45 @@ window.WeddingHall = (function () {
   /* =========================================================
      STEP 0: CHARACTER CUSTOMIZER (.hall-pick)
      ========================================================= */
+  function updatePickAppearance() {
+    const side = playerSide();
+    const outfits = Art.getOutfits(state.charType, side);
+    const preview = root.querySelector("#pick-preview-av");
+    preview.innerHTML = Art.characterSVG({
+      charType: state.charType,
+      side,
+      outfit: currentOutfit(),
+      skin: state.skin,
+      wave: true,
+    });
+
+    root.querySelectorAll("[data-pick-type]").forEach((button) => {
+      const charType = button.dataset.pickType;
+      button.classList.toggle("is-active", charType === state.charType);
+      button.querySelector(".pt-av").innerHTML = Art.characterSVG({ charType, side, skin: state.skin });
+    });
+    root.querySelectorAll("[data-pick-outfit]").forEach((button) => {
+      const index = Number(button.dataset.pickOutfit);
+      const outfit = outfits[index];
+      button.classList.toggle("is-active", index === state.outfitIdx);
+      button.querySelector(".po-av").innerHTML = Art.characterSVG({
+        charType: state.charType,
+        side,
+        outfit,
+        skin: state.skin,
+      });
+      button.querySelector(".po-lbl").textContent = outfit.label;
+    });
+    root.querySelectorAll("[data-pick-side]").forEach((button) => {
+      button.classList.toggle("is-active", button.dataset.pickSide === state.side);
+    });
+    root.querySelector("#pick-relation-label").textContent =
+      "Bạn là gì của " + (state.side === "bride" ? "cô dâu" : "chú rể") + "?";
+  }
+
   function renderPick() {
     const couple = `${cfg.couple.bride.name} & ${cfg.couple.groom.name}`;
-    const outfits = Art.getOutfits(state.charType);
+    const outfits = Art.getOutfits(state.charType, playerSide());
 
     return `
       <div class="hall-lacquer">
@@ -579,7 +620,7 @@ window.WeddingHall = (function () {
             <div class="hall-pick__stage">
               <div class="hall-pick__spot">
                 <div class="hall-pick__av" id="pick-preview-av">
-                  ${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}
+                  ${Art.characterSVG({ charType: state.charType, side: playerSide(), outfit: currentOutfit(), skin: state.skin, wave: true })}
                 </div>
                 <div class="hall-pick__nametag" id="pick-preview-name">${esc(state.name || "Khách mời")}</div>
               </div>
@@ -598,10 +639,10 @@ window.WeddingHall = (function () {
                 <span class="pfield__label">Bạn là</span>
                 <div class="pick-types">
                   ${CHAR_TYPES.map((t) => {
-                    const previewOutfit = Art.getOutfits(t.id)[0];
+                    const previewOutfit = Art.getOutfits(t.id, playerSide())[0];
                     return `
                       <button type="button" class="pick-type-btn ${state.charType === t.id ? "is-active" : ""}" data-pick-type="${t.id}">
-                        <span class="pt-av">${Art.characterSVG({ charType: t.id, outfit: previewOutfit, skin: state.skin })}</span>
+                        <span class="pt-av">${Art.characterSVG({ charType: t.id, side: playerSide(), outfit: previewOutfit, skin: state.skin })}</span>
                         <span class="pt-lbl">${t.label}</span>
                         <span class="pt-sub">${t.sub}</span>
                       </button>
@@ -617,8 +658,8 @@ window.WeddingHall = (function () {
                     .map(
                       (o, idx) => `
                       <button type="button" class="pick-outfit-btn ${state.outfitIdx % outfits.length === idx ? "is-active" : ""}" data-pick-outfit="${idx}">
-                        <span class="po-av">${Art.characterSVG({ charType: state.charType, outfit: o, skin: state.skin })}</span>
-                        <span class="po-lbl">${o.label}</span>
+                        <span class="po-av">${Art.characterSVG({ charType: state.charType, side: playerSide(), outfit: o, skin: state.skin })}</span>
+                        <span class="po-lbl">${esc(o.label)}</span>
                       </button>
                     `
                     )
@@ -645,7 +686,7 @@ window.WeddingHall = (function () {
               </div>
 
               <div class="pfield">
-                <span class="pfield__label">Bạn là gì của ${state.side === "bride" ? "cô dâu" : "chú rể"}?</span>
+                <span class="pfield__label" id="pick-relation-label">Bạn là gì của ${state.side === "bride" ? "cô dâu" : "chú rể"}?</span>
                 <div class="pick-rels">
                   ${RELATIONS.map(
                     (r) => `<button type="button" class="rel-chip ${state.relation === r ? "is-active" : ""}" data-pick-rel="${esc(r)}">${esc(r)}</button>`
@@ -720,12 +761,12 @@ window.WeddingHall = (function () {
     return `
       <div class="w-actor" style="left:310px; top:668px; width:98px; height:148px">
         <div class="speech-bub">Chào mừng bạn đến dự tiệc! 🥂</div>
-        ${Art.characterSVG({ charType: "nam", special: "groom", skin: SKINS[1], wave: true })}
+        ${Art.characterSVG({ preset: "groom", skin: SKINS[1], wave: true })}
         <span class="w-actor__tag">${esc(groom.name)}<span class="w-actor__sub">Chú rể</span></span>
       </div>
       <div class="w-actor" style="left:795px; top:668px; width:98px; height:148px">
         <div class="speech-bub">Cảm ơn bạn đã đến! ❤️</div>
-        ${Art.characterSVG({ charType: "nu", special: "bride", skin: SKINS[0], wave: true })}
+        ${Art.characterSVG({ preset: "bride", skin: SKINS[0], wave: true })}
         <span class="w-actor__tag">${esc(bride.name)}<span class="w-actor__sub">Cô dâu</span></span>
       </div>
 
@@ -733,6 +774,7 @@ window.WeddingHall = (function () {
         <div class="w-actor__ring"></div>
         ${Art.characterSVG({
           charType: state.charType,
+          side: playerSide(),
           outfit: currentOutfit(),
           skin: state.skin,
           wave: !state.walking,
@@ -749,12 +791,12 @@ window.WeddingHall = (function () {
     return `
       <div class="w-actor" style="left:405px; top:675px; width:96px; height:144px">
         <div class="speech-bub">Mời bạn chụp tấm ảnh kỷ niệm nhé! 📸</div>
-        ${Art.characterSVG({ charType: "nu", special: "bride", skin: SKINS[0], wave: true })}
+        ${Art.characterSVG({ preset: "bride", skin: SKINS[0], wave: true })}
         <span class="w-actor__tag">${esc(bride.name)}<span class="w-actor__sub">Cô dâu</span></span>
       </div>
       <div class="w-actor" style="left:805px; top:675px; width:96px; height:144px">
         <div class="speech-bub">Nhớ ký lưu bút &amp; rút quẻ vui nha! ✍️</div>
-        ${Art.characterSVG({ charType: "nam", special: "groom", skin: SKINS[1], wave: true })}
+        ${Art.characterSVG({ preset: "groom", skin: SKINS[1], wave: true })}
         <span class="w-actor__tag">${esc(groom.name)}<span class="w-actor__sub">Chú rể</span></span>
       </div>
 
@@ -762,6 +804,7 @@ window.WeddingHall = (function () {
         <div class="w-actor__ring"></div>
         ${Art.characterSVG({
           charType: state.charType,
+          side: playerSide(),
           outfit: currentOutfit(),
           skin: state.skin,
           wave: !state.walking,
@@ -795,12 +838,11 @@ window.WeddingHall = (function () {
 
   function renderBoMeLayer() {
     const { bride, groom } = cfg.couple;
-    const blackVest = { id: "parent_black_vest", label: "Vest đen", c1: "#1f2026", c1d: "#101115", c2: "#faf6f0", c3: "#b8282c", style: "vest" };
     const parents = [
-      { x: 220, y: 635, type: "ong", outfit: blackVest, name: bride.father, role: "Bố cô dâu", msg: `Cảm ơn ${state.name || "cháu"} đã đến!` },
-      { x: 455, y: 580, type: "ba", outfit: Art.getOutfits("ba")[0], name: bride.mother, role: "Mẹ cô dâu", msg: "Vào sảnh chọn bàn ngồi nhé!" },
-      { x: 745, y: 580, type: "ba", outfit: Art.getOutfits("ba")[1], name: groom.mother, role: "Mẹ chú rể", msg: "Rất vui được đón tiếp cháu!" },
-      { x: 980, y: 635, type: "ong", outfit: Art.getOutfits("ong")[0], name: groom.father, role: "Bố chú rể", msg: "Chúc cháu dự tiệc vui vẻ!" },
+      { x: 220, y: 635, preset: "boCoDau", name: bride.father, role: "Bố cô dâu", msg: `Cảm ơn ${state.name || "cháu"} đã đến!` },
+      { x: 455, y: 580, preset: "meCoDau", name: bride.mother, role: "Mẹ cô dâu", msg: "Vào sảnh chọn bàn ngồi nhé!" },
+      { x: 745, y: 580, preset: "meChuRe", name: groom.mother, role: "Mẹ chú rể", msg: "Rất vui được đón tiếp cháu!" },
+      { x: 980, y: 635, preset: "boChuRe", name: groom.father, role: "Bố chú rể", msg: "Chúc cháu dự tiệc vui vẻ!" },
     ];
 
     return `
@@ -809,7 +851,7 @@ window.WeddingHall = (function () {
           (p) => `
           <div class="w-actor" style="left:${p.x}px; top:${p.y}px; width:96px; height:144px">
             <div class="speech-bub">${esc(p.msg)}</div>
-            ${Art.characterSVG({ charType: p.type, outfit: p.outfit, skin: SKINS[0], hairColor: "#231715", wave: true })}
+            ${Art.characterSVG({ ...Art.parentPreset(p.preset), skin: SKINS[0], wave: true })}
             <span class="w-actor__tag">${esc(p.name)}<span class="w-actor__sub">${esc(p.role)}</span></span>
           </div>
         `
@@ -820,6 +862,7 @@ window.WeddingHall = (function () {
         <div class="w-actor__ring"></div>
         ${Art.characterSVG({
           charType: state.charType,
+          side: playerSide(),
           outfit: currentOutfit(),
           skin: state.skin,
           wave: !state.walking,
@@ -846,17 +889,12 @@ window.WeddingHall = (function () {
 
       if (i < tbl.guests.length) {
         const gName = tbl.guests[i];
-        const npcType = CHAR_TYPES[(tbl.id + i) % 6].id;
-        const npcOutfits = Art.getOutfits(npcType);
-        const npcOutfit = npcOutfits[(tbl.id + i) % npcOutfits.length];
         return `
           <div class="seat-wrap ${depthClass} ${edgeClass}" style="left:${left}px; top:${top}px">
             ${bubHTML}
             <div class="seat-av">
               ${Art.characterSVG({
-                charType: npcType,
-                outfit: npcOutfit,
-                skin: SKINS[i % SKINS.length],
+                ...Art.guestProfile(tbl.id - 1, i),
                 seated: true,
                 toast: isMyTable && (state.allTableToast || state.champagneToast),
               })}
@@ -873,6 +911,7 @@ window.WeddingHall = (function () {
             <div class="seat-av seat-av--me">
               ${Art.characterSVG({
                 charType: state.charType,
+                side: playerSide(),
                 outfit: currentOutfit(),
                 skin: state.skin,
                 seated: true,
@@ -921,11 +960,11 @@ window.WeddingHall = (function () {
         ${state.coupleBubble ? `<div class="speech-bub">${esc(state.coupleBubble)}</div>` : ""}
       </div>
       <div class="w-actor" style="left:752px; top:480px; width:82px; height:124px; z-index:6">
-        ${Art.characterSVG({ charType: "nu", special: "bride", skin: SKINS[0], wave: true })}
+        ${Art.characterSVG({ preset: "bride", skin: SKINS[0], wave: true })}
         <span class="w-actor__tag">${esc(bride.name)}</span>
       </div>
       <div class="w-actor" style="left:848px; top:480px; width:82px; height:124px; z-index:6">
-        ${Art.characterSVG({ charType: "nam", special: "groom", skin: SKINS[1], wave: true })}
+        ${Art.characterSVG({ preset: "groom", skin: SKINS[1], wave: true })}
         <span class="w-actor__tag">${esc(groom.name)}</span>
       </div>
 
@@ -944,19 +983,19 @@ window.WeddingHall = (function () {
 
       <!-- 4 Parents near stage front -->
       <div class="w-actor w-actor--stage-parent" style="left:440px; top:492px; width:72px; height:108px; z-index:5">
-        ${Art.characterSVG({ charType: "ong", outfit: { c1: "#1f2026", c1d: "#101115", c2: "#faf6f0", c3: "#b8282c", style: "vest" }, skin: SKINS[0], hairColor: "#231715" })}
+        ${Art.characterSVG({ ...Art.parentPreset("boCoDau"), skin: SKINS[0] })}
         <span class="w-actor__tag">${esc(bride.father)}<span class="w-actor__sub">Bố cô dâu</span></span>
       </div>
       <div class="w-actor w-actor--stage-parent" style="left:605px; top:492px; width:72px; height:108px; z-index:5">
-        ${Art.characterSVG({ charType: "ba", outfit: Art.getOutfits("ba")[0], skin: SKINS[0], hairColor: "#231715" })}
+        ${Art.characterSVG({ ...Art.parentPreset("meCoDau"), skin: SKINS[0] })}
         <span class="w-actor__tag">${esc(bride.mother)}<span class="w-actor__sub">Mẹ cô dâu</span></span>
       </div>
       <div class="w-actor w-actor--stage-parent" style="left:995px; top:492px; width:72px; height:108px; z-index:5">
-        ${Art.characterSVG({ charType: "ba", outfit: Art.getOutfits("ba")[1], skin: SKINS[0], hairColor: "#231715" })}
+        ${Art.characterSVG({ ...Art.parentPreset("meChuRe"), skin: SKINS[0] })}
         <span class="w-actor__tag">${esc(groom.mother)}<span class="w-actor__sub">Mẹ chú rể</span></span>
       </div>
       <div class="w-actor w-actor--stage-parent" style="left:1160px; top:492px; width:72px; height:108px; z-index:5">
-        ${Art.characterSVG({ charType: "ong", outfit: Art.getOutfits("ong")[0], skin: SKINS[0], hairColor: "#231715" })}
+        ${Art.characterSVG({ ...Art.parentPreset("boChuRe"), skin: SKINS[0] })}
         <span class="w-actor__tag">${esc(groom.father)}<span class="w-actor__sub">Bố chú rể</span></span>
       </div>
 
@@ -971,6 +1010,7 @@ window.WeddingHall = (function () {
               <div class="w-actor__ring"></div>
               ${Art.characterSVG({
                 charType: state.charType,
+                side: playerSide(),
                 outfit: currentOutfit(),
                 skin: state.skin,
                 wave: !state.walking,
@@ -1109,7 +1149,7 @@ window.WeddingHall = (function () {
       <div class="hall-lacquer">
         <div class="hall-bye">
           <div class="hall-bye__av">
-            ${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}
+            ${Art.characterSVG({ charType: state.charType, side: playerSide(), outfit: currentOutfit(), skin: state.skin, wave: true })}
           </div>
           <h2>Cảm ơn ${esc(state.name || "bạn")} đã đến chung vui!</h2>
           <p>Hẹn gặp lại bạn trong ngày trọng đại của ${esc(couple)} (${esc(cfg.couple.dateDisplay)}). Chúc bạn thật nhiều niềm vui và hạnh phúc.</p>
@@ -1215,16 +1255,16 @@ window.WeddingHall = (function () {
         <div class="m-cast-row">
           <div class="m-actor">
             <div class="m-actor__bub">Chào mừng bạn! 🥂</div>
-            <div class="m-actor__av">${Art.characterSVG({ charType: "nam", special: "groom", skin: SKINS[1], wave: true })}</div>
+            <div class="m-actor__av">${Art.characterSVG({ preset: "groom", skin: SKINS[1], wave: true })}</div>
             <span class="m-actor__tag">${esc(groom.name)}<span class="m-actor__sub">Chú rể</span></span>
           </div>
           <div class="m-actor" data-mobile-walker style="pointer-events:none;transition:transform 380ms linear">
-            <div class="m-actor__av m-actor__av--me m-actor__av--player">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
+            <div class="m-actor__av m-actor__av--me m-actor__av--player">${Art.characterSVG({ charType: state.charType, side: playerSide(), outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
             <span class="m-actor__tag">${esc(state.name || "Khách mời")}</span>
           </div>
           <div class="m-actor">
             <div class="m-actor__bub">Cảm ơn đã đến! ❤️</div>
-            <div class="m-actor__av">${Art.characterSVG({ charType: "nu", special: "bride", skin: SKINS[0], wave: true })}</div>
+            <div class="m-actor__av">${Art.characterSVG({ preset: "bride", skin: SKINS[0], wave: true })}</div>
             <span class="m-actor__tag">${esc(bride.name)}<span class="m-actor__sub">Cô dâu</span></span>
           </div>
         </div>
@@ -1250,16 +1290,16 @@ window.WeddingHall = (function () {
         <div class="m-cast-row">
           <div class="m-actor">
             <div class="m-actor__bub">Chụp ảnh nhé! 📸</div>
-            <div class="m-actor__av">${Art.characterSVG({ charType: "nu", special: "bride", skin: SKINS[0], wave: true })}</div>
+            <div class="m-actor__av">${Art.characterSVG({ preset: "bride", skin: SKINS[0], wave: true })}</div>
             <span class="m-actor__tag">${esc(bride.name)}<span class="m-actor__sub">Cô dâu</span></span>
           </div>
           <div class="m-actor">
-            <div class="m-actor__av m-actor__av--me m-actor__av--player">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
+            <div class="m-actor__av m-actor__av--me m-actor__av--player">${Art.characterSVG({ charType: state.charType, side: playerSide(), outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
             <span class="m-actor__tag">${esc(state.name || "Khách mời")}</span>
           </div>
           <div class="m-actor">
             <div class="m-actor__bub">Rút quẻ vui nha! 🧧</div>
-            <div class="m-actor__av">${Art.characterSVG({ charType: "nam", special: "groom", skin: SKINS[1], wave: true })}</div>
+            <div class="m-actor__av">${Art.characterSVG({ preset: "groom", skin: SKINS[1], wave: true })}</div>
             <span class="m-actor__tag">${esc(groom.name)}<span class="m-actor__sub">Chú rể</span></span>
           </div>
         </div>
@@ -1269,12 +1309,11 @@ window.WeddingHall = (function () {
 
   function renderMobileBoMe() {
     const { bride, groom } = cfg.couple;
-    const blackVest = { id: "parent_black_vest", label: "Vest đen", c1: "#1f2026", c1d: "#101115", c2: "#faf6f0", c3: "#b8282c", style: "vest" };
     const parents = [
-      { type: "ong", outfit: blackVest, name: bride.father, role: "Bố cô dâu", msg: "Cảm ơn cháu đã đến!" },
-      { type: "ba", outfit: Art.getOutfits("ba")[0], name: bride.mother, role: "Mẹ cô dâu", msg: "Vào sảnh chọn bàn nhé!" },
-      { type: "ba", outfit: Art.getOutfits("ba")[1], name: groom.mother, role: "Mẹ chú rể", msg: "Rất vui đón tiếp cháu!" },
-      { type: "ong", outfit: Art.getOutfits("ong")[0], name: groom.father, role: "Bố chú rể", msg: "Chúc cháu dự tiệc vui!" },
+      { preset: "boCoDau", name: bride.father, role: "Bố cô dâu", msg: "Cảm ơn cháu đã đến!" },
+      { preset: "meCoDau", name: bride.mother, role: "Mẹ cô dâu", msg: "Vào sảnh chọn bàn nhé!" },
+      { preset: "meChuRe", name: groom.mother, role: "Mẹ chú rể", msg: "Rất vui đón tiếp cháu!" },
+      { preset: "boChuRe", name: groom.father, role: "Bố chú rể", msg: "Chúc cháu dự tiệc vui!" },
     ];
 
     return `
@@ -1286,7 +1325,7 @@ window.WeddingHall = (function () {
               (p) => `
               <div class="m-actor">
                 <div class="m-actor__bub">${esc(p.msg)}</div>
-                <div class="m-actor__av" style="width:66px;height:96px">${Art.characterSVG({ charType: p.type, outfit: p.outfit, skin: SKINS[0], hairColor: "#231715", wave: true })}</div>
+                <div class="m-actor__av" style="width:66px;height:96px">${Art.characterSVG({ ...Art.parentPreset(p.preset), skin: SKINS[0], wave: true })}</div>
                 <span class="m-actor__tag">${esc(p.name)}<span class="m-actor__sub">${esc(p.role)}</span></span>
               </div>
             `
@@ -1294,7 +1333,7 @@ window.WeddingHall = (function () {
             .join("")}
         </div>
         <div class="m-player-center">
-          <div class="m-actor__av m-actor__av--player" style="width:64px;height:92px">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
+          <div class="m-actor__av m-actor__av--player" style="width:64px;height:92px">${Art.characterSVG({ charType: state.charType, side: playerSide(), outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
           <span class="m-actor__tag">${esc(state.name || "Khách mời")}</span>
         </div>
       </div>
@@ -1304,7 +1343,6 @@ window.WeddingHall = (function () {
   function renderMobileSanhTiec() {
     const { bride, groom } = cfg.couple;
     const couple = `${bride.name} & ${groom.name}`;
-    const blackVest = { c1: "#1f2026", c1d: "#101115", c2: "#faf6f0", c3: "#b8282c", style: "vest" };
     const allTables = cfg.onlineParty?.tables || [];
     const activeTables = allTables.filter((t) => t.side === state.mobileTabSide);
 
@@ -1322,30 +1360,30 @@ window.WeddingHall = (function () {
 
           <div class="m-stage-couple">
             <div class="m-actor">
-              <div class="m-actor__av" style="width:62px;height:90px">${Art.characterSVG({ charType: "nu", special: "bride", skin: SKINS[0], wave: true })}</div>
+              <div class="m-actor__av" style="width:62px;height:90px">${Art.characterSVG({ preset: "bride", skin: SKINS[0], wave: true })}</div>
               <span class="m-actor__tag">${esc(bride.name)}</span>
             </div>
             <div class="m-actor">
-              <div class="m-actor__av" style="width:62px;height:90px">${Art.characterSVG({ charType: "nam", special: "groom", skin: SKINS[1], wave: true })}</div>
+              <div class="m-actor__av" style="width:62px;height:90px">${Art.characterSVG({ preset: "groom", skin: SKINS[1], wave: true })}</div>
               <span class="m-actor__tag">${esc(groom.name)}</span>
             </div>
           </div>
 
           <div class="m-stage-parents">
             <div class="m-mini-parent">
-              <div class="m-mini-parent__av">${Art.characterSVG({ charType: "ong", outfit: blackVest, skin: SKINS[0], hairColor: "#231715" })}</div>
+              <div class="m-mini-parent__av">${Art.characterSVG({ ...Art.parentPreset("boCoDau"), skin: SKINS[0] })}</div>
               <div class="m-mini-parent__name">${esc(bride.father)}</div>
             </div>
             <div class="m-mini-parent">
-              <div class="m-mini-parent__av">${Art.characterSVG({ charType: "ba", outfit: Art.getOutfits("ba")[0], skin: SKINS[0], hairColor: "#231715" })}</div>
+              <div class="m-mini-parent__av">${Art.characterSVG({ ...Art.parentPreset("meCoDau"), skin: SKINS[0] })}</div>
               <div class="m-mini-parent__name">${esc(bride.mother)}</div>
             </div>
             <div class="m-mini-parent">
-              <div class="m-mini-parent__av">${Art.characterSVG({ charType: "ba", outfit: Art.getOutfits("ba")[1], skin: SKINS[0], hairColor: "#231715" })}</div>
+              <div class="m-mini-parent__av">${Art.characterSVG({ ...Art.parentPreset("meChuRe"), skin: SKINS[0] })}</div>
               <div class="m-mini-parent__name">${esc(groom.mother)}</div>
             </div>
             <div class="m-mini-parent">
-              <div class="m-mini-parent__av">${Art.characterSVG({ charType: "ong", outfit: Art.getOutfits("ong")[0], skin: SKINS[0], hairColor: "#231715" })}</div>
+              <div class="m-mini-parent__av">${Art.characterSVG({ ...Art.parentPreset("boChuRe"), skin: SKINS[0] })}</div>
               <div class="m-mini-parent__name">${esc(groom.father)}</div>
             </div>
           </div>
@@ -1365,7 +1403,7 @@ window.WeddingHall = (function () {
         <div class="m-tables-stack" style="position:relative">
         ${state.seatedTableId ? "" : `
           <div class="m-actor" data-mobile-walker style="position:absolute;left:8px;top:0;z-index:8;pointer-events:none;transition:transform 380ms linear">
-            <div class="m-actor__av m-actor__av--player" style="width:42px;height:60px">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
+            <div class="m-actor__av m-actor__av--player" style="width:42px;height:60px">${Art.characterSVG({ charType: state.charType, side: playerSide(), outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
           </div>
         `}
           ${activeTables
@@ -1489,9 +1527,10 @@ window.WeddingHall = (function () {
     }
     root.querySelectorAll("[data-pick-type]").forEach((b) =>
       b.addEventListener("click", () => {
+        if (state.charType === b.dataset.pickType) return;
         state.charType = b.dataset.pickType;
         state.outfitIdx = 0;
-        render();
+        updatePickAppearance();
       })
     );
     root.querySelectorAll("[data-pick-outfit]").forEach((b) =>
@@ -1508,9 +1547,11 @@ window.WeddingHall = (function () {
     );
     root.querySelectorAll("[data-pick-side]").forEach((b) =>
       b.addEventListener("click", () => {
+        if (state.side === b.dataset.pickSide) return;
         state.side = b.dataset.pickSide;
         state.mobileTabSide = state.side;
-        render();
+        state.outfitIdx = 0;
+        updatePickAppearance();
       })
     );
     root.querySelectorAll("[data-m-side]").forEach((b) =>
