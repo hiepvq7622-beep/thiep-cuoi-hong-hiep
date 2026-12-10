@@ -14,7 +14,7 @@ window.WEDDING_CONFIG = {
     defaultGuestName: "Quý khách", // Hiển thị khi URL không có ?guest=...
     badgeText: "Thiệp mời cưới",
     // URL Web App sau khi deploy Google Apps Script (để trống "" sẽ lưu cục bộ để test trước)
-    appsScriptUrl: "",
+    appsScriptUrl: "https://script.google.com/macros/s/AKfycbzP7I3oUKUC0gqOQ_3jnF79Ca8ZFod3AFLqtUhDIfM46uaJR1hyX1M5yDo7-cgUYbaofQ/exec",
   },
 
   // 2. NHẠC NỀN & NHẠC QUẨY (Phát trực tiếp từ file MP3 nội bộ — 0 quảng cáo, chuẩn iPhone & Android)
