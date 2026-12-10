@@ -229,10 +229,13 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .hall-pick__spot {
   width: min(100%, 350px);
+  min-width: 0;
   aspect-ratio: 4 / 5;
   border-radius: 50% 50% 22px 22px;
   border: 1px solid rgba(236, 202, 132, 0.38);
@@ -263,6 +266,10 @@
   color: var(--vang-2);
   font-size: 13.5px;
   font-weight: 600;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .hall-pick__hint {
@@ -273,6 +280,7 @@
 }
 
 .hall-pick__form {
+  min-width: 0;
   padding: 26px;
   border-radius: 26px;
   background: rgba(255, 250, 246, 0.06);
@@ -733,7 +741,11 @@
   color: #fffaf6;
   font-size: 13px;
   font-weight: 600;
-  white-space: nowrap;
+  max-width: 220px;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   text-align: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
@@ -759,7 +771,12 @@
   font-weight: 600;
   padding: 7px 13px;
   border-radius: 16px;
-  white-space: nowrap;
+  max-width: 260px;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: center;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
   margin-bottom: 6px;
   animation: bubPop 0.25s ease;
@@ -1047,6 +1064,7 @@
   gap: 8px;
   padding-bottom: 10px;
   border-bottom: 1px solid rgba(236, 202, 132, 0.18);
+  flex-shrink: 0;
 }
 
 .tchat__title {
@@ -1085,10 +1103,12 @@
 }
 
 .tchat__log {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   max-height: 26vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1163,10 +1183,15 @@
   text-decoration: underline;
 }
 
+.tchat > .hall-gold-cta {
+  flex-shrink: 0;
+}
+
 .tchat__acts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .tact-btn {
@@ -1186,7 +1211,9 @@
 
 .tchat__in {
   display: flex;
+  align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .tchat__in input {
@@ -1200,9 +1227,13 @@
   font-size: 13px;
 }
 
+.tchat__in button {
+  flex-shrink: 0;
+}
+
 /* Farewell Screen (Ra về) */
 .hall-bye {
-  height: 100%;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1223,11 +1254,18 @@
   font-size: clamp(28px, 4vw, 42px);
   margin: 0 0 10px;
   color: #fffaf6;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .hall-bye p {
   margin: 0 0 24px;
-  max-width: 480px;
+  max-width: min(480px, 100%);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   color: rgba(255, 250, 246, 0.85);
 }
 
@@ -1273,13 +1311,41 @@
 }
 
 /* Responsive (Mobile & Tablet) */
+@media (max-width: 999px) {
+  .hall-dock {
+    padding-bottom: calc(18px + var(--hall-kb, 0px));
+    max-height: calc(var(--hall-vvh, 100vh) - 80px + var(--hall-kb, 0px));
+    max-height: calc(var(--hall-vvh, 100dvh) - 80px + var(--hall-kb, 0px));
+    box-sizing: border-box;
+  }
+
+  .tchat {
+    max-height: calc(var(--hall-vvh, 100vh) - 114px);
+    max-height: calc(var(--hall-vvh, 100dvh) - 114px);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 @media (max-width: 780px) {
+  .hall-root input,
+  .hall-root textarea,
+  .pfield__input,
+  .tchat__in input,
+  #tchat-input,
+  #modal-quick-wish .input,
+  #modal-quick-wish .textarea {
+    font-size: 16px;
+  }
+
   .hall-pick__in {
     padding: 12px 12px 30px;
+    padding-bottom: calc(30px + var(--hall-kb, 0px));
   }
 
   .hall-pick__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
@@ -1288,7 +1354,7 @@
   }
 
   .hall-pick__spot {
-    width: 220px;
+    width: min(220px, 100%);
     aspect-ratio: 1 / 1.1;
     padding: 14px;
   }
@@ -1358,6 +1424,9 @@
 
   .hall-dock {
     padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+    padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--hall-kb, 0px));
+    max-height: calc(var(--hall-vvh, 100vh) - 96px + var(--hall-kb, 0px));
+    max-height: calc(var(--hall-vvh, 100dvh) - 96px + var(--hall-kb, 0px));
     gap: 8px;
     border-radius: 18px 18px 0 0;
   }
@@ -1369,6 +1438,11 @@
   .hall-gold-cta {
     padding: 10px 18px;
     font-size: 13.5px;
+  }
+
+  .tchat {
+    max-height: calc(var(--hall-vvh, 100vh) - 120px);
+    max-height: calc(var(--hall-vvh, 100dvh) - 120px);
   }
 
   .tchat__head {
@@ -1390,8 +1464,11 @@
     font-size: 13px;
   }
 
-  .tchat__log {
+  .tchat__log,
+  #tchat-log {
     max-height: 17svh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .tchat__acts {
@@ -1437,7 +1514,7 @@
   left: 50%;
   top: 42%;
   transform: translate(-50%, -50%);
-  z-index: 360;
+  z-index: 290;
   padding: 14px 32px;
   border-radius: 999px;
   background: linear-gradient(135deg, #b81d24, #7a1015);
@@ -1460,7 +1537,7 @@
 /* 3. Confetti & Flying Bouquet */
 .confetti-piece {
   position: fixed;
-  z-index: 350;
+  z-index: 285;
   width: 10px;
   height: 16px;
   border-radius: 3px;
@@ -1477,11 +1554,20 @@
   position: fixed;
   left: 44%;
   top: 22%;
-  z-index: 360;
+  z-index: 290;
   font-size: 56px;
   pointer-events: none;
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
   animation: bouquetArc 1.05s cubic-bezier(0.22, 0.8, 0.36, 1) forwards;
+}
+
+/* Đảm bảo hộp thoại Rút quẻ, Đố vui, Photo Booth (và hộp thoại sảnh) luôn nằm trên banner/pháo giấy 1-2-3 Zô, dưới toast (500) */
+#modal-fortune,
+#modal-quiz,
+#modal-photobooth,
+#modal-menu,
+#modal-quick-wish {
+  z-index: 420;
 }
 
 @keyframes bouquetArc {
@@ -1845,6 +1931,10 @@
 
 .m-venue-pill {
   display: inline-block;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   padding: 4px 12px;
   border-radius: 999px;
   background: rgba(94, 17, 22, 0.88);
@@ -1875,6 +1965,9 @@
   line-height: 1.15;
   color: #fffaf4;
   margin: 3px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .m-arch-date {
@@ -1977,6 +2070,9 @@
   margin-bottom: 5px;
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
   max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .m-actor__av {
@@ -2001,6 +2097,9 @@
   font-weight: 600;
   line-height: 1.25;
   max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .m-actor__sub {
@@ -2016,12 +2115,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  text-align: center;
+  max-width: 100%;
+  min-width: 0;
   margin-top: 8px;
 }
 
 /* Mobile Portrait Banquet Hall (.m-hall) */
 .m-hall {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -2133,6 +2238,7 @@
 }
 
 .m-tables-stack {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2142,8 +2248,10 @@
 
 .m-table-slot {
   position: relative;
-  width: 340px;
+  width: min(340px, 100%);
+  max-width: 340px;
   height: 270px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2167,7 +2275,10 @@
 
 .m-table-slot .seat-bub {
   max-width: 145px;
+  min-width: 0;
   white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   text-align: center;
   font-size: 11px;
   line-height: 1.25;
@@ -2182,5 +2293,11 @@
 
   .hall-top__party [data-hall-zoom] {
     display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .m-table-slot .htbl {
+    transform: scale(0.9);
   }
 }
