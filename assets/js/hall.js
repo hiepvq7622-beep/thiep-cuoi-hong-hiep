@@ -504,7 +504,6 @@ window.WeddingHall = (function () {
         <div class="menu-item">
           <div class="menu-text">
             <strong class="menu-name">${i + 1}. ${esc(m.name)}</strong>
-            ${m.real ? `<span class="menu-real">${esc(m.real)}</span>` : ""}
           </div>
           <span class="menu-course">${esc(m.course)}</span>
         </div>
@@ -773,10 +772,10 @@ window.WeddingHall = (function () {
       </div>
 
       <!-- 6 Interactive Hotspots -->
-      <button type="button" class="hot" style="left:225px; top:455px" data-hall-photobooth>
+      <button type="button" class="hot" style="left:207px; top:557px" data-hall-photobooth>
         <span class="hot__ico">📷</span>Chụp ảnh cùng cô dâu chú rể
       </button>
-      <button type="button" class="hot" style="left:225px; top:530px" data-open-fortune>
+      <button type="button" class="hot" style="left:207px; top:620px" data-open-fortune>
         <span class="hot__ico">🧧</span>Rút quẻ đi ăn cưới
       </button>
       <button type="button" class="hot" style="left:600px; top:395px" data-hall-step="bo_me">
@@ -788,7 +787,7 @@ window.WeddingHall = (function () {
       <button type="button" class="hot" style="left:1045px; top:405px" data-hall-quickwish>
         <span class="hot__ico">✍️</span>Ký sổ lưu bút
       </button>
-      <button type="button" class="hot" style="left:965px; top:485px" data-open-quiz>
+      <button type="button" class="hot" style="left:1010px; top:557px" data-open-quiz>
         <span class="hot__ico">🎯</span>Đố vui hiểu cặp đôi
       </button>
     `;
@@ -1220,8 +1219,8 @@ window.WeddingHall = (function () {
             <span class="m-actor__tag">${esc(groom.name)}<span class="m-actor__sub">Chú rể</span></span>
           </div>
           <div class="m-actor" data-mobile-walker style="pointer-events:none;transition:transform 380ms linear">
-            <div class="m-actor__av m-actor__av--me">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
-            <span class="m-actor__tag" style="background:#1c5f41">${esc(state.name || "Khách mời")}</span>
+            <div class="m-actor__av m-actor__av--me m-actor__av--player">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
+            <span class="m-actor__tag">${esc(state.name || "Khách mời")}</span>
           </div>
           <div class="m-actor">
             <div class="m-actor__bub">Cảm ơn đã đến! ❤️</div>
@@ -1255,8 +1254,8 @@ window.WeddingHall = (function () {
             <span class="m-actor__tag">${esc(bride.name)}<span class="m-actor__sub">Cô dâu</span></span>
           </div>
           <div class="m-actor">
-            <div class="m-actor__av m-actor__av--me">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
-            <span class="m-actor__tag" style="background:#1c5f41">${esc(state.name || "Khách mời")}</span>
+            <div class="m-actor__av m-actor__av--me m-actor__av--player">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
+            <span class="m-actor__tag">${esc(state.name || "Khách mời")}</span>
           </div>
           <div class="m-actor">
             <div class="m-actor__bub">Rút quẻ vui nha! 🧧</div>
@@ -1295,8 +1294,8 @@ window.WeddingHall = (function () {
             .join("")}
         </div>
         <div class="m-player-center">
-          <div class="m-actor__av" style="width:64px;height:92px">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
-          <span class="m-actor__tag" style="background:#1c5f41">${esc(state.name || "Khách mời")}</span>
+          <div class="m-actor__av m-actor__av--player" style="width:64px;height:92px">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
+          <span class="m-actor__tag">${esc(state.name || "Khách mời")}</span>
         </div>
       </div>
     `;
@@ -1366,7 +1365,7 @@ window.WeddingHall = (function () {
         <div class="m-tables-stack" style="position:relative">
         ${state.seatedTableId ? "" : `
           <div class="m-actor" data-mobile-walker style="position:absolute;left:8px;top:0;z-index:8;pointer-events:none;transition:transform 380ms linear">
-            <div class="m-actor__av" style="width:42px;height:60px">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
+            <div class="m-actor__av m-actor__av--player" style="width:42px;height:60px">${Art.characterSVG({ charType: state.charType, outfit: currentOutfit(), skin: state.skin, wave: true })}</div>
           </div>
         `}
           ${activeTables

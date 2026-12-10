@@ -721,15 +721,35 @@
   opacity: 0.7;
 }
 
-.w-actor__ring {
+.w-actor__ring,
+.m-actor__av--player::before {
   position: absolute;
-  bottom: -6px;
-  width: 82px;
-  height: 22px;
+  z-index: 0;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 64%;
+  height: 12px;
+  box-sizing: border-box;
   border-radius: 50%;
   border: 2px solid var(--vang-2);
   box-shadow: 0 0 18px rgba(236, 202, 132, 0.65);
   background: radial-gradient(circle, rgba(236, 202, 132, 0.35), transparent 70%);
+}
+
+#hall-player-actor > .av,
+.m-actor__av--player > .av {
+  position: relative;
+  z-index: 1;
+}
+
+#hall-player-actor > .w-actor__tag {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 8px);
+  margin-top: 0;
+  line-height: 1.25;
+  background: #7c1217;
 }
 
 .w-actor__tag {
@@ -1281,15 +1301,8 @@
   overflow-wrap: anywhere;
 }
 
-.menu-name,
-.menu-real {
+.menu-name {
   display: block;
-}
-
-.menu-real {
-  margin-top: 3px;
-  font-size: 12px;
-  color: var(--ink-muted);
 }
 
 .menu-course {
@@ -2081,6 +2094,19 @@
   height: 122px;
 }
 
+.m-actor__av--player::before {
+  content: "";
+  height: 9px;
+  border-width: 1px;
+}
+
+.m-actor__av--player + .m-actor__tag {
+  position: relative;
+  z-index: 2;
+  margin-top: 8px;
+  background: #1c5f41;
+}
+
 .m-actor__tag {
   margin-top: 2px;
   padding: 3px 9px;
@@ -2333,6 +2359,10 @@
     margin-top: -14px;
   }
 
+  .hall:not([data-scene="sanh"]) #hall-player-actor {
+    margin-top: -24px;
+  }
+
   .w-actor > .av {
     flex: 1 1 auto;
     min-height: 0;
@@ -2352,6 +2382,10 @@
   .world .w-actor > .speech-bub {
     position: absolute;
     bottom: 100%;
+  }
+
+  .hall[data-scene="sanh_ngoai"] .w-actor > .speech-bub {
+    max-width: 210px;
   }
 
   .hall[data-scene="bo_me"] .w-actor > .speech-bub {
