@@ -41,7 +41,7 @@ window.WeddingHallExtras = (function () {
     },
     {
       q: "Món khoái khẩu nhất trong mâm cỗ cưới hôm nay là gì?",
-      options: ["Gà luộc lá chanh", "Tôm sú hấp bia", "Nem rán Hà Nội", "Tất cả đều ngon!"],
+      options: ["Vũ nữ chân dài tắm lá chanh", "Xích long say khướt tắm suối bia", "Ngưu Ma Vương nhảy disco trên chảo lửa", "Tất cả đều ngon!"],
       answer: 3,
       note: "Món nào cũng ngon, nhớ ăn hết mâm nhé!",
     },

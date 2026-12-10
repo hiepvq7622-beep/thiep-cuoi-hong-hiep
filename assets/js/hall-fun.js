@@ -9,11 +9,16 @@
  */
 window.WeddingHallFun = (function () {
   const DISHES = [
-    { name: "Đùi gà luộc lá chanh 🍗", myLine: "Nhanh tay gắp ngay cái đùi gà lá chanh trước khi hết! 🍗", npcLine: "Ăn từ từ thôi kẻo nghẹn nha, để phần tui cái cánh! 😄" },
-    { name: "Tôm sú hấp bia 🦐", myLine: "Có cao thủ nào bóc hộ mình con tôm sú không? 🦐", npcLine: "Đưa đây tui bóc cho 2 con luôn, khách quý mà! 😂" },
-    { name: "Nem rán Hà Nội 🥟", myLine: "Nem rán giòn rụm, chấm nước mắm chua ngọt hết sẩy! 🥟", npcLine: "Chuẩn vị Hà Nội luôn, gắp thêm miếng nữa đi!" },
-    { name: "Bò lúc lắc 🥩", myLine: "Miếng bò lúc lắc mềm tan luôn cả bàn ơi! 🥩", npcLine: "Hợp mồi quá, làm thêm ngụm bia đi nào! 🍻" },
-    { name: "Xôi gấc đỏ 🍚", myLine: "Ăn miếng xôi gấc lấy hên cả năm đỏ rực! 🍚", npcLine: "Ăn xôi lấy vía sắp lấy chồng/vợ đó nha! ✨" },
+    { name: "Sương mù bao phủ giang sơn 🥣", myLine: "Khai vị ngay bát Sương mù bao phủ giang sơn — súp cua gà xé nóng hổi ấm bụng quá! 🥣", npcLine: "Súp cua nóng hổi ngon quá! Ăn ấm bụng lấy sức còn cụng ly! 😄" },
+    { name: "Thanh long cuộn ngọc giữa đầm sen 🥗", myLine: "Gắp miếng Thanh long cuộn ngọc giữa đầm sen, gỏi ngó sen tôm thịt giòn sần sật luôn! 🥗", npcLine: "Gỏi ngó sen giòn tan luôn! Xúc thêm miếng bánh phồng đi bạn! 😋" },
+    { name: "Vũ nữ chân dài tắm lá chanh 🍗", myLine: "Nhanh tay gắp cái đùi Vũ nữ chân dài tắm lá chanh, gà ta luộc chuẩn vị luôn! 🍗", npcLine: "Chừa tui cái cánh gà nha! Gà ta chấm muối tiêu chanh đỉnh quá! 😄" },
+    { name: "Rồng xanh vượt đại dương 🥬", myLine: "Giải ngấy bằng đĩa Rồng xanh vượt đại dương — rau muống xào tỏi thơm lừng cả bàn! 🥬", npcLine: "Rau xào tỏi thơm nức mũi! Ăn cỗ có đĩa rau xanh này mới đã! 😂" },
+    { name: "Xích long say khướt tắm suối bia 🦐", myLine: "Có cao thủ nào bóc hộ mình chú Xích long say khướt tắm suối bia — tôm sú hấp bia không? 🦐", npcLine: "Đưa tui bóc tôm sú cho nè! Khách quý bàn này phải ưu tiên chứ! 😂" },
+    { name: "Ngưu Ma Vương nhảy disco trên chảo lửa 🥩", myLine: "Gắp miếng Ngưu Ma Vương nhảy disco trên chảo lửa, bò lúc lắc mềm tan ăn kèm khoai chiên quá đã! 🥩", npcLine: "Bò lúc lắc quá đỉnh luôn! Hợp mồi rồi, nâng ly nào cả bàn ơi! 🍻" },
+    { name: "Lý Ngư vọng nguyệt tắm hắc thủy 🐟", myLine: "Thử ngay món Lý Ngư vọng nguyệt tắm hắc thủy — cá chẽm hấp xì dầu thịt ngọt thơm lừng! 🐟", npcLine: "Cá chẽm hấp ngọt thịt quá! Gắp thêm miếng nữa kẻo lát hết nha! 😋" },
+    { name: "Mặt trời đỏ rực phủ tuyết trắng 🍚", myLine: "Ăn miếng Mặt trời đỏ rực phủ tuyết trắng — xôi gấc đậu xanh dừa nạo lấy hên đỏ cả năm! 🍚", npcLine: "Ăn xôi gấc lấy vía hên đi! Biết đâu sắp tới lượt bạn lên xe hoa! ✨" },
+    { name: "Hỏa diệm sơn đại chiến thủy cung 🍲", myLine: "Húp ngay bát Hỏa diệm sơn đại chiến thủy cung — lẩu Thái hải sản chua cay xì xụp quá đã! 🍲", npcLine: "Lẩu Thái chua cay ấm bụng! Làm thêm chén nữa cho trọn vị tiệc! 🔥" },
+    { name: "Bách quả hội tụ & Bạch ngọc thanh tâm 🍨", myLine: "Chốt tiệc bằng Bách quả hội tụ & Bạch ngọc thanh tâm — trái cây mát lành với chè hạt sen ngọt thanh! 🍨", npcLine: "Chè hạt sen thanh mát quá! Ăn xong bát này là no căng bụng luôn! 😊" },
   ];
 
   const MIC_LINES = [
