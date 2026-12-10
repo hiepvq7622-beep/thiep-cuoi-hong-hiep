@@ -57,6 +57,8 @@
         flex: 1;
       }
       .guest-row__name {
+        word-break: break-word;
+        overflow-wrap: anywhere;
         font-weight: 700;
         color: var(--lacquer);
       }
@@ -136,6 +138,27 @@ Nhóm bạn học ...</textarea>
         const countEl = document.getElementById("count-label");
         const toastEl = document.getElementById("toast");
 
+        const baseError = document.createElement("div");
+        baseError.id = "base-url-error";
+        baseError.className = "tool-error";
+        baseError.setAttribute("role", "status");
+        baseUrlEl.setAttribute("aria-describedby", baseError.id);
+        baseUrlEl.after(baseError);
+
+        const copyAll = document.getElementById("btn-copy-all");
+        const manualCopy = document.createElement("div");
+        manualCopy.hidden = true;
+        const copyHint = document.createElement("label");
+        copyHint.htmlFor = "manual-copy-text";
+        copyHint.textContent = "Chạm giữ phần đã chọn để tự sao chép.";
+        // Textarea giữ nguyên các dòng trong tin nhắn mời hàng loạt.
+        const copyText = document.createElement("textarea");
+        copyText.id = "manual-copy-text";
+        copyText.className = "textarea";
+        copyText.readOnly = true;
+        manualCopy.append(copyHint, copyText);
+
+        let copyRequest = 0;
         let toastTimer = null;
         function toast(msg) {
           toastEl.textContent = msg;
@@ -144,12 +167,69 @@ Nhóm bạn học ...</textarea>
           toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2600);
         }
 
-        const defaultBase = window.location.href.replace(/tao-link\.html.*$/i, "");
+        const defaultBase = new URL("./", window.location.href).href;
         baseUrlEl.value = defaultBase;
         tplEl.value = `Trân trọng kính mời {ten} đến chung vui đám cưới của ${couple} (${dateStr}). Xem thiệp mời & vào tiệc online tại: {link}`;
 
+        async function copy(value, successMessage, anchor) {
+          const request = ++copyRequest;
+          manualCopy.hidden = true;
+          let copied = false;
+          try {
+            await navigator.clipboard.writeText(value);
+            copied = true;
+          } catch {
+            if (request !== copyRequest) return;
+            const field = document.createElement("textarea");
+            field.value = value;
+            field.readOnly = true;
+            field.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none;";
+            document.body.appendChild(field);
+            field.focus();
+            field.select();
+            try {
+              copied = document.execCommand("copy");
+            } catch {
+              copied = false;
+            } finally {
+              field.remove();
+            }
+          }
+
+          if (request !== copyRequest) return;
+          if (copied) {
+            toast(successMessage);
+          } else {
+            anchor.after(manualCopy);
+            copyText.value = value;
+            manualCopy.hidden = false;
+            copyText.focus();
+            copyText.select();
+            toast("Không sao chép tự động được. Hãy sao chép nội dung đã chọn.");
+          }
+        }
+
         function buildRows() {
-          const base = (baseUrlEl.value || "").trim().replace(/\?.*$/, "");
+          copyRequest++;
+          manualCopy.hidden = true;
+          listEl.replaceChildren();
+          copyAll.disabled = true;
+
+          let base;
+          try {
+            base = new URL(baseUrlEl.value.trim());
+            if (base.protocol !== "https:" && base.protocol !== "http:" &&
+                !(base.protocol === "file:" && window.location.protocol === "file:")) {
+              throw new Error("Unsupported invitation URL protocol");
+            }
+          } catch {
+            baseUrlEl.setAttribute("aria-invalid", "true");
+            baseError.textContent = "Đường dẫn thiệp chưa hợp lệ. Hãy nhập URL đầy đủ bắt đầu bằng https:// hoặc http://.";
+            countEl.textContent = "";
+            return;
+          }
+          baseUrlEl.setAttribute("aria-invalid", "false");
+          baseError.textContent = "";
           const tpl = tplEl.value || "{ten}: {link}";
           const names = namesEl.value
             .split(/\r?\n/)
@@ -157,12 +237,13 @@ Nhóm bạn học ...</textarea>
             .filter(Boolean);
 
           countEl.textContent = `Đã tạo ${names.length} link mời cá nhân hóa`;
-          listEl.innerHTML = "";
 
           const allMessages = [];
           names.forEach((name) => {
-            const url = `${base}?guest=${encodeURIComponent(name)}`;
-            const message = tpl.replaceAll("{ten}", name).replaceAll("{link}", url);
+            const inviteUrl = new URL(base);
+            inviteUrl.searchParams.set("guest", name);
+            const url = inviteUrl.href;
+            const message = tpl.replace(/\{ten\}|\{link\}/g, (token) => token === "{ten}" ? name : url);
             allMessages.push(message);
 
             const row = document.createElement("div");
@@ -181,20 +262,22 @@ Nhóm bạn học ...</textarea>
             row.querySelector(".guest-row__name").textContent = name;
             row.querySelector(".guest-row__url").textContent = url;
             row.querySelector("a").href = url;
-            row.querySelector("[data-copy-msg]").addEventListener("click", async () => {
-              await navigator.clipboard.writeText(message);
-              toast(`Đã sao chép tin nhắn mời ${name}`);
+            row.querySelector("[data-copy-msg]").addEventListener("click", () => {
+              copy(message, "Đã sao chép tin nhắn mời", row);
             });
-            row.querySelector("[data-copy-url]").addEventListener("click", async () => {
-              await navigator.clipboard.writeText(url);
-              toast(`Đã sao chép link mời ${name}`);
+            row.querySelector("[data-copy-url]").addEventListener("click", () => {
+              copy(url, "Đã sao chép link mời", row);
             });
             listEl.appendChild(row);
           });
 
-          document.getElementById("btn-copy-all").onclick = async () => {
-            await navigator.clipboard.writeText(allMessages.join("\n\n"));
-            toast(`Đã sao chép toàn bộ ${allMessages.length} tin nhắn mời!`);
+          copyAll.disabled = allMessages.length === 0;
+          copyAll.onclick = () => {
+            copy(
+              allMessages.join("\n\n"),
+              `Đã sao chép toàn bộ ${allMessages.length} tin nhắn mời!`,
+              copyAll.parentElement
+            );
           };
         }
 

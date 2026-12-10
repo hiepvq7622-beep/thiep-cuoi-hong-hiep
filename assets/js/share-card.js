@@ -15,34 +15,45 @@ window.WeddingShareCard = (function () {
   };
   let cfg = null;
   let heroImage = null;
+  let photoLoading = true;
 
   const modal = document.getElementById("modal-share");
   const canvas = document.getElementById("share-canvas");
   const ctx = canvas.getContext("2d");
 
+  const downloadButton = document.getElementById("btn-download-card");
+  const openButton = document.createElement("button");
+  const status = document.createElement("div");
+  const preview = document.createElement("div");
+  const previewImage = document.createElement("img");
+
+  function publicInviteUrl() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("guest");
+    url.hash = "";
+    return url.href;
+  }
+
   function drawQR(url, x, y, size, fg, bg) {
-    ctx.fillStyle = bg;
-    ctx.fillRect(x - 14, y - 14, size + 28, size + 28);
-
-    if (typeof window.qrcode !== "function") {
-      ctx.fillStyle = fg;
-      ctx.font = "600 20px 'Be Vietnam Pro', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("QR", x + size / 2, y + size / 2 + 6);
-      return;
-    }
-
     const qr = window.qrcode(0, "M");
     qr.addData(url);
     qr.make();
     const count = qr.getModuleCount();
-    const cell = size / count;
+    const cell = Math.floor(size / count);
+    if (cell < 1) throw new Error("QR matrix is too large");
+    const offset = Math.floor((size - cell * count) / 2);
+    x += offset;
+    y += offset;
+    const quietZone = cell * 4;
+    const area = (count + 8) * cell;
+    ctx.fillStyle = bg;
+    ctx.fillRect(x - quietZone, y - quietZone, area, area);
 
     ctx.fillStyle = fg;
     for (let r = 0; r < count; r++) {
       for (let c = 0; c < count; c++) {
         if (qr.isDark(r, c)) {
-          ctx.fillRect(x + c * cell, y + r * cell, Math.ceil(cell), Math.ceil(cell));
+          ctx.fillRect(x + c * cell, y + r * cell, cell, cell);
         }
       }
     }
@@ -50,6 +61,9 @@ window.WeddingShareCard = (function () {
 
   function render() {
     if (!cfg) return;
+    preview.hidden = true;
+    previewImage.removeAttribute("src");
+    const notices = [];
     const { w, h } = SIZES[state.format];
     canvas.width = w;
     canvas.height = h;
@@ -77,7 +91,7 @@ window.WeddingShareCard = (function () {
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
     } else {
-      ctx.fillStyle = "#FAF6F0";
+      ctx.fillStyle = isPhoto ? "#281914" : "#FAF6F0";
       ctx.fillRect(0, 0, w, h);
     }
 
@@ -118,12 +132,25 @@ window.WeddingShareCard = (function () {
     const qrSize = 210;
     const qrX = (w - qrSize) / 2;
     const qrY = h - 360;
-    const shareUrl = window.location.href.split("#")[0];
-    drawQR(shareUrl, qrX, qrY, qrSize, "#231A16", "#FFFFFF");
+    let qrFailed = false;
+    try {
+      drawQR(publicInviteUrl(), qrX, qrY, qrSize, "#231A16", "#FFFFFF");
+    } catch {
+      qrFailed = true;
+      notices.push("Không tạo được mã QR. Hãy tải lại trang để thử lại.");
+    }
+    if (!qrFailed) {
+      ctx.fillStyle = fgMuted;
+      ctx.font = "500 24px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("Quét mã QR để xem thiệp cưới online", w / 2, h - 98);
+    }
 
-    ctx.fillStyle = fgMuted;
-    ctx.font = "500 24px 'Be Vietnam Pro', sans-serif";
-    ctx.fillText("Quét mã QR để xem thiệp cưới online", w / 2, h - 98);
+    const waitingForPhoto = isPhoto && photoLoading;
+    if (isPhoto && !heroImage) {
+      notices.push(waitingForPhoto ? "Đang tải ảnh cưới…" : "Không tải được ảnh cưới. Đang dùng nền tối dự phòng.");
+    }
+    status.textContent = notices.join(" ");
+    downloadButton.disabled = openButton.disabled = qrFailed || waitingForPhoto;
   }
 
   function bindGroup(groupId, attr, key) {
@@ -141,13 +168,35 @@ window.WeddingShareCard = (function () {
   function init(weddingConfig) {
     cfg = weddingConfig;
 
-    // Preload hero image with CORS for photo template
+    status.className = "tool-error";
+    status.setAttribute("role", "status");
+    canvas.parentElement.after(status);
+
+    openButton.type = "button";
+    openButton.className = "btn btn-outline";
+    openButton.textContent = "Mở ảnh để lưu";
+    downloadButton.parentElement.appendChild(openButton);
+
+    const saveHint = document.createElement("p");
+    saveHint.textContent = "Chạm và giữ ảnh bên dưới để mở tùy chọn lưu ảnh.";
+    previewImage.alt = "Ảnh báo hỷ";
+    preview.hidden = true;
+    preview.append(saveHint, previewImage);
+    downloadButton.parentElement.after(preview);
+
+    // Tải ảnh nền với CORS để canvas vẫn xuất được PNG.
     const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      heroImage = img;
-      if (modal.classList.contains("is-open")) render();
+    const finishPhoto = (image) => {
+      clearTimeout(photoTimer);
+      img.onload = img.onerror = null;
+      photoLoading = false;
+      heroImage = image;
+      if (state.theme === "photo" && modal.classList.contains("is-open")) render();
     };
+    const photoTimer = setTimeout(() => finishPhoto(null), 8000);
+    img.crossOrigin = "anonymous";
+    img.onload = () => finishPhoto(img);
+    img.onerror = () => finishPhoto(null);
     img.src = cfg.couple.heroPhoto;
 
     bindGroup("sc-format-group", "format", "format");
@@ -159,21 +208,36 @@ window.WeddingShareCard = (function () {
       render();
     });
 
-    document.getElementById("btn-download-card").addEventListener("click", () => {
+    const exportError = "Không mở được tệp PNG. Hãy thử chọn mẫu Sơn son hoặc Ngà.";
+    downloadButton.addEventListener("click", () => {
+      if (downloadButton.disabled) return;
       try {
         const a = document.createElement("a");
         a.download = `anh-bao-hy-${state.format}.png`;
         a.href = canvas.toDataURL("image/png");
+        document.body.appendChild(a);
         a.click();
-        window.showToast?.("Đã tải ảnh báo hỷ xuống máy");
+        a.remove();
+        window.showToast?.("Đã mở hoặc bắt đầu tải tệp ảnh PNG");
       } catch {
-        window.showToast?.("Ảnh cưới từ nguồn ngoài không cho phép xuất canvas — hãy chọn mẫu Sơn son / Ngà hoặc dùng ảnh trong máy.");
+        window.showToast?.(exportError);
+      }
+    });
+
+    openButton.addEventListener("click", () => {
+      if (openButton.disabled) return;
+      try {
+        previewImage.src = canvas.toDataURL("image/png");
+        preview.hidden = false;
+        preview.scrollIntoView({ block: "nearest" });
+      } catch {
+        window.showToast?.(exportError);
       }
     });
 
     document.getElementById("btn-copy-caption").addEventListener("click", async () => {
       const coupleNames = `${cfg.couple.bride.name} & ${cfg.couple.groom.name}`;
-      const text = `${state.caption}! ${coupleNames} — ${cfg.couple.weekday}, ${cfg.couple.dateDisplay}. Xem thiệp mời tại: ${window.location.href.split("#")[0]}`;
+      const text = `${state.caption}! ${coupleNames} — ${cfg.couple.weekday}, ${cfg.couple.dateDisplay}. Xem thiệp mời tại: ${publicInviteUrl()}`;
       try {
         await navigator.clipboard.writeText(text);
         window.showToast?.("Đã sao chép chú thích đăng Facebook");

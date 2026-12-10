@@ -170,11 +170,27 @@ a {
   margin-bottom: 8px;
 }
 
+.splash-guest,
+.invite-guest {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
 .splash-guest {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   font-family: var(--font-serif);
   font-size: clamp(22px, 4vw, 30px);
   font-weight: 400;
   margin: 0;
+}
+
+@media (max-height: 430px) {
+  .splash-guest {
+    -webkit-line-clamp: 1;
+  }
 }
 
 .envelope-stage {
@@ -1232,7 +1248,15 @@ a {
   color: var(--lacquer);
 }
 
+.tool-error {
+  color: var(--lacquer);
+  font-size: 13.5px;
+}
+
 /* Gift Modal */
+.qr-box img[hidden] {
+  display: none;
+}
 .qr-box {
   background: #fff;
   border: 1px solid var(--line);
@@ -1257,6 +1281,11 @@ a {
 
 .bank-meta strong {
   color: var(--ink);
+}
+
+#gift-account-no {
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .copy-row {

@@ -10,12 +10,26 @@ window.WeddingGift = (function () {
   const amountInput = document.getElementById("gift-amount");
   const senderInput = document.getElementById("gift-sender");
   const wishInput = document.getElementById("gift-wish");
-  const qrImg = document.getElementById("gift-qr-img");
+  let qrImg = document.getElementById("gift-qr-img");
   const bankNameEl = document.getElementById("gift-bank-name");
   const accountNameEl = document.getElementById("gift-account-name");
   const accountNoEl = document.getElementById("gift-account-no");
   const presetsWrap = document.getElementById("gift-presets");
   const tabsWrap = document.getElementById("gift-target-tabs");
+
+  const amountError = document.createElement("div");
+  amountError.id = "gift-amount-error";
+  amountError.setAttribute("role", "status");
+  amountError.className = "tool-error";
+
+  const qrStatus = document.createElement("div");
+  qrStatus.setAttribute("role", "status");
+
+  const copyField = document.createElement("input");
+  copyField.className = "input";
+  copyField.readOnly = true;
+  copyField.hidden = true;
+  copyField.setAttribute("aria-label", "Số tài khoản để tự sao chép");
 
   function formatVNDShort(val) {
     if (val >= 1000000) return `${val / 1000000} triệu`;
@@ -25,7 +39,13 @@ window.WeddingGift = (function () {
   function updateQR() {
     if (!cfg) return;
     const bank = cfg[currentTarget];
-    const amount = Number(amountInput.value) || 0;
+    const rawAmount = amountInput.value.trim();
+    // Dấu chấm hoặc phẩy chỉ hợp lệ khi phân tách từng nhóm ba chữ số.
+    const amountPattern = /^(?:\d+|\d{1,3}(?:\.\d{3})+|\d{1,3}(?:,\d{3})+)$/;
+    const amount = Number(rawAmount.replace(/[.,]/g, ""));
+    const invalid = rawAmount !== "" && (!amountPattern.test(rawAmount) || !Number.isSafeInteger(amount) || amount <= 0);
+    amountError.textContent = invalid ? "Nhập số tiền nguyên dương, ví dụ 500.000." : "";
+    amountInput.setAttribute("aria-invalid", String(invalid));
     const sender = (senderInput.value || "").trim();
     const addInfo = sender ? `${bank.defaultNote} - ${sender}` : bank.defaultNote;
 
@@ -35,14 +55,36 @@ window.WeddingGift = (function () {
     });
     if (amount > 0) params.set("amount", String(amount));
 
-    qrImg.src = `https://img.vietqr.io/image/${bank.bankId}-${bank.accountNo}-compact2.png?${params.toString()}`;
     bankNameEl.textContent = bank.bankName;
     accountNameEl.textContent = bank.accountName;
     accountNoEl.textContent = bank.accountNo;
+    if (copyField.value !== String(bank.accountNo)) copyField.hidden = true;
 
     tabsWrap.querySelectorAll("[data-gift-target]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.giftTarget === currentTarget);
     });
+
+    // Mỗi yêu cầu có ảnh riêng để sự kiện tải cũ không ghi đè trạng thái mới.
+    const image = qrImg.cloneNode(false);
+    image.removeAttribute("src");
+    image.hidden = true;
+    qrImg.replaceWith(image);
+    qrImg = image;
+    qrStatus.classList.remove("tool-error");
+    qrStatus.textContent = invalid ? "" : "Đang tải mã QR…";
+    if (invalid) return;
+
+    image.onload = () => {
+      if (qrImg !== image) return;
+      image.hidden = false;
+      qrStatus.textContent = "";
+    };
+    image.onerror = () => {
+      if (qrImg !== image) return;
+      qrStatus.classList.add("tool-error");
+      qrStatus.textContent = "Không tải được mã VietQR. Bạn có thể tự chuyển theo thông tin tài khoản bên dưới.";
+    };
+    image.src = `https://img.vietqr.io/image/${bank.bankId}-${bank.accountNo}-compact2.png?${params.toString()}`;
   }
 
   function open(target, defaultGuest) {
@@ -57,6 +99,15 @@ window.WeddingGift = (function () {
   function init(giftConfig, wishCallback) {
     cfg = giftConfig;
     onWishSubmit = wishCallback;
+    amountInput.type = "text";
+    amountInput.inputMode = "decimal";
+    amountInput.removeAttribute("min");
+    amountInput.removeAttribute("step");
+    amountInput.setAttribute("aria-describedby", amountError.id);
+    amountInput.after(amountError);
+    qrImg.after(qrStatus);
+    const copyButton = document.getElementById("btn-copy-stk");
+    copyButton.parentElement.after(copyField);
 
     // Render nút mệnh giá gợi ý
     presetsWrap.innerHTML = "";
@@ -87,13 +138,39 @@ window.WeddingGift = (function () {
     });
     senderInput.addEventListener("input", updateQR);
 
-    document.getElementById("btn-copy-stk").addEventListener("click", async () => {
-      const stk = cfg[currentTarget].accountNo;
+    copyButton.addEventListener("click", async () => {
+      const target = currentTarget;
+      const stk = String(cfg[target].accountNo);
+      let copied = false;
       try {
         await navigator.clipboard.writeText(stk);
-        window.showToast?.(`Đã sao chép STK: ${stk}`);
+        copied = true;
       } catch {
-        window.showToast?.(`Số tài khoản: ${stk}`);
+        if (currentTarget !== target || !modal.classList.contains("is-open")) return;
+        const field = document.createElement("textarea");
+        field.value = stk;
+        field.readOnly = true;
+        field.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none;";
+        modal.appendChild(field);
+        field.focus();
+        field.select();
+        try {
+          copied = document.execCommand("copy");
+        } catch {
+          copied = false;
+        } finally {
+          field.remove();
+        }
+      }
+      if (copied) {
+        copyField.hidden = true;
+        window.showToast?.(`Đã sao chép STK: ${stk}`);
+      } else {
+        copyField.value = stk;
+        copyField.hidden = false;
+        copyField.focus();
+        copyField.select();
+        window.showToast?.("Hãy sao chép số tài khoản trong ô đã chọn.");
       }
     });
 
