@@ -356,72 +356,202 @@
     });
   });
 
-  // 8. Backend helper (Google Apps Script + fallback localStorage khi chưa cấu hình)
+  // 8. Google Apps Script và dữ liệu lưu trên máy
   const STORAGE_WISHES_KEY = "wedding_wishes_v1";
+  const storageRsvpKey = "wedding_rsvp_v1:" + (params.get("guest") || "").trim();
+  const backendUrl = cfg.meta.appsScriptUrl?.trim();
 
-  async function postToBackend(payload) {
-    if (!cfg.meta.appsScriptUrl) return { ok: true, local: true };
-    // Dùng text/plain để tránh CORS preflight với Google Apps Script Web App
-    await fetch(cfg.meta.appsScriptUrl, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload),
-    });
-    return { ok: true, local: false };
+  function readSaved(key) {
+    try {
+      return JSON.parse(localStorage.getItem(key));
+    } catch {
+      return null;
+    }
+  }
+
+  function saveLocal(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function newSubmissionId() {
+    return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+
+  async function requestBackend(payload) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const url = new URL(backendUrl);
+      const options = { signal: controller.signal };
+      if (payload) {
+        options.method = "POST";
+        options.headers = { "Content-Type": "text/plain;charset=utf-8" };
+        options.body = JSON.stringify(payload);
+      } else {
+        url.searchParams.set("action", "wishes");
+      }
+
+      const res = await fetch(url, options);
+      if (!res.ok) throw new Error(`Máy chủ trả lỗi HTTP ${res.status}.`);
+      const data = await res.json();
+      if (data?.ok !== true) throw new Error(data?.error || "Máy chủ chưa xác nhận yêu cầu.");
+      return data;
+    } catch (error) {
+      if (controller.signal.aborted) throw new Error("Đã hết thời gian chờ.");
+      if (error instanceof TypeError || error instanceof SyntaxError) {
+        throw new Error("Không đọc được phản hồi từ Google Sheets. Vui lòng kiểm tra kết nối và thử lại.");
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  const SENT = "Đã gửi tới gia đình";
+  const SAVED = "Đã lưu tạm trên máy này";
+  const SESSION = "Chỉ lưu tạm trong phiên đang mở";
+
+  function formMessage(anchor) {
+    const message = document.createElement("p");
+    message.setAttribute("role", "status");
+    anchor.after(message);
+    return message;
+  }
+
+  function limitedField(id, label, limit, required = true) {
+    const input = document.getElementById(id);
+    input.maxLength = limit;
+    const error = formMessage(input);
+    error.id = id + "-error";
+    input.setAttribute("aria-describedby", error.id);
+    function showError(message) {
+      error.textContent = message;
+      if (message) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    }
+    input.addEventListener("input", () => showError(""));
+    return {
+      input,
+      validate() {
+        const value = input.value.trim();
+        if (required && !value) showError(`Vui lòng nhập ${label}.`);
+        else if (value.length > limit) showError(`${label} tối đa ${limit} ký tự.`);
+        else {
+          showError("");
+          return value;
+        }
+        return null;
+      },
+    };
   }
 
   // 9. RSVP Form
-  const rsvpState = {
-    status: "Chắc chắn đến",
-    side: "Nhà gái",
-    guests: "1",
-  };
+  const rsvpForm = document.getElementById("rsvp-form");
+  rsvpForm.noValidate = true;
+  const rsvpDone = document.getElementById("rsvp-done");
+  const rsvpName = limitedField("rsvp-name", "tên của bạn", 60);
+  const rsvpNote = limitedField("rsvp-note", "ghi chú", 300, false);
+  const rsvpSubmit = document.getElementById("rsvp-submit-btn");
+  const rsvpMessage = formMessage(rsvpSubmit);
+  const savedRsvp = readSaved(storageRsvpKey);
+  const rsvpState = { status: "Chắc chắn đến", side: "Nhà gái", guests: "1" };
 
-  document.querySelectorAll("#rsvp-form [data-choice]").forEach((group) => {
+  if (typeof savedRsvp?.id === "string") {
+    rsvpName.input.value = savedRsvp.name;
+    rsvpNote.input.value = savedRsvp.note;
+    rsvpState.status = savedRsvp.status;
+    rsvpState.side = savedRsvp.side;
+    rsvpState.guests = String(savedRsvp.guests);
+  }
+  const rsvpId = typeof savedRsvp?.id === "string" ? savedRsvp.id : newSubmissionId();
+
+  rsvpForm.querySelectorAll("[data-choice]").forEach((group) => {
     const key = group.dataset.choice;
-    group.querySelectorAll(".choice-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        rsvpState[key] = btn.dataset.value;
-        group.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("is-active"));
-        btn.classList.add("is-active");
+    if (key === "guests") {
+      for (let guests = 6; guests <= 10; guests++) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice-btn";
+        button.dataset.value = String(guests);
+        button.textContent = String(guests);
+        group.append(button);
+      }
+    }
+
+    const buttons = Array.from(group.querySelectorAll(".choice-btn"));
+    if (!buttons.some((button) => button.dataset.value === rsvpState[key])) {
+      rsvpState[key] = buttons[0].dataset.value;
+    }
+    function updateChoices() {
+      buttons.forEach((button) => button.classList.toggle("is-active", button.dataset.value === rsvpState[key]));
+    }
+    updateChoices();
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        rsvpState[key] = button.dataset.value;
+        updateChoices();
       });
     });
   });
 
-  const rsvpForm = document.getElementById("rsvp-form");
-  const rsvpDone = document.getElementById("rsvp-done");
+  function showRsvpDone(entry, confirmation) {
+    document.getElementById("rsvp-done-title").textContent = `Cảm ơn ${entry.name}!`;
+    document.getElementById("rsvp-done-summary").textContent =
+      `${confirmation}. ${entry.status} · ${entry.guests} người (${entry.side}).`;
+    rsvpForm.hidden = true;
+    rsvpDone.hidden = false;
+  }
 
-  rsvpForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const submitBtn = document.getElementById("rsvp-submit-btn");
-    const name = document.getElementById("rsvp-name").value.trim();
-    const note = document.getElementById("rsvp-note").value.trim();
+  if (savedRsvp?.id && savedRsvp.result === "sent") showRsvpDone(savedRsvp, SENT);
+  if (savedRsvp?.id && savedRsvp.result === "local") {
+    if (backendUrl) rsvpMessage.textContent = `${SAVED}. Bạn có thể gửi tới gia đình ngay bây giờ.`;
+    else showRsvpDone(savedRsvp, SAVED);
+  }
+  if (savedRsvp?.id && savedRsvp.result === "pending") {
+    rsvpMessage.textContent = `${SAVED}. Chưa nhận được xác nhận từ gia đình.`;
+  }
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Đang gửi...";
+  rsvpForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (rsvpSubmit.disabled) return;
+
+    rsvpMessage.textContent = "";
+    const name = rsvpName.validate();
+    const note = rsvpNote.validate();
+    if (name === null || note === null) {
+      (name === null ? rsvpName : rsvpNote).input.focus();
+      return;
+    }
+    const guests = Number(rsvpState.guests);
+    if (!Number.isInteger(guests) || guests < 1 || guests > 10) {
+      rsvpMessage.textContent = "Vui lòng chọn từ 1 đến 10 người.";
+      return;
+    }
+
+    const entry = { type: "rsvp", id: rsvpId, name, note, ...rsvpState, guests };
+    const buttonLabel = rsvpSubmit.textContent;
+    rsvpSubmit.disabled = true;
+    rsvpSubmit.textContent = "Đang gửi...";
+    const saved = saveLocal(storageRsvpKey, { ...entry, result: backendUrl ? "pending" : "local" });
 
     try {
-      await postToBackend({
-        type: "rsvp",
-        name,
-        status: rsvpState.status,
-        side: rsvpState.side,
-        guests: Number(rsvpState.guests),
-        note,
-      });
-
-      document.getElementById("rsvp-done-title").textContent = `Cảm ơn ${name}!`;
-      document.getElementById("rsvp-done-summary").textContent =
-        `Đã ghi nhận: ${rsvpState.status} · ${rsvpState.guests} người (${rsvpState.side}).`;
-      rsvpForm.hidden = true;
-      rsvpDone.hidden = false;
-      window.showToast("Đã gửi xác nhận tham dự");
-    } catch {
-      window.showToast("Có lỗi kết nối, bạn vui lòng thử lại nhé");
+      let confirmation = saved ? SAVED : SESSION;
+      if (backendUrl) {
+        await requestBackend(entry);
+        saveLocal(storageRsvpKey, { ...entry, result: "sent" });
+        confirmation = SENT;
+      }
+      showRsvpDone(entry, confirmation);
+    } catch (error) {
+      rsvpMessage.textContent = `Chưa xác nhận đã gửi tới gia đình. ${error.message} ${saved ? SAVED : SESSION}.`;
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Gửi xác nhận";
+      rsvpSubmit.disabled = false;
+      rsvpSubmit.textContent = buttonLabel;
     }
   });
 
@@ -436,88 +566,128 @@
   });
 
   // 10. Guestbook / Lưu bút
-  let wishes = [];
+  const wishForm = document.getElementById("wish-form");
+  wishForm.noValidate = true;
+  const wishName = limitedField("wish-name", "tên của bạn", 60);
+  const wishText = limitedField("wish-message", "lời chúc", 500);
+  const wishRelation = document.getElementById("wish-relation");
+  const wishSubmit = document.getElementById("wish-submit-btn");
+  const wishMessage = formMessage(wishSubmit);
+  const wishesCount = document.getElementById("wishes-count");
+  const wishesLoadMessage = formMessage(wishesCount);
+  const savedWishes = readSaved(STORAGE_WISHES_KEY);
+  let localWishes = Array.isArray(savedWishes) ? savedWishes.filter(isWish) : [];
+  let remoteWishes = [];
+  let hasRemoteWishes = false;
+
+  function isWish(entry) {
+    return typeof entry?.name === "string" && entry.name.trim() &&
+      typeof entry.message === "string" && entry.message.trim() &&
+      (entry.relation == null || typeof entry.relation === "string") &&
+      (entry.id == null || typeof entry.id === "string");
+  }
 
   function renderWishes() {
     const grid = document.getElementById("wishes-grid");
-    const countEl = document.getElementById("wishes-count");
-    countEl.textContent = `${wishes.length} lời chúc đã được gửi tới ${coupleNames}`;
-
-    grid.innerHTML = wishes
-      .map(
-        (w) => `
-        <article class="wish-card">
-          <p class="wish-msg">${escapeHTML(w.message)}</p>
-          <div class="wish-foot">
-            <div>
-              <div class="wish-author">${escapeHTML(w.name)}</div>
-              <div class="wish-rel">${escapeHTML(w.relation || "Khách mời")}</div>
-            </div>
-            ${w.hasGift ? '<span class="wish-gift-tag">Kèm quà mừng</span>' : ""}
-          </div>
-        </article>
-      `
-      )
-      .join("");
+    const remoteIds = new Set(remoteWishes.filter((wish) => wish.id).map((wish) => wish.id));
+    const wishes = [...localWishes.filter((wish) => !remoteIds.has(wish.id)), ...remoteWishes];
+    if (!hasRemoteWishes) wishes.push(...(cfg.sampleWishes || []).filter(isWish));
+    wishesCount.textContent = `${wishes.length} lời chúc dành cho ${coupleNames}`;
+    grid.replaceChildren();
+    wishes.forEach((wish) => {
+      const card = document.createElement("article");
+      card.className = "wish-card";
+      card.innerHTML = '<p class="wish-msg"></p><div class="wish-foot"><div><div class="wish-author"></div><div class="wish-rel"></div></div></div>';
+      card.querySelector(".wish-msg").textContent = wish.message;
+      card.querySelector(".wish-author").textContent = wish.name;
+      card.querySelector(".wish-rel").textContent = wish.relation || "Khách mời";
+      if (wish.hasGift === true) {
+        const tag = document.createElement("span");
+        tag.className = "wish-gift-tag";
+        tag.textContent = "Kèm quà mừng";
+        card.querySelector(".wish-foot").append(tag);
+      }
+      grid.append(card);
+    });
   }
 
   async function loadWishes() {
-    // Luôn có sẵn local + mẫu
-    const localSaved = JSON.parse(localStorage.getItem(STORAGE_WISHES_KEY) || "[]");
-    wishes = [...localSaved, ...(cfg.sampleWishes || [])];
     renderWishes();
-
-    if (cfg.meta.appsScriptUrl) {
-      try {
-        const res = await fetch(`${cfg.meta.appsScriptUrl}?action=wishes`);
-        const data = await res.json();
-        if (Array.isArray(data.wishes) && data.wishes.length) {
-          wishes = data.wishes;
-          renderWishes();
-        }
-      } catch {
-        // Giữ dữ liệu fallback nếu Google Script chưa phản hồi
-      }
+    if (!backendUrl) return;
+    try {
+      const data = await requestBackend();
+      if (!Array.isArray(data.wishes)) throw new Error("Máy chủ trả danh sách không hợp lệ.");
+      const ids = new Set();
+      remoteWishes = data.wishes.filter((wish) => {
+        if (!isWish(wish) || ids.has(wish.id)) return false;
+        if (wish.id) ids.add(wish.id);
+        return true;
+      });
+      hasRemoteWishes = true;
+      renderWishes();
+    } catch (error) {
+      wishesLoadMessage.textContent = `Chưa tải được lời chúc từ Google Sheets. ${error.message}`;
     }
   }
 
-  async function addWish(entry) {
-    wishes.unshift(entry);
-    renderWishes();
+  async function addWish(entry, report = (message) => window.showToast(message)) {
+    const { name, message, relation, hasGift } = entry;
+    if (!isWish(entry) || name.length > 60 || message.length > 500 ||
+        (relation || "").length > 60 || typeof hasGift !== "boolean") {
+      report("Vui lòng nhập tên tối đa 60 ký tự và lời chúc tối đa 500 ký tự.");
+      return false;
+    }
 
-    const localSaved = JSON.parse(localStorage.getItem(STORAGE_WISHES_KEY) || "[]");
-    localSaved.unshift(entry);
-    localStorage.setItem(STORAGE_WISHES_KEY, JSON.stringify(localSaved.slice(0, 50)));
+    const previous = localWishes.find((wish) => wish.result === "pending" && wish.name === name &&
+      wish.message === message && wish.relation === relation && wish.hasGift === hasGift);
+    const wish = { name, message, relation, hasGift, id: previous?.id || newSubmissionId() };
+    const pending = { ...wish, result: backendUrl ? "pending" : "local" };
+    localWishes = [pending, ...localWishes.filter((item) => item.id !== wish.id)].slice(0, 50);
+    const saved = saveLocal(STORAGE_WISHES_KEY, localWishes);
+    const localStatus = saved ? SAVED : SESSION;
+    renderWishes();
 
     try {
-      await postToBackend({ type: "wish", ...entry });
-    } catch {
-      // Đã hiển thị trên UI & lưu local
+      if (backendUrl) {
+        await requestBackend({ type: "wish", ...wish });
+        pending.result = "sent";
+        saveLocal(STORAGE_WISHES_KEY, localWishes);
+      }
+      await Promise.resolve();
+      report(backendUrl ? SENT : localStatus);
+      return true;
+    } catch (error) {
+      report(`Chưa xác nhận đã gửi tới gia đình. ${error.message} ${localStatus}.`);
+      return false;
     }
   }
 
-  document.getElementById("wish-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const nameEl = document.getElementById("wish-name");
-    const relEl = document.getElementById("wish-relation");
-    const msgEl = document.getElementById("wish-message");
+  wishForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (wishSubmit.disabled) return;
+    wishMessage.textContent = "";
+    const name = wishName.validate();
+    const message = wishText.validate();
+    if (name === null || message === null) {
+      (name === null ? wishName : wishText).input.focus();
+      return;
+    }
 
-    const name = nameEl.value.trim();
-    const message = msgEl.value.trim();
-    if (!name || !message) return;
-
-    await addWish({
-      name,
-      relation: relEl.value,
-      message,
-      hasGift: false,
-    });
-
-    msgEl.value = "";
-    window.showToast("Cảm ơn lời chúc ngọt ngào của bạn!");
+    const entry = { name, message, relation: wishRelation.value, hasGift: false };
+    const buttonLabel = wishSubmit.textContent;
+    wishSubmit.disabled = true;
+    wishSubmit.textContent = "Đang gửi...";
+    try {
+      const saved = await addWish(entry, (status) => { wishMessage.textContent = status; });
+      if (saved && wishText.input.value.trim() === entry.message) wishText.input.value = "";
+    } finally {
+      wishSubmit.disabled = false;
+      wishSubmit.textContent = buttonLabel;
+    }
   });
 
   loadWishes();
+
 
   // 11. Gift VietQR & Share Card
   if (cfg.gifts?.enabled) {
