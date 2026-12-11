@@ -1285,6 +1285,7 @@ window.WeddingHallArt = (function () {
    * Stage 1: Cổng hoa (1200×800 full-screen illustrated SVG)
    */
   function congHoaBG(cfg) {
+    const uid = "bg" + ++uidCounter;
     const couple = `${cfg.couple.bride.name} & ${cfg.couple.groom.name}`;
     const venue = (cfg && cfg.onlineParty && cfg.onlineParty.venueName) || "Tư gia nhà trai";
     const bulbs = [];
@@ -1299,26 +1300,26 @@ window.WeddingHallArt = (function () {
     return `
       <svg class="world-bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="${uid}-cSky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#1b070b"/>
             <stop offset="55%" stop-color="#4b1017"/>
             <stop offset="100%" stop-color="#691720"/>
           </linearGradient>
-          <linearGradient id="cPlaza" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="${uid}-cPlaza" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#3c1518"/>
             <stop offset="100%" stop-color="#220a0d"/>
           </linearGradient>
-          <linearGradient id="cCarpet" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="${uid}-cCarpet" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#7c1116"/>
             <stop offset="100%" stop-color="#b51f26"/>
           </linearGradient>
-          <radialGradient id="cGlow" cx="50%" cy="50%" r="50%">
+          <radialGradient id="${uid}-cGlow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#ffdfa0" stop-opacity="0.7"/>
             <stop offset="100%" stop-color="#ffdfa0" stop-opacity="0"/>
           </radialGradient>
         </defs>
 
-        <rect width="1200" height="500" fill="url(#cSky)"/>
+        <rect width="1200" height="500" fill="url(#${uid}-cSky)"/>
         <path d="M0 36 Q300 90 600 40 T1200 44" stroke="#ecca84" stroke-width="1.5" fill="none" opacity="0.5"/>
         <path d="M0 84 Q300 120 600 80 T1200 92" stroke="#ecca84" stroke-width="1.2" fill="none" opacity="0.4"/>
         ${bulbs.join("")}
@@ -1343,12 +1344,12 @@ window.WeddingHallArt = (function () {
         <circle cx="965" cy="204" r="28" fill="none" stroke="#ecca84" stroke-width="1" stroke-dasharray="3 3"/>
         <text x="965" y="214" text-anchor="middle" fill="#f3d79d" font-size="28" font-family="serif">囍</text>
 
-        <rect y="490" width="1200" height="310" fill="url(#cPlaza)"/>
+        <rect y="490" width="1200" height="310" fill="url(#${uid}-cPlaza)"/>
         <line x1="0" y1="540" x2="1200" y2="540" stroke="rgba(236,202,132,0.12)"/>
         <line x1="0" y1="610" x2="1200" y2="610" stroke="rgba(236,202,132,0.12)"/>
         <line x1="0" y1="700" x2="1200" y2="700" stroke="rgba(236,202,132,0.12)"/>
 
-        <polygon points="485,495 715,495 835,800 365,800" fill="url(#cCarpet)"/>
+        <polygon points="485,495 715,495 835,800 365,800" fill="url(#${uid}-cCarpet)"/>
         <line x1="495" y1="495" x2="385" y2="800" stroke="#ecca84" stroke-width="3" opacity="0.8"/>
         <line x1="705" y1="495" x2="815" y2="800" stroke="#ecca84" stroke-width="3" opacity="0.8"/>
 
@@ -1370,7 +1371,7 @@ window.WeddingHallArt = (function () {
         ${[360, 840]
           .map(
             (x) => `
-            <circle cx="${x}" cy="390" r="60" fill="url(#cGlow)"/>
+            <circle cx="${x}" cy="390" r="60" fill="url(#${uid}-cGlow)"/>
             <line x1="${x}" y1="305" x2="${x}" y2="352" stroke="#ecca84" stroke-width="2"/>
             <ellipse cx="${x}" cy="390" rx="28" ry="34" fill="#c32026" stroke="#f0d18d" stroke-width="2"/>
             <text x="${x}" y="399" text-anchor="middle" fill="#f6de9f" font-size="22" font-family="serif">囍</text>
@@ -1397,20 +1398,21 @@ window.WeddingHallArt = (function () {
    * Stage 2: Sảnh ngoài (1200×800 warm ivory foyer)
    */
   function sanhNgoaiBG(cfg) {
+    const uid = "bg" + ++uidCounter;
     return `
       <svg class="world-bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <linearGradient id="fWall" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="${uid}-fWall" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#f7eadb"/>
             <stop offset="100%" stop-color="#e9d2ba"/>
           </linearGradient>
-          <linearGradient id="fFloor" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="${uid}-fFloor" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#e3cbb2"/>
             <stop offset="100%" stop-color="#cfb091"/>
           </linearGradient>
         </defs>
 
-        <rect width="1200" height="510" fill="url(#fWall)"/>
+        <rect width="1200" height="510" fill="url(#${uid}-fWall)"/>
         <rect y="365" width="1200" height="145" fill="#e2c6aa" stroke="#cfa983" stroke-width="2"/>
         ${[40, 220, 820, 1000].map((x) => `<rect x="${x}" y="385" width="150" height="105" rx="6" fill="none" stroke="#c89e73" stroke-width="2"/>`).join("")}
 
@@ -1424,7 +1426,7 @@ window.WeddingHallArt = (function () {
           )
           .join("")}
 
-        <rect y="510" width="1200" height="290" fill="url(#fFloor)"/>
+        <rect y="510" width="1200" height="290" fill="url(#${uid}-fFloor)"/>
         <polygon points="500,510 700,510 790,800 410,800" fill="#9b1a1e"/>
         <line x1="510" y1="510" x2="430" y2="800" stroke="#ecca84" stroke-width="3"/>
         <line x1="690" y1="510" x2="770" y2="800" stroke="#ecca84" stroke-width="3"/>
@@ -1474,10 +1476,11 @@ window.WeddingHallArt = (function () {
    * Stage 3: Bố mẹ đón khách (1200×800)
    */
   function boMeBG() {
+    const uid = "bg" + ++uidCounter;
     return `
       <svg class="world-bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="dGlow" cx="50%" cy="42%" r="55%">
+          <radialGradient id="${uid}-dGlow" cx="50%" cy="42%" r="55%">
             <stop offset="0%" stop-color="#fff4cf"/>
             <stop offset="45%" stop-color="#f3c879"/>
             <stop offset="100%" stop-color="#9e3d28"/>
@@ -1486,7 +1489,7 @@ window.WeddingHallArt = (function () {
         <rect width="1200" height="520" fill="#4f1015"/>
         <rect y="520" width="1200" height="280" fill="#320b0f"/>
 
-        <path d="M350 525 L350 220 A250 185 0 0 1 850 220 L850 525 Z" fill="url(#dGlow)" stroke="#ecca84" stroke-width="10"/>
+        <path d="M350 525 L350 220 A250 185 0 0 1 850 220 L850 525 Z" fill="url(#${uid}-dGlow)" stroke="#ecca84" stroke-width="10"/>
         <polygon points="350,210 225,175 225,540 350,525" fill="#7c1217" stroke="#ecca84" stroke-width="4"/>
         <polygon points="850,210 975,175 975,540 850,525" fill="#7c1217" stroke="#ecca84" stroke-width="4"/>
 
@@ -1515,6 +1518,7 @@ window.WeddingHallArt = (function () {
    * Stage 4: Sảnh tiệc 2.5D Background (1600×1500)
    */
   function sanhTiecBG(cfg) {
+    const uid = "bg" + ++uidCounter;
     const couple = `${cfg.couple.bride.name} & ${cfg.couple.groom.name}`;
     const venue = (cfg && cfg.onlineParty && cfg.onlineParty.venueName) || "Tư gia nhà trai";
     const fairyStrands = [];
@@ -1528,38 +1532,38 @@ window.WeddingHallArt = (function () {
     return `
       <svg class="world-bg" viewBox="0 0 1600 1500" preserveAspectRatio="xMidYMin slice">
         <defs>
-          <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="${uid}-gFloor" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#3e1216"/>
             <stop offset="50%" stop-color="#581a20"/>
             <stop offset="100%" stop-color="#3a1014"/>
           </linearGradient>
-          <pattern id="pCarpet" width="44" height="44" patternUnits="userSpaceOnUse">
+          <pattern id="${uid}-pCarpet" width="44" height="44" patternUnits="userSpaceOnUse">
             <path d="M22 4 L38 22 L22 40 L6 22 Z" fill="none" stroke="#ecca84" stroke-width="0.9" opacity="0.14"/>
             <circle cx="22" cy="22" r="2" fill="#ecca84" opacity="0.14"/>
           </pattern>
-          <linearGradient id="gIvoryCurtain" x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id="${uid}-gIvoryCurtain" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stop-color="#efe0cc"/>
             <stop offset="50%" stop-color="#fff8ee"/>
             <stop offset="100%" stop-color="#e5d1b8"/>
           </linearGradient>
-          <linearGradient id="gRedCurtain" x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id="${uid}-gRedCurtain" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stop-color="#5d0c11"/>
             <stop offset="50%" stop-color="#8f171d"/>
             <stop offset="100%" stop-color="#5d0c11"/>
           </linearGradient>
-          <linearGradient id="gStageFloor" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="${uid}-gStageFloor" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#4e0f14"/>
             <stop offset="100%" stop-color="#2e070a"/>
           </linearGradient>
         </defs>
 
-        <rect y="455" width="1600" height="1045" fill="url(#gFloor)"/>
-        <rect y="455" width="1600" height="1045" fill="url(#pCarpet)"/>
+        <rect y="455" width="1600" height="1045" fill="url(#${uid}-gFloor)"/>
+        <rect y="455" width="1600" height="1045" fill="url(#${uid}-pCarpet)"/>
 
-        <rect width="1600" height="460" fill="url(#gIvoryCurtain)"/>
+        <rect width="1600" height="460" fill="url(#${uid}-gIvoryCurtain)"/>
         ${Array.from({ length: 34 }, (_, i) => `<line x1="${i * 48}" y1="0" x2="${i * 48}" y2="455" stroke="#d4bc9e" stroke-width="1.5" opacity="0.45"/>`).join("")}
 
-        <rect x="330" y="0" width="940" height="430" fill="url(#gRedCurtain)" stroke="#ecca84" stroke-width="3"/>
+        <rect x="330" y="0" width="940" height="430" fill="url(#${uid}-gRedCurtain)" stroke="#ecca84" stroke-width="3"/>
         ${fairyStrands.join("")}
 
         <path d="M0 0 L220 0 L150 230 L215 455 L0 455 Z" fill="#6b0f14"/>
@@ -1567,7 +1571,7 @@ window.WeddingHallArt = (function () {
         <path d="M0 210 Q110 245 162 222" stroke="#ecca84" stroke-width="8" fill="none"/>
         <path d="M1600 210 Q1490 245 1438 222" stroke="#ecca84" stroke-width="8" fill="none"/>
 
-        <rect x="130" y="385" width="1340" height="120" rx="14" fill="url(#gStageFloor)" stroke="#ecca84" stroke-width="3"/>
+        <rect x="130" y="385" width="1340" height="120" rx="14" fill="url(#${uid}-gStageFloor)" stroke="#ecca84" stroke-width="3"/>
         <rect x="130" y="490" width="1340" height="16" fill="#cfa052" opacity="0.7"/>
 
         <rect x="465" y="55" width="670" height="305" rx="16" fill="#4f0a0e" stroke="#ecca84" stroke-width="6"/>
