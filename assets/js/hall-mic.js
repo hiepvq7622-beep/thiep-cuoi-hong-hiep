@@ -49,19 +49,32 @@ window.WeddingHallMic = (function () {
         peak = Math.max(peak, level);
         bar.style.setProperty("--mic-level", 0.1 + 0.9 * level);
       });
-      if (playing && peak > 0.15 && now - lastNote > 225
+      if (playing && peak > 0.15 && now - lastNote > 225 && s.notes.childElementCount < 6
           && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         lastNote = now;
         const note = document.createElement("span");
         note.className = "mic-note";
         note.textContent = Math.random() < 0.5 ? "♪" : "♫";
         note.style.left = (25 + Math.random() * 50) + "%";
-        note.addEventListener("animationend", () => note.remove(), { once: true });
+        const timer = setTimeout(removeNote, 1200);
+        function removeNote() {
+          clearTimeout(timer);
+          s.noteTimers.delete(timer);
+          note.remove();
+        }
+        s.noteTimers.add(timer);
+        note.addEventListener("animationend", removeNote, { once: true });
         s.notes.append(note);
       }
       s.frame = requestAnimationFrame(draw);
     }
     s.frame = requestAnimationFrame(draw);
+  }
+
+  function closeAudioContext(s) {
+    const ctx = s.ctx;
+    s.ctx = null;
+    if (ctx && ctx.state !== "closed") ctx.close().catch(() => {});
   }
 
   function releaseInput(s) {
@@ -86,6 +99,8 @@ window.WeddingHallMic = (function () {
     try { playback.source.stop(); } catch {}
     playback.nodes.forEach((node) => node.disconnect());
     stopMeter(s);
+    s.noteTimers.forEach((timer) => clearTimeout(timer));
+    s.noteTimers.clear();
     s.notes.replaceChildren();
   }
 
@@ -107,7 +122,7 @@ window.WeddingHallMic = (function () {
     releaseInput(s);
     stopPlayback(s);
     s.chunks = null;
-    resumeMusic(s);
+    closeAudioContext(s);
     s.status.textContent = fallback;
     setPhase(s, "idle");
   }
@@ -123,7 +138,6 @@ window.WeddingHallMic = (function () {
     if (!s.buffer || !["idle", "decoding", "playing"].includes(s.phase)) return;
     const attempt = ++s.playAttempt;
     stopPlayback(s);
-    suspendMusic(s);
     setPhase(s, "playing");
     try {
       const ctx = await audioContext(s);
@@ -155,7 +169,6 @@ window.WeddingHallMic = (function () {
       function finish() {
         if (session !== s || s.playback !== playback) return;
         stopPlayback(s);
-        resumeMusic(s);
         setPhase(s, "idle");
         s.status.textContent = "Bạn có thể đổi giọng hoặc nghe lại.";
       }
@@ -196,7 +209,6 @@ window.WeddingHallMic = (function () {
         showFallback(s);
         return;
       }
-      suspendMusic(s);
       const audioReady = audioContext(s);
       const streamReady = navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true },
@@ -209,7 +221,7 @@ window.WeddingHallMic = (function () {
         return stream;
       });
       const [ctx, stream] = await Promise.all([audioReady, streamReady]);
-      if (session !== s || !stream) return;
+      if (session !== s || attempt !== s.playAttempt || !stream) return;
       const mimeType = formats.find((type) => Recorder.isTypeSupported?.(type));
       const recorder = mimeType ? new Recorder(stream, { mimeType }) : new Recorder(stream);
       s.recorder = recorder;
@@ -217,7 +229,9 @@ window.WeddingHallMic = (function () {
       recorder.ondataavailable = ({ data }) => {
         if (session === s && s.recorder === recorder && data.size) s.chunks.push(data);
       };
-      recorder.onerror = () => showFallback(s);
+      recorder.onerror = () => {
+        if (s.recorder === recorder) showFallback(s);
+      };
       recorder.onstop = async () => {
         if (session !== s || s.recorder !== recorder) return;
         releaseInput(s);
@@ -270,12 +284,12 @@ window.WeddingHallMic = (function () {
     stopPlayback(s);
     s.chunks = null;
     s.buffer = null;
-    if (s.ctx && s.ctx.state !== "closed") s.ctx.close().catch(() => {});
-    s.ctx = null;
+    closeAudioContext(s);
     resumeMusic(s);
     setPhase(s, "idle");
     document.removeEventListener("keydown", s.onKeyDown, true);
     window.removeEventListener("pagehide", closeMicModal);
+    s.overlay.onclick = null;
     s.overlay.remove();
     if (s.previousFocus?.isConnected) s.previousFocus.focus();
     s.onClose?.();
@@ -333,7 +347,7 @@ window.WeddingHallMic = (function () {
     const bars = Array.from({ length: 20 }, () => document.createElement("span"));
     meter.append(...bars);
     const s = {
-      overlay, bars, onClose, mode: 0, playAttempt: 0, previousFocus: document.activeElement,
+      overlay, bars, onClose, noteTimers: new Set(), mode: 0, playAttempt: 0, previousFocus: document.activeElement,
       character: find(".mic-character"), notes: find(".mic-notes"),
       record: find(".mic-record"), clock: find(".mic-clock"),
       replay: find(".mic-replay"), status: find(".mic-status"),
@@ -343,6 +357,7 @@ window.WeddingHallMic = (function () {
     const line = find(".mic-line");
     line.textContent = pickLine();
     session = s;
+    suspendMusic(s);
     setPhase(s, "idle");
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) s.status.textContent = fallback;
     s.record.onclick = () => s.phase === "recording" ? stopRecording(s) : startRecording(s);

@@ -198,6 +198,11 @@ window.WeddingHall = (function () {
     if (cancelEffects) Fun?.cancelEffects?.();
   }
 
+  function closeStageModal() {
+    Fun?.closeCeremonyModals?.();
+    Mic?.closeMicModal?.();
+  }
+
   function leaveScene() {
     clearSeatEffects();
     clearTimeout(walkTimer);
@@ -213,9 +218,7 @@ window.WeddingHall = (function () {
     spinningTables.forEach((timer) => clearTimeout(timer));
     spinningTables.clear();
     if (state.partyMode) setPartyMode(false);
-    stageModalOpen = false;
-    Fun?.closeCeremonyModals?.();
-    Mic?.closeMicModal?.();
+    closeStageModal();
     Extras?.closePhotoBooth?.();
     Extras?.closeQuizModal?.();
     document.getElementById("modal-fortune")?.classList.remove("is-open");
@@ -390,7 +393,8 @@ window.WeddingHall = (function () {
   }
 
   function spawnFloatingEmoji(emoji) {
-    for (let i = 0; i < 5; i++) {
+    const available = 20 - document.querySelectorAll(".float-emoji").length;
+    for (let i = 0; i < Math.min(5, available); i++) {
       const el = document.createElement("div");
       el.className = "float-emoji";
       el.textContent = emoji;
@@ -1571,6 +1575,7 @@ window.WeddingHall = (function () {
     );
     root.querySelectorAll("[data-m-side]").forEach((b) =>
       b.addEventListener("click", () => {
+        if (state.mobileTabSide !== b.dataset.mSide) closeStageModal();
         state.mobileTabSide = b.dataset.mSide;
         render();
       })
@@ -1745,7 +1750,7 @@ window.WeddingHall = (function () {
     // 5. Cầm mic bục 囍 trên sân khấu
     root.querySelector("[data-grab-mic]")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (stageTimer !== null || stageModalOpen) return;
+      if (stageModalOpen) return;
       const isCurrent = currentSeat();
       const pickLine = () => Fun?.pickMicLine?.() || "Chúc hai bạn trăm năm hạnh phúc! 🎶";
       const onShareLine = (line) => {
@@ -1824,7 +1829,7 @@ window.WeddingHall = (function () {
     // 8. Nghi thức Rót Tháp Champagne trên sân khấu
     root.querySelector("[data-pour-champagne]")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (stageTimer !== null || stageModalOpen || !Fun?.openChampagneModal) return;
+      if (stageModalOpen || !Fun?.openChampagneModal) return;
       const isCurrent = currentSeat();
       stageModalOpen = true;
       Fun.openChampagneModal({
@@ -1869,7 +1874,7 @@ window.WeddingHall = (function () {
     // 9. Nghi thức Cắt Bánh Cưới 3 tầng trên sân khấu
     root.querySelector("[data-cut-cake]")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (stageTimer !== null || stageModalOpen || !Fun?.openCakeModal) return;
+      if (stageModalOpen || !Fun?.openCakeModal) return;
       const isCurrent = currentSeat();
       stageModalOpen = true;
       Fun.openCakeModal({

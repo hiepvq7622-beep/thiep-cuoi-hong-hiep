@@ -262,6 +262,8 @@ window.WeddingHallFun = (function () {
     effectNodes.forEach((node) => node.remove());
     effectNodes.clear();
     dzoTimers = [];
+    releaseDzoDuck?.();
+    releaseDzoDuck = null;
     if (dzoAudio) {
       try {
         dzoAudio.pause();
@@ -277,7 +279,8 @@ window.WeddingHallFun = (function () {
 
   function burstConfetti(count = 28) {
     const colors = ["#f3d79d", "#e85d75", "#ffdd57", "#fffaf0", "#d92b3a", "#66d9a3"];
-    for (let i = 0; i < count; i++) {
+    const available = 64 - document.querySelectorAll(".confetti-piece").length;
+    for (let i = 0; i < Math.min(count, available); i++) {
       const el = document.createElement("div");
       el.className = "confetti-piece";
       el.style.left = `${12 + Math.random() * 76}vw`;
@@ -303,6 +306,7 @@ window.WeddingHallFun = (function () {
 
   let dzoAudio = null;
   let dzoTimers = [];
+  let releaseDzoDuck;
 
   function getDzoAudio() {
     if (!dzoAudio) {
@@ -323,12 +327,14 @@ window.WeddingHallFun = (function () {
     });
     dzoTimers = [];
 
+    releaseDzoDuck?.();
+    releaseDzoDuck = null;
+    dzoAudio?.pause();
     let voicePlaying = false;
     if (soundOn) {
-      window.WeddingMusic?.duckBriefly?.(7600);
+      releaseDzoDuck = window.WeddingMusic?.duckBriefly?.(7600);
       try {
         const a = getDzoAudio();
-        a.pause();
         a.currentTime = 0;
         a.volume = 1.0;
         const p = a.play();
@@ -482,12 +488,12 @@ window.WeddingHallFun = (function () {
      CHẶNG 7: HỘP THOẠI CẬN CẢNH RÓT THÁP CHAMPAGNE & CẮT BÁNH CƯỚI
      ========================================================= */
   const cerTimers = new Set();
-  const cerIntervals = new Set();
   const cerRafs = new Set();
   const cerAudioNodes = new Set();
   const cerSessions = { champagne: 0, cake: 0 };
   const cerMeta = { champagne: null, cake: null };
-  let cerEscBound = false;
+  let activeCeremony = null;
+  let releaseCerDuck;
 
   function isCerReducedMotion() {
     return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -566,11 +572,11 @@ window.WeddingHallFun = (function () {
   function clearCerAsync() {
     cerTimers.forEach((timer) => clearTimeout(timer));
     cerTimers.clear();
-    cerIntervals.forEach((iv) => clearInterval(iv));
-    cerIntervals.clear();
     cerRafs.forEach((id) => cancelAnimationFrame(id));
     cerRafs.clear();
     stopCerAudio();
+    releaseCerDuck?.();
+    releaseCerDuck = null;
   }
 
   function playCerSound(kind, enabled) {
@@ -820,26 +826,7 @@ window.WeddingHallFun = (function () {
       layer.appendChild(el);
     }
 
-    cerSchedule(kind, runId, () => {
-      if (layer) layer.innerHTML = "";
-    }, 3100);
-  }
-
-  function ensureCerEscListener() {
-    if (cerEscBound) return;
-    cerEscBound = true;
-    document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      const champ = document.getElementById("modal-champagne");
-      if (champ && champ.classList.contains("is-open")) {
-        closeSingleCerModal("champagne", { notifyClose: true });
-        return;
-      }
-      const cake = document.getElementById("modal-cake");
-      if (cake && cake.classList.contains("is-open")) {
-        closeSingleCerModal("cake", { notifyClose: true });
-      }
-    });
+    cerSchedule(kind, runId, closeCeremonyModals, 3300);
   }
 
   /* ---------------------------------------------------------
@@ -1209,11 +1196,8 @@ window.WeddingHallFun = (function () {
 
   function createCerModal(kind) {
     const id = kind === "champagne" ? "modal-champagne" : "modal-cake";
-    let modal = document.getElementById(id);
-    if (modal) return modal;
-
     const isChamp = kind === "champagne";
-    modal = document.createElement("div");
+    const modal = document.createElement("div");
     modal.id = id;
     modal.className = `cer-modal cer-modal--${kind}`;
     modal.setAttribute("role", "dialog");
@@ -1254,11 +1238,11 @@ window.WeddingHallFun = (function () {
       </div>
     `;
 
-    modal.addEventListener("click", (event) => {
+    modal.onclick = (event) => {
       if (event.target === modal || event.target.closest("[data-cer-close]")) {
-        closeSingleCerModal(kind, { notifyClose: true });
+        closeCeremonyModals();
       }
-    });
+    };
 
     const actionBtn = modal.querySelector("[data-cer-action]");
     if (actionBtn) {
@@ -1269,7 +1253,15 @@ window.WeddingHallFun = (function () {
     }
 
     document.body.appendChild(modal);
-    ensureCerEscListener();
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeCeremonyModals();
+    };
+    activeCeremony = { kind, modal, onKeyDown };
+    document.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("pagehide", closeCeremonyModals);
     return modal;
   }
 
@@ -1367,7 +1359,7 @@ window.WeddingHallFun = (function () {
     }
 
     if (meta.soundOn) {
-      window.WeddingMusic?.duckBriefly?.(5800);
+      releaseCerDuck = window.WeddingMusic?.duckBriefly?.(5800);
     }
 
     // Bước 1: Lắc nhẹ chai -> Bật nút POP! + bọt bắn tung tóe
@@ -1473,7 +1465,7 @@ window.WeddingHallFun = (function () {
     }
 
     if (meta.soundOn) {
-      window.WeddingMusic?.duckBriefly?.(4600);
+      releaseCerDuck = window.WeddingMusic?.duckBriefly?.(4600);
     }
 
     // Bước 1: Dao cưới buộc nơ xuất hiện phía trên đỉnh bánh
@@ -1516,30 +1508,19 @@ window.WeddingHallFun = (function () {
     }, cerDelay(2580));
   }
 
-  function closeSingleCerModal(kind, { notifyClose = false } = {}) {
-    cerSessions[kind] += 1;
-    const id = kind === "champagne" ? "modal-champagne" : "modal-cake";
-    const modal = document.getElementById(id);
-    const wasOpen = Boolean(modal && modal.classList.contains("is-open"));
-    const meta = cerMeta[kind];
-    const onCloseCb = meta?.onClose;
-    cerMeta[kind] = null;
-
-    clearCerAsync();
-    if (modal) {
-      modal.classList.remove("is-open");
-      if (kind === "champagne") resetChampagneDOM(modal);
-      else resetCakeDOM(modal);
-    }
-
-    if (notifyClose && wasOpen && typeof onCloseCb === "function") {
-      onCloseCb();
-    }
-  }
-
   function closeCeremonyModals() {
-    closeSingleCerModal("champagne", { notifyClose: false });
-    closeSingleCerModal("cake", { notifyClose: false });
+    if (!activeCeremony) return;
+    const { kind, modal, onKeyDown } = activeCeremony;
+    activeCeremony = null;
+    const onClose = cerMeta[kind]?.onClose;
+    cerMeta[kind] = null;
+    cerSessions[kind] += 1;
+    clearCerAsync();
+    document.removeEventListener("keydown", onKeyDown, true);
+    window.removeEventListener("pagehide", closeCeremonyModals);
+    modal.onclick = null;
+    modal.remove();
+    onClose?.();
   }
 
   function populateCerCouple(modal, { brideSkin, groomSkin, brideName, groomName }) {
@@ -1555,9 +1536,7 @@ window.WeddingHallFun = (function () {
 
   function openChampagneModal(opts) {
     const o = opts || {};
-    closeSingleCerModal("cake", { notifyClose: false });
-    cerSessions.champagne += 1;
-    clearCerAsync();
+    closeCeremonyModals();
 
     const brideName = o.brideName || "Hồng";
     const groomName = o.groomName || "Hiệp";
@@ -1589,9 +1568,7 @@ window.WeddingHallFun = (function () {
 
   function openCakeModal(opts) {
     const o = opts || {};
-    closeSingleCerModal("champagne", { notifyClose: false });
-    cerSessions.cake += 1;
-    clearCerAsync();
+    closeCeremonyModals();
 
     const brideName = o.brideName || "Hồng";
     const groomName = o.groomName || "Hiệp";
