@@ -203,7 +203,70 @@ window.WeddingHall = (function () {
     Mic?.closeMicModal?.();
   }
 
+  const fallbackWishes = [
+    { name: "Gia đình", message: "Chúc Hồng & Hiệp trăm năm hạnh phúc, sắt son trọn đời." },
+    { name: "Hai họ", message: "Chúc Hồng & Hiệp xây dựng mái ấm an vui, đầy ắp tiếng cười." },
+    { name: "Bạn bè", message: "Chúc Hồng & Hiệp luôn đồng lòng và yêu thương nhau qua từng năm tháng." },
+  ];
+  let wishLed;
+  let wishInterval;
+  let wishFade;
+  let unsubscribeWishes;
+
+  function mountWishLed() {
+    const slot = root.querySelector("[data-wish-led-slot]");
+    if (!slot) return;
+    if (wishLed) {
+      slot.append(wishLed);
+      return;
+    }
+
+    wishLed = document.createElement("span");
+    slot.append(wishLed);
+    let wishes = [];
+    let index = 0;
+    const showWish = () => {
+      const { name, message } = wishes[index];
+      const characters = Array.from(`💌 ${name}: ${message}`.replace(/\s+/g, " "));
+      wishLed.textContent = characters.length > 90 ? characters.slice(0, 89).join("") + "…" : characters.join("");
+      wishLed.classList.remove("is-fading");
+    };
+    const updateWishes = (entries) => {
+      const current = wishes[index];
+      wishes = entries.length ? entries : fallbackWishes;
+      index = wishes.findIndex(({ name, message }) => name === current?.name && message === current?.message);
+      if (index >= 0) return;
+      clearTimeout(wishFade);
+      index = 0;
+      showWish();
+    };
+
+    const source = window.WeddingWishes;
+    updateWishes(source?.list() || []);
+    unsubscribeWishes = source?.subscribe(updateWishes);
+    wishInterval = setInterval(() => {
+      if (wishes.length < 2) return;
+      const advance = () => {
+        index = (index + 1) % wishes.length;
+        showWish();
+      };
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        advance();
+      } else {
+        wishLed.classList.add("is-fading");
+        wishFade = setTimeout(advance, 180);
+      }
+    }, 5500);
+  }
+
   function leaveScene() {
+    clearInterval(wishInterval);
+    clearTimeout(wishFade);
+    unsubscribeWishes?.();
+    unsubscribeWishes = null;
+    wishLed?.remove();
+    wishLed = null;
+    Fun?.stopFireworks?.();
     clearSeatEffects();
     clearTimeout(walkTimer);
     state.walking = false;
@@ -766,6 +829,7 @@ window.WeddingHall = (function () {
               <div class="hall-top__party">
                 <button type="button" class="hall-pill-btn ${state.partyMode ? "is-party-on" : ""}" data-toggle-party>🕺 ${state.partyMode ? "Đang quẩy" : "Quẩy"}</button>
                 <button type="button" class="hall-pill-btn" data-toss-bouquet>💐 Tung hoa</button>
+                <button type="button" class="hall-pill-btn" data-fireworks aria-pressed="false">🎆 Pháo hoa</button>
                 <button type="button" class="hall-pill-btn" data-hall-zoom>${state.zoomed ? "Toàn cảnh" : "Lại gần"}</button>
               </div>
             `
@@ -975,6 +1039,7 @@ window.WeddingHall = (function () {
 
     return `
       <!-- Couple on Stage + Stage Interactive Hotspots -->
+      <div class="hall-wish-led hall-wish-led--world" data-wish-led-slot></div>
       <div id="hall-couple-bub" style="position:absolute; left:800px; top:332px; transform:translateX(-50%); z-index:35; pointer-events:none">
         ${state.coupleBubble ? `<div class="speech-bub">${esc(state.coupleBubble)}</div>` : ""}
       </div>
@@ -1066,6 +1131,7 @@ window.WeddingHall = (function () {
           <p class="dock-prompt">Sảnh ngoài: chọn hoạt động bên dưới rồi vào cửa sảnh tiệc.</p>
           <div class="dock-quick-pills">
             <button type="button" class="hall-pill-btn" data-hall-photobooth>📷 Chụp ảnh</button>
+            <button type="button" class="hall-pill-btn hall-fireworks-mobile" data-fireworks aria-pressed="false">🎆 Pháo hoa</button>
             <button type="button" class="hall-pill-btn" data-open-fortune>🧧 Rút quẻ</button>
             <button type="button" class="hall-pill-btn" data-hall-gift>🎁 Mừng cưới</button>
             <button type="button" class="hall-pill-btn" data-hall-quickwish>✍️ Lưu bút</button>
@@ -1372,6 +1438,7 @@ window.WeddingHall = (function () {
             <div style="font-size:11px;letter-spacing:0.18em;color:#f3d79d">囍 LỄ THÀNH HÔN 囍</div>
             <h3>${esc(couple)}</h3>
             <p>${esc(cfg.couple.dateDisplay)} · ${esc(cfg.onlineParty?.venueName || "")}</p>
+            <div class="hall-wish-led" data-wish-led-slot></div>
           </div>
 
           <div id="hall-couple-bub" style="min-height:0">${state.coupleBubble ? `<div class="m-actor__bub" style="display:inline-block;margin-bottom:8px">${esc(state.coupleBubble)}</div>` : ""}</div>
@@ -1485,6 +1552,12 @@ window.WeddingHall = (function () {
   }
 
   function bindEvents() {
+    mountWishLed();
+    root.querySelectorAll("[data-fireworks]").forEach((button) => {
+      button.addEventListener("click", () => {
+        Fun?.launchFireworks?.(button.closest(".hall"), () => state.soundOn);
+      });
+    });
     root.querySelectorAll("[data-hall-close]").forEach((b) => b.addEventListener("click", close));
     root.querySelectorAll("[data-hall-menu]").forEach((b) => b.addEventListener("click", openMenuModal));
     root.querySelectorAll("[data-hall-photobooth]").forEach((b) => b.addEventListener("click", openPhotoBoothModal));
@@ -1945,6 +2018,7 @@ window.WeddingHall = (function () {
 
   function render() {
     if (!root) return;
+    Fun?.stopFireworks?.();
     root.classList.toggle("hide-names", state.hideNames);
 
     if (state.step === "pick") {
