@@ -306,16 +306,40 @@
     }, ms);
   }
 
+  let micSuspensions = 0;
+  let micMusic = null;
+
+  function suspendForMic() {
+    if (micSuspensions++ > 0) return;
+    const active = inPartyMusic ? partyAudio : mainAudio;
+    const wasPlaying = Boolean(active && !active.paused && !active.ended);
+    if (!wasPlaying) return;
+    micMusic = { active, inPartyMusic, wasPlaying };
+    active.pause();
+  }
+
+  function resumeAfterMic() {
+    if (micSuspensions === 0 || --micSuspensions > 0) return;
+    const saved = micMusic;
+    micMusic = null;
+    if (saved?.wasPlaying && saved.inPartyMusic === inPartyMusic) {
+      saved.active.play().catch(() => {});
+    }
+  }
+
   window.WeddingMusic = {
     startPartyMode: startPartyMusic,
     stopPartyMode: stopPartyMusic,
     duckBriefly,
+    suspendForMic,
+    resumeAfterMic,
   };
 
   if (!cfg.music?.enabled) {
     musicBtn.style.display = "none";
   } else {
     musicBtn.addEventListener("click", () => {
+      micMusic = null;
       if (isPlaying) {
         if (mainAudio) mainAudio.pause();
         if (partyAudio) partyAudio.pause();
