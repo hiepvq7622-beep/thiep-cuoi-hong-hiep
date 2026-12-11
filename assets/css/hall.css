@@ -2448,3 +2448,814 @@
     font-size: 26px;
   }
 }
+
+/* =========================================================================
+   CHẶNG 7: HỘP THOẠI CẬN CẢNH RÓT THÁP CHAMPAGNE & CẮT BÁNH CƯỚI (.cer-*)
+   ========================================================================= */
+.cer-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 435;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(14, 3, 5, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-sizing: border-box;
+}
+
+.cer-modal.is-open {
+  display: flex;
+  animation: cerModalFade 0.26s ease-out;
+}
+
+.cer-card {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: min(92vh, 760px);
+  max-height: min(92dvh, 760px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 22px 20px;
+  border-radius: 26px;
+  background:
+    radial-gradient(90% 55% at 50% 0%, rgba(243, 215, 157, 0.2), transparent 62%),
+    linear-gradient(165deg, #86151b 0%, #520a0f 55%, #2d0609 100%);
+  border: 1.5px solid rgba(236, 202, 132, 0.58);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 240, 210, 0.12) inset;
+  color: #fffaf4;
+  font-family: var(--font-sans);
+  box-sizing: border-box;
+}
+
+.cer-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(48% 58% at 24% -6%, rgba(255, 224, 152, 0.22), transparent 72%),
+    radial-gradient(48% 58% at 76% -6%, rgba(255, 224, 152, 0.22), transparent 72%),
+    radial-gradient(65% 32% at 50% 82%, rgba(243, 215, 157, 0.16), transparent 75%);
+  animation: cerSpotlightSway 5.5s ease-in-out infinite alternate;
+}
+
+.cer-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 12;
+}
+
+.cer-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cer-head__text {
+  min-width: 0;
+}
+
+.cer-kicker {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #f3d79d;
+  opacity: 0.92;
+  margin-bottom: 2px;
+}
+
+.cer-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 3.2vw, 30px);
+  font-weight: 400;
+  line-height: 1.15;
+  color: #fffaf4;
+}
+
+.cer-close {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(236, 202, 132, 0.45);
+  background: rgba(25, 5, 7, 0.48);
+  color: #fffaf4;
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.cer-close:hover {
+  background: rgba(236, 202, 132, 0.22);
+  transform: scale(1.06);
+}
+
+/* Sân khấu cận cảnh: máy tính nằm ngang, nhân vật hai bên tháp/bánh */
+.cer-stage {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(96px, 128px) minmax(0, 1fr) minmax(96px, 128px);
+  align-items: end;
+  justify-items: center;
+  gap: 10px;
+  padding: 12px 10px 14px;
+  border-radius: 20px;
+  background:
+    radial-gradient(75% 42% at 50% 94%, rgba(236, 202, 132, 0.22), transparent 72%),
+    linear-gradient(180deg, rgba(24, 5, 7, 0.42) 0%, rgba(48, 8, 12, 0.62) 100%);
+  border: 1px solid rgba(236, 202, 132, 0.28);
+  overflow: hidden;
+}
+
+.cer-stage::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 10px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(243, 215, 157, 0.65), transparent);
+  pointer-events: none;
+}
+
+.cer-char {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+  max-width: 100%;
+  z-index: 3;
+}
+
+.cer-char__av {
+  width: 106px;
+  height: 156px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.36));
+}
+
+.cer-char__tag {
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(114, 15, 20, 0.92);
+  border: 1px solid rgba(236, 202, 132, 0.62);
+  color: #f6e3b8;
+  font-size: 11.5px;
+  font-weight: 600;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cer-centerpiece {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  min-width: 0;
+  z-index: 2;
+}
+
+.cer-tower-svg,
+.cer-cake-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Lời chúc lãng mạn & khu vực nút bấm */
+.cer-wish {
+  position: relative;
+  z-index: 2;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(25, 5, 7, 0.44);
+  border: 1px solid rgba(236, 202, 132, 0.3);
+  color: #fce9be;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.28s ease, transform 0.28s ease, border-color 0.28s ease;
+}
+
+.cer-wish.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cer-modal.cer-is-done .cer-wish {
+  background: linear-gradient(135deg, rgba(168, 29, 33, 0.62), rgba(92, 12, 17, 0.72));
+  border-color: rgba(243, 215, 157, 0.72);
+  color: #fffaf0;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(243, 215, 157, 0.16);
+}
+
+.cer-actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease, background 0.16s ease, opacity 0.16s ease;
+}
+
+.cer-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.cer-btn--primary {
+  border: 0;
+  background: linear-gradient(180deg, #f6de9f 0%, #cfa052 100%);
+  color: #24110d;
+  box-shadow: 0 10px 24px rgba(207, 160, 82, 0.36);
+}
+
+.cer-btn--primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.cer-btn--ghost {
+  border: 1px solid rgba(236, 202, 132, 0.45);
+  background: rgba(255, 250, 246, 0.08);
+  color: #fffaf4;
+}
+
+.cer-btn--ghost:hover {
+  background: rgba(255, 250, 246, 0.16);
+}
+
+/* =========================================================
+   HIỆU ỨNG THÁP CHAMPAGNE (.cer-modal--champagne)
+   ========================================================= */
+.cer-tower-aura {
+  opacity: 0.36;
+  transition: opacity 0.55s ease;
+}
+
+.cer-is-done .cer-tower-aura {
+  opacity: 0.95;
+  animation: cerAuraPulse 1.8s ease-in-out infinite alternate;
+}
+
+.cer-bottle-wrap {
+  transform: translate(276px, 86px) rotate(-14deg);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cer-is-pouring .cer-bottle-wrap {
+  transform: translate(244px, 34px) rotate(-116deg);
+}
+
+.cer-is-done .cer-bottle-wrap {
+  transform: translate(284px, 90px) rotate(-10deg);
+}
+
+.cer-is-shaking .cer-bottle {
+  animation: cerBottleShake 0.22s ease-in-out infinite;
+}
+
+.cer-cork {
+  opacity: 1;
+  transform: translate(0, 0) rotate(0deg);
+}
+
+.cer-is-popped .cer-cork {
+  animation: cerCorkFly 0.88s cubic-bezier(0.16, 0.84, 0.32, 1) forwards;
+}
+
+.cer-foam-burst {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cer-spray {
+  fill: #fffbe6;
+}
+
+.cer-spray-arc {
+  fill: none;
+  stroke: #fff6cf;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 4 5;
+}
+
+.cer-is-popped .cer-foam-burst {
+  animation: cerFoamBurst 0.95s ease-out forwards;
+}
+
+.cer-pour-wrap {
+  opacity: 0;
+  transition: opacity 0.24s ease;
+  pointer-events: none;
+}
+
+.cer-is-streaming .cer-pour-wrap {
+  opacity: 1;
+}
+
+.cer-pour-stream {
+  fill: none;
+  stroke: url(#cer-stream-grad);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(248, 212, 108, 0.72));
+}
+
+.cer-pour-shimmer {
+  fill: none;
+  stroke: #fffdf0;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 7 9;
+  animation: cerStreamFlow 0.36s linear infinite;
+}
+
+.cer-splash-dot {
+  fill: #fff7cf;
+  animation: cerSplashDot 0.45s ease-out infinite;
+}
+
+.cer-splash-dot--2 {
+  animation-delay: 0.14s;
+}
+
+.cer-splash-dot--3 {
+  animation-delay: 0.28s;
+}
+
+.cer-cascade {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.cer-cascade.is-on {
+  opacity: 1;
+}
+
+.cer-cascade-line {
+  fill: none;
+  stroke: #fae082;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 6 6;
+  filter: drop-shadow(0 0 4px rgba(248, 212, 108, 0.75));
+  animation: cerStreamFlow 0.42s linear infinite;
+}
+
+.cer-cup-bubbles {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.cer-cup-bubbles.is-on {
+  opacity: 0.95;
+}
+
+.cer-bub {
+  fill: #fffce8;
+  animation: cerBubbleRise 1.35s ease-in infinite;
+}
+
+.cer-bub--2 {
+  animation-delay: 0.42s;
+  animation-duration: 1.55s;
+}
+
+.cer-bub--3 {
+  animation-delay: 0.85s;
+  animation-duration: 1.2s;
+}
+
+/* Làn khói đá khô trắng mờ bồng bềnh dưới chân tháp */
+.cer-mist-svg {
+  opacity: 0;
+  transition: opacity 0.85s ease;
+  pointer-events: none;
+}
+
+.cer-is-mist .cer-mist-svg {
+  opacity: 0.58;
+}
+
+.cer-is-mist-full .cer-mist-svg,
+.cer-is-done .cer-mist-svg {
+  opacity: 0.9;
+}
+
+.cer-mist-puff {
+  filter: blur(8px);
+  animation: cerMistDrift 3.6s ease-in-out infinite alternate;
+}
+
+.cer-mist-puff--2 {
+  animation-duration: 4.3s;
+  animation-direction: alternate-reverse;
+}
+
+.cer-mist-puff--3 {
+  animation-delay: 0.6s;
+  animation-duration: 3.9s;
+}
+
+.cer-mist-floor {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 4px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, rgba(255, 255, 255, 0.52), rgba(236, 244, 255, 0.22) 55%, transparent 78%);
+  filter: blur(14px);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.9s ease, transform 1s ease;
+  pointer-events: none;
+}
+
+.cer-is-mist .cer-mist-floor {
+  opacity: 0.52;
+  transform: scale(0.96);
+}
+
+.cer-is-mist-full .cer-mist-floor,
+.cer-is-done .cer-mist-floor {
+  opacity: 0.85;
+  transform: scale(1.06);
+  animation: cerMistFloorFloat 3.8s ease-in-out infinite alternate;
+}
+
+/* =========================================================
+   HIỆU ỨNG CẮT BÁNH CƯỚI (.cer-modal--cake)
+   ========================================================= */
+.cer-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: cerFlameFlicker 1.1s ease-in-out infinite alternate;
+}
+
+.cer-flame-halo {
+  animation: cerHaloPulse 1.4s ease-in-out infinite alternate;
+}
+
+.cer-knife {
+  opacity: 0;
+  transform: translate(296px, 68px) rotate(-24deg);
+  transition: opacity 0.35s ease, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.cer-is-knife-ready .cer-knife {
+  opacity: 1;
+  transform: translate(274px, 84px) rotate(-18deg);
+}
+
+.cer-is-slicing .cer-knife {
+  opacity: 1;
+  animation: cerKnifeSlice 1.48s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.cer-is-knife-done .cer-knife {
+  animation: none;
+  opacity: 0;
+  transform: translate(294px, 126px) rotate(14deg);
+  transition: opacity 0.42s ease, transform 0.5s ease;
+}
+
+.cer-cut-line {
+  fill: none;
+  stroke: #fff7c8;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 165;
+  stroke-dashoffset: 165;
+  opacity: 0;
+  filter: drop-shadow(0 0 7px rgba(255, 224, 118, 0.95));
+}
+
+.cer-is-slicing .cer-cut-line {
+  opacity: 1;
+  animation: cerCutGlow 1.48s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.cer-is-sliced .cer-cut-line {
+  opacity: 0.4;
+  stroke-dashoffset: 0;
+}
+
+.cer-glitter {
+  fill: #fff6be;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px #f7cf63);
+}
+
+.cer-is-slicing .cer-glitter {
+  animation: cerGlitterFall 1.15s ease-out infinite;
+}
+
+.cer-glitter--2 {
+  animation-delay: 0.18s;
+}
+
+.cer-glitter--3 {
+  animation-delay: 0.36s;
+}
+
+.cer-glitter--4 {
+  animation-delay: 0.54s;
+}
+
+.cer-glitter--5 {
+  animation-delay: 0.72s;
+}
+
+.cer-cake-cutaway {
+  opacity: 0;
+  transition: opacity 0.36s ease;
+}
+
+.cer-is-sliced .cer-cake-cutaway {
+  opacity: 1;
+}
+
+.cer-slice {
+  opacity: 0;
+  transform: translate(0, 0) scale(1);
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: opacity 0.22s ease, transform 0.76s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cer-is-sliced .cer-slice {
+  opacity: 1;
+  transform: translate(54px, 34px) scale(0.92);
+}
+
+/* Pháo giấy & trái tim bay trong hộp thoại */
+.cer-fx-confetti {
+  position: absolute;
+  width: 9px;
+  height: 15px;
+  border-radius: 3px;
+  animation: cerConfettiFall 2s ease-in forwards;
+}
+
+.cer-fx-heart {
+  position: absolute;
+  line-height: 1;
+  animation: cerHeartFloat 2s ease-out forwards;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+}
+
+/* =========================================================
+   KEYFRAMES (.cer-*)
+   ========================================================= */
+@keyframes cerModalFade {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes cerSpotlightSway {
+  0% { opacity: 0.78; transform: translateX(-1.5%); }
+  100% { opacity: 1; transform: translateX(1.5%); }
+}
+
+@keyframes cerBottleShake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-2px, -2px) rotate(-4deg); }
+  75% { transform: translate(2px, -1px) rotate(4deg); }
+}
+
+@keyframes cerCorkFly {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  35% { opacity: 1; transform: translate(-6px, -68px) rotate(-95deg); }
+  100% { opacity: 0; transform: translate(-18px, -138px) rotate(-220deg) scale(0.8); }
+}
+
+@keyframes cerFoamBurst {
+  0% { opacity: 0; transform: translateY(4px) scale(0.35); }
+  22% { opacity: 1; transform: translateY(-6px) scale(1.12); }
+  100% { opacity: 0; transform: translateY(-28px) scale(1.42); }
+}
+
+@keyframes cerStreamFlow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes cerSplashDot {
+  0% { opacity: 0.95; transform: translateY(0) scale(0.7); }
+  60% { opacity: 0.85; transform: translateY(-7px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-11px) scale(0.4); }
+}
+
+@keyframes cerBubbleRise {
+  0% { opacity: 0; transform: translateY(3px) scale(0.6); }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(-14px) scale(1.05); }
+}
+
+@keyframes cerMistDrift {
+  0% { transform: translate(-7px, 2px) scaleX(0.96); }
+  100% { transform: translate(7px, -4px) scaleX(1.06); }
+}
+
+@keyframes cerMistFloorFloat {
+  0% { transform: translateX(-6px) scale(1.02); opacity: 0.72; }
+  100% { transform: translateX(6px) scale(1.09); opacity: 0.92; }
+}
+
+@keyframes cerAuraPulse {
+  0% { opacity: 0.65; }
+  100% { opacity: 1; }
+}
+
+@keyframes cerFlameFlicker {
+  0% { transform: scale(0.95, 1) rotate(-2.5deg); }
+  50% { transform: scale(1.05, 1.08) rotate(2deg); }
+  100% { transform: scale(0.97, 0.96) rotate(-1.5deg); }
+}
+
+@keyframes cerHaloPulse {
+  0% { opacity: 0.62; }
+  100% { opacity: 0.98; }
+}
+
+@keyframes cerKnifeSlice {
+  0% { transform: translate(270px, 92px) rotate(-12deg); }
+  35% { transform: translate(264px, 142px) rotate(-6deg); }
+  70% { transform: translate(268px, 194px) rotate(-9deg); }
+  100% { transform: translate(266px, 242px) rotate(-3deg); }
+}
+
+@keyframes cerCutGlow {
+  0% { stroke-dashoffset: 165; opacity: 0.95; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes cerGlitterFall {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(28px) scale(0.35); }
+}
+
+@keyframes cerConfettiFall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(var(--cer-rot, 0deg)); }
+  100% { opacity: 0; transform: translate(var(--cer-drift, 0px), 440px) rotate(calc(var(--cer-rot, 0deg) + 520deg)); }
+}
+
+@keyframes cerHeartFloat {
+  0% { opacity: 0; transform: translateY(0) scale(0.65); }
+  20% { opacity: 1; transform: translateY(-30px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-230px) scale(1.25); }
+}
+
+/* =========================================================
+   RESPONSIVE ĐIỆN THOẠI DỌC (<= 680px)
+   ========================================================= */
+@media (max-width: 680px) {
+  .cer-modal {
+    padding: 8px;
+  }
+
+  .cer-card {
+    width: 100%;
+    max-height: 95vh;
+    max-height: 95dvh;
+    padding: 14px 12px max(14px, env(safe-area-inset-bottom));
+    border-radius: 20px;
+    gap: 10px;
+  }
+
+  .cer-title {
+    font-size: 21px;
+  }
+
+  .cer-close {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .cer-stage {
+    grid-template-columns: minmax(52px, 66px) minmax(0, 1fr) minmax(52px, 66px);
+    gap: 4px;
+    padding: 10px 4px 12px;
+    border-radius: 16px;
+  }
+
+  .cer-char__av {
+    width: 56px;
+    height: 86px;
+  }
+
+  .cer-char__tag {
+    font-size: 9.5px;
+    padding: 2px 6px;
+  }
+
+  .cer-wish {
+    font-size: 13px;
+    padding: 8px 12px;
+    min-height: 40px;
+  }
+
+  .cer-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .cer-btn {
+    width: 100%;
+    min-height: 46px;
+    font-size: 14.5px;
+  }
+}
+
+/* Tôn trọng thiết lập giảm chuyển động của hệ thống */
+@media (prefers-reduced-motion: reduce) {
+  .cer-modal.is-open,
+  .cer-spotlight,
+  .cer-is-shaking .cer-bottle,
+  .cer-is-popped .cer-cork,
+  .cer-is-popped .cer-foam-burst,
+  .cer-pour-shimmer,
+  .cer-splash-dot,
+  .cer-cascade-line,
+  .cer-bub,
+  .cer-mist-puff,
+  .cer-is-mist-full .cer-mist-floor,
+  .cer-is-done .cer-mist-floor,
+  .cer-is-done .cer-tower-aura,
+  .cer-flame,
+  .cer-flame-halo,
+  .cer-is-slicing .cer-knife,
+  .cer-is-slicing .cer-cut-line,
+  .cer-is-slicing .cer-glitter,
+  .cer-fx-confetti,
+  .cer-fx-heart {
+    animation-duration: 0.25s !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .cer-bottle-wrap,
+  .cer-knife,
+  .cer-slice,
+  .cer-mist-svg,
+  .cer-mist-floor,
+  .cer-wish {
+    transition-duration: 0.15s !important;
+  }
+}
