@@ -81,7 +81,9 @@
   .hall-top__party {
     flex-wrap: wrap;
   }
+}
 
+@media (max-width: 680px) {
   .hall-fireworks-mobile {
     display: inline-flex;
   }

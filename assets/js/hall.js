@@ -209,20 +209,19 @@ window.WeddingHall = (function () {
     { name: "Bạn bè", message: "Chúc Hồng & Hiệp luôn đồng lòng và yêu thương nhau qua từng năm tháng." },
   ];
   let wishLed;
-  let wishInterval;
-  let wishFade;
-  let unsubscribeWishes;
+  let cleanupWishLed;
 
   function mountWishLed() {
     const slot = root.querySelector("[data-wish-led-slot]");
     if (!slot) return;
     if (wishLed) {
       slot.append(wishLed);
-      return;
+      return cleanupWishLed;
     }
 
     wishLed = document.createElement("span");
     slot.append(wishLed);
+    let wishFade;
     let wishes = [];
     let index = 0;
     const showWish = () => {
@@ -243,8 +242,8 @@ window.WeddingHall = (function () {
 
     const source = window.WeddingWishes;
     updateWishes(source?.list() || []);
-    unsubscribeWishes = source?.subscribe(updateWishes);
-    wishInterval = setInterval(() => {
+    const unsubscribeWishes = source?.subscribe(updateWishes);
+    const wishInterval = setInterval(() => {
       if (wishes.length < 2) return;
       const advance = () => {
         index = (index + 1) % wishes.length;
@@ -257,15 +256,19 @@ window.WeddingHall = (function () {
         wishFade = setTimeout(advance, 180);
       }
     }, 5500);
+
+    return () => {
+      clearInterval(wishInterval);
+      clearTimeout(wishFade);
+      unsubscribeWishes?.();
+      wishLed.remove();
+      wishLed = null;
+    };
   }
 
   function leaveScene() {
-    clearInterval(wishInterval);
-    clearTimeout(wishFade);
-    unsubscribeWishes?.();
-    unsubscribeWishes = null;
-    wishLed?.remove();
-    wishLed = null;
+    cleanupWishLed?.();
+    cleanupWishLed = null;
     Fun?.stopFireworks?.();
     clearSeatEffects();
     clearTimeout(walkTimer);
@@ -1552,7 +1555,7 @@ window.WeddingHall = (function () {
   }
 
   function bindEvents() {
-    mountWishLed();
+    cleanupWishLed = mountWishLed();
     root.querySelectorAll("[data-fireworks]").forEach((button) => {
       button.addEventListener("click", () => {
         Fun?.launchFireworks?.(button.closest(".hall"), () => state.soundOn);
