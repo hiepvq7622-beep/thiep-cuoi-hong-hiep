@@ -991,9 +991,19 @@
 }
 
 .seat-plus--mine {
+  position: relative;
   border-color: var(--vang-2);
   color: var(--vang-2);
   background: rgba(236, 202, 132, 0.22);
+}
+
+.seat-plus--mine::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid rgba(236, 202, 132, 0.55);
+  border-radius: inherit;
+  pointer-events: none;
   animation: seatPulse 2s ease-in-out infinite;
 }
 
@@ -1005,8 +1015,8 @@
 }
 
 @keyframes seatPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(236, 202, 132, 0.55); }
-  50% { box-shadow: 0 0 0 7px rgba(236, 202, 132, 0); }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0; transform: scale(1.44); }
 }
 
 .world.is-seated .seat-plus {
@@ -1604,8 +1614,8 @@
 }
 
 @keyframes partyLights {
-  0% { opacity: 0.55; filter: hue-rotate(0deg); }
-  100% { opacity: 0.96; filter: hue-rotate(65deg); }
+  0% { opacity: 0.55; }
+  100% { opacity: 0.96; }
 }
 
 .hall.is-party-mode .av-body {
@@ -2504,6 +2514,9 @@
     radial-gradient(48% 58% at 24% -6%, rgba(255, 224, 152, 0.22), transparent 72%),
     radial-gradient(48% 58% at 76% -6%, rgba(255, 224, 152, 0.22), transparent 72%),
     radial-gradient(65% 32% at 50% 82%, rgba(243, 215, 157, 0.16), transparent 75%);
+}
+
+.cer-modal.is-open .cer-spotlight {
   animation: cerSpotlightSway 5.5s ease-in-out infinite alternate;
 }
 
@@ -2818,11 +2831,18 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-dasharray: 7 9;
+}
+
+:where(.cer-is-streaming) .cer-pour-shimmer {
   animation: cerStreamFlow 0.36s linear infinite;
 }
 
 .cer-splash-dot {
   fill: #fff7cf;
+  opacity: 0;
+}
+
+:where(.cer-is-streaming) .cer-splash-dot {
   animation: cerSplashDot 0.45s ease-out infinite;
 }
 
@@ -2851,6 +2871,9 @@
   stroke-linecap: round;
   stroke-dasharray: 6 6;
   filter: drop-shadow(0 0 4px rgba(248, 212, 108, 0.75));
+}
+
+.cer-cascade.is-on .cer-cascade-line {
   animation: cerStreamFlow 0.42s linear infinite;
 }
 
@@ -2865,6 +2888,10 @@
 
 .cer-bub {
   fill: #fffce8;
+}
+
+:where(.cer-cup-bubbles.is-on) .cer-bub {
+  will-change: transform, opacity;
   animation: cerBubbleRise 1.35s ease-in infinite;
 }
 
@@ -2896,6 +2923,10 @@
 
 .cer-mist-puff {
   filter: blur(8px);
+}
+
+:where(.cer-is-mist, .cer-is-mist-full, .cer-is-done) .cer-mist-puff {
+  will-change: transform, opacity;
   animation: cerMistDrift 3.6s ease-in-out infinite alternate;
 }
 
@@ -2933,6 +2964,7 @@
 .cer-is-done .cer-mist-floor {
   opacity: 0.85;
   transform: scale(1.06);
+  will-change: transform, opacity;
   animation: cerMistFloorFloat 3.8s ease-in-out infinite alternate;
 }
 
@@ -2942,10 +2974,13 @@
 .cer-flame {
   transform-box: fill-box;
   transform-origin: center bottom;
+}
+
+.cer-modal--cake.is-open .cer-flame {
   animation: cerFlameFlicker 1.1s ease-in-out infinite alternate;
 }
 
-.cer-flame-halo {
+.cer-modal--cake.is-open .cer-flame-halo {
   animation: cerHaloPulse 1.4s ease-in-out infinite alternate;
 }
 
@@ -3226,24 +3261,38 @@
 
 /* Tôn trọng thiết lập giảm chuyển động của hệ thống */
 @media (prefers-reduced-motion: reduce) {
-  .cer-modal.is-open,
+  .confetti-piece {
+    animation: none !important;
+    display: none;
+  }
+
+  .hall.is-party-mode .hall-vp::after,
+  .seat-plus--mine::after,
+  .hot,
   .cer-spotlight,
   .cer-is-shaking .cer-bottle,
-  .cer-is-popped .cer-cork,
-  .cer-is-popped .cer-foam-burst,
   .cer-pour-shimmer,
   .cer-splash-dot,
   .cer-cascade-line,
-  .cer-bub,
-  .cer-mist-puff,
-  .cer-is-mist-full .cer-mist-floor,
-  .cer-is-done .cer-mist-floor,
   .cer-is-done .cer-tower-aura,
   .cer-flame,
   .cer-flame-halo,
+  .cer-is-slicing .cer-glitter {
+    animation: none !important;
+  }
+
+  .cer-bub,
+  .cer-mist-puff,
+  .cer-mist-floor {
+    animation: none !important;
+    will-change: auto !important;
+  }
+
+  .cer-modal.is-open,
+  .cer-is-popped .cer-cork,
+  .cer-is-popped .cer-foam-burst,
   .cer-is-slicing .cer-knife,
   .cer-is-slicing .cer-cut-line,
-  .cer-is-slicing .cer-glitter,
   .cer-fx-confetti,
   .cer-fx-heart {
     animation-duration: 0.25s !important;
