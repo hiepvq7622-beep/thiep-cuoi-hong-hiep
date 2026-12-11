@@ -151,7 +151,7 @@
     .map(
       (item, idx) => `
       <button type="button" class="album-item" data-album-idx="${idx}" aria-label="Xem ảnh ${idx + 1}">
-        <img src="${escapeHTML(item.src)}" alt="${escapeHTML(item.caption || `Ảnh ${idx + 1}`)}" loading="lazy" />
+        <img src="${escapeHTML(item.src)}" alt="${escapeHTML(item.caption || `Ảnh ${idx + 1}`)}" loading="lazy" decoding="async" />
       </button>
     `
     )
@@ -165,16 +165,22 @@
   // 6. Background Music (100% file MP3 nội bộ — 0 quảng cáo, phát đồng bộ tức thì trên iPhone & Android)
   let mainAudio = null;
   let partyAudio = null;
-  let isPlaying = false;
+  let musicRequested = false;
   let inPartyMusic = false;
-  let wasPlayingBeforeParty = true;
+  let wasPlayingBeforeParty = false;
+  let partyIntroTimer;
   let micSuspensions = 0;
   let micMusic = null;
   const partyStartSec = Number(cfg.music?.partyStartSeconds) || 0;
   const musicBtn = document.getElementById("btn-music");
 
-  function setMusicState(playing) {
-    isPlaying = playing;
+  function activeMusic() {
+    return inPartyMusic ? partyAudio : mainAudio;
+  }
+
+  function syncMusicState() {
+    const active = activeMusic();
+    const playing = Boolean(active && !active.paused && !active.ended);
     musicBtn.classList.toggle("is-playing", playing);
   }
 
@@ -185,6 +191,9 @@
     a.preload = "auto";
     a.volume = vol;
     a.setAttribute("playsinline", "");
+    ["play", "playing", "pause", "ended", "error"].forEach((event) =>
+      a.addEventListener(event, syncMusicState)
+    );
     return a;
   }
 
@@ -224,9 +233,9 @@
       });
       if (partyStartSec > 0) {
         partyAudio.addEventListener("ended", () => {
-          if (!inPartyMusic) return;
+          if (!inPartyMusic || !musicRequested || micSuspensions) return;
           seekPartyToStart();
-          if (!deferMusicForMic(partyAudio)) partyAudio.play().catch(() => {});
+          partyAudio.play().catch(syncMusicState);
         });
       }
     }
@@ -235,25 +244,22 @@
   function startMusic() {
     if (!cfg.music?.enabled || !mainAudio) return;
     inPartyMusic = false;
+    clearTimeout(partyIntroTimer);
     if (partyAudio) {
       partyAudio.pause();
     }
     mainAudio.volume = 0.92;
-    if (deferMusicForMic(mainAudio)) return;
-    mainAudio
-      .play()
-      .then(() => {
-        setMusicState(true);
-      })
-      .catch(() => {
-        if (micMusic?.active !== mainAudio) setMusicState(false);
-      });
+    requestMusic(mainAudio);
   }
 
   function startPartyMusic() {
     if (!cfg.music?.enabled || !partyAudio) return;
-    wasPlayingBeforeParty = isPlaying;
+    if (!inPartyMusic) {
+      wasPlayingBeforeParty = micSuspensions ? micMusic === mainAudio && mainAudio !== null
+        : Boolean(mainAudio && !mainAudio.paused && !mainAudio.ended);
+    }
     inPartyMusic = true;
+    clearTimeout(partyIntroTimer);
     if (mainAudio) mainAudio.pause();
 
     partyAudio.volume = 1.0;
@@ -261,33 +267,20 @@
     if (partyStartSec > 0 && (!soughtNow || partyAudio.currentTime < partyStartSec - 0.5)) {
       // Tắt tiếng tạm ~0.2s trong lúc nhảy qua đoạn đầu 22 giây để không bị lọt intro
       partyAudio.muted = true;
-      setTimeout(() => {
-        if (partyAudio) partyAudio.muted = false;
+      partyIntroTimer = setTimeout(() => {
+        partyAudio.muted = false;
       }, 1500);
     } else {
       partyAudio.muted = false;
     }
 
-    if (deferMusicForMic(partyAudio)) return;
-    partyAudio
-      .play()
-      .then(() => {
-        if (partyStartSec > 0 && partyAudio.currentTime < partyStartSec - 0.5) {
-          seekPartyToStart();
-        } else {
-          partyAudio.muted = false;
-        }
-        setMusicState(true);
-      })
-      .catch(() => {
-        partyAudio.muted = false;
-        if (micMusic?.active !== partyAudio) setMusicState(false);
-      });
+    requestMusic(partyAudio);
   }
 
   function stopPartyMusic() {
     if (!inPartyMusic) return;
     inPartyMusic = false;
+    clearTimeout(partyIntroTimer);
     if (partyAudio) {
       partyAudio.pause();
       seekPartyToStart();
@@ -296,45 +289,54 @@
       startMusic();
     } else {
       if (mainAudio) mainAudio.pause();
-      setMusicState(false);
+      musicRequested = false;
+      micMusic = null;
+      syncMusicState();
     }
   }
 
-  let duckTimer = null;
+  let releaseDuck;
   function duckBriefly(ms = 2400) {
-    const active = inPartyMusic ? partyAudio : mainAudio;
-    if (!active || !isPlaying) return;
-    const normalVol = inPartyMusic ? 1.0 : 0.92;
+    const active = activeMusic();
+    if (!active || active.paused) return;
+    releaseDuck?.();
+    const volume = active.volume;
     active.volume = 0.25;
-    clearTimeout(duckTimer);
-    duckTimer = setTimeout(() => {
-      if (active) active.volume = normalVol;
-    }, ms);
+    const timer = setTimeout(restore, ms);
+    function restore() {
+      if (releaseDuck !== restore) return;
+      releaseDuck = null;
+      clearTimeout(timer);
+      active.volume = volume;
+    }
+    releaseDuck = restore;
+    return restore;
   }
 
-  function deferMusicForMic(active) {
-    if (!micSuspensions) return false;
-    micMusic = { active, inPartyMusic };
-    setMusicState(true);
-    return true;
+  function requestMusic(active) {
+    musicRequested = true;
+    if (micSuspensions) {
+      micMusic = active;
+    } else {
+      active.play().catch(syncMusicState);
+    }
+    syncMusicState();
   }
 
   function suspendForMic() {
     if (micSuspensions++ > 0) return;
-    const active = inPartyMusic ? partyAudio : mainAudio;
-    const wasPlaying = Boolean(active && !active.paused && !active.ended);
-    if (!wasPlaying) return;
-    micMusic = { active, inPartyMusic };
-    active.pause();
+    const active = activeMusic();
+    micMusic = active && !active.paused && !active.ended ? active : null;
+    micMusic?.pause();
+    syncMusicState();
   }
 
   function resumeAfterMic() {
     if (micSuspensions === 0 || --micSuspensions > 0) return;
     const saved = micMusic;
     micMusic = null;
-    if (saved && saved.inPartyMusic === inPartyMusic) {
-      saved.active.play().catch(() => {});
-    }
+    if (saved && saved === activeMusic()) requestMusic(saved);
+    else syncMusicState();
   }
 
   window.WeddingMusic = {
@@ -349,11 +351,14 @@
     musicBtn.style.display = "none";
   } else {
     musicBtn.addEventListener("click", () => {
-      micMusic = null;
-      if (isPlaying) {
+      const active = activeMusic();
+      if ((active && !active.paused && !active.ended) || micMusic) {
+        musicRequested = false;
+        micMusic = null;
+        if (inPartyMusic) wasPlayingBeforeParty = false;
         if (mainAudio) mainAudio.pause();
         if (partyAudio) partyAudio.pause();
-        setMusicState(false);
+        syncMusicState();
       } else if (inPartyMusic) {
         startPartyMusic();
       } else {
