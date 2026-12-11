@@ -24,6 +24,84 @@
   display: none;
 }
 
+.hall-wish-led {
+  box-sizing: border-box;
+  min-width: 0;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border: 1px solid rgba(236, 202, 132, 0.55);
+  border-radius: 8px;
+  background: #500d15;
+  color: #fff0c6;
+  text-align: center;
+  text-shadow: 0 0 8px rgba(236, 202, 132, 0.5);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.hall-wish-led--world {
+  position: absolute;
+  top: 296px;
+  left: 510px;
+  width: 580px;
+  margin-top: 0;
+  font-size: 20px;
+  pointer-events: none;
+}
+
+.hall-wish-led span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.hall-wish-led span.is-fading {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+
+.hall-fireworks {
+  position: absolute;
+  grid-area: 2 / 1;
+  inset: 0;
+  z-index: 29;
+  width: 100%;
+  height: 100%;
+  background: rgba(30, 6, 13, 0.31);
+  touch-action: none;
+}
+
+.hall-fireworks-mobile {
+  display: none;
+}
+
+@media (max-width: 680px) and (orientation: portrait) {
+  .hall-top__party {
+    flex-wrap: wrap;
+  }
+
+  .hall-fireworks-mobile {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hall-wish-led span {
+    transition: none;
+  }
+
+  .hall-wish-led span.is-fading {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hall-fireworks {
+    pointer-events: none;
+  }
+}
+
 /* Shared SVG Avatar Living Animations */
 .av {
   display: block;

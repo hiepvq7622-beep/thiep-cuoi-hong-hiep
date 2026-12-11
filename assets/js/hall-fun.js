@@ -55,6 +55,185 @@ window.WeddingHallFun = (function () {
     return sfxCtx;
   }
 
+  let finishFireworks = null;
+
+  function stopFireworks() {
+    finishFireworks?.();
+  }
+
+  function launchFireworks(hostEl, soundEnabled = () => true) {
+    if (finishFireworks) {
+      stopFireworks();
+      return;
+    }
+    if (!hostEl) return;
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    canvas.className = "hall-fireworks";
+    canvas.setAttribute("aria-hidden", "true");
+    hostEl.append(canvas);
+    const buttons = hostEl.querySelectorAll("[data-fireworks]");
+    buttons.forEach((button) => button.setAttribute("aria-pressed", "true"));
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const colors = ["#ffd464", "#ff6464", "#ffa9c9", "#fff5dc"];
+    const flight = 0.38;
+    const lifetime = 1.35;
+    const cues = reduced ? [0, 1.7] : [0, 0.64, 1.27, 1.94, 2.65, 3.45];
+    const start = performance.now();
+    const bursts = [];
+    const voices = new Set();
+    let cue = 0;
+    let frame = 0;
+    let audio;
+    let volume;
+    let noise;
+
+    function trackVoice(source, ...nodes) {
+      voices.add(source);
+      source.onended = () => {
+        voices.delete(source);
+        source.disconnect();
+        nodes.forEach((node) => node.disconnect());
+      };
+    }
+
+    function playBurst() {
+      if (!soundEnabled()) return;
+      try {
+        if (!audio) {
+          audio = getAudioCtx();
+          if (!audio) return;
+          volume = audio.createGain();
+          volume.connect(audio.destination);
+          noise = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.34), audio.sampleRate);
+          const samples = noise.getChannelData(0);
+          for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+        }
+        const now = audio.currentTime;
+        const popAt = now + flight;
+        const whistle = audio.createOscillator();
+        const rise = audio.createGain();
+        whistle.frequency.setValueAtTime(260, now);
+        whistle.frequency.exponentialRampToValueAtTime(950, popAt);
+        rise.gain.setValueAtTime(0, now);
+        rise.gain.linearRampToValueAtTime(0.025, now + 0.12);
+        rise.gain.linearRampToValueAtTime(0, popAt);
+        whistle.connect(rise).connect(volume);
+        trackVoice(whistle, rise);
+        whistle.start(now);
+        whistle.stop(popAt);
+
+        const pop = audio.createBufferSource();
+        const lowpass = audio.createBiquadFilter();
+        const decay = audio.createGain();
+        pop.buffer = noise;
+        lowpass.type = "lowpass";
+        lowpass.frequency.value = 580;
+        decay.gain.setValueAtTime(0.17, popAt);
+        decay.gain.exponentialRampToValueAtTime(0.001, popAt + 0.33);
+        pop.connect(lowpass).connect(decay).connect(volume);
+        trackVoice(pop, lowpass, decay);
+        pop.start(popAt);
+      } catch {
+        // The canvas can run if the browser blocks Web Audio.
+      }
+    }
+
+    function addBurst(x, y, time) {
+      if (bursts.length >= 8) return;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const sparks = Array.from({ length: reduced ? 16 : 64 }, () => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (reduced ? 35 : 65) + Math.random() * (reduced ? 35 : 95);
+        return { vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, size: 1 + Math.random() * 2 };
+      });
+      bursts.push({ x, y, time, color, sparks });
+      playBurst();
+    }
+
+    function onPointer(event) {
+      const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const time = (performance.now() - start) / 1000;
+      const x = (event.clientX - bounds.left) / bounds.width;
+      const y = (event.clientY - bounds.top) / bounds.height;
+      addBurst(x, y, time);
+    }
+
+    function point(x, y, radius) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function draw(now) {
+      const time = (now - start) / 1000;
+      if (time >= 4.9 || !canvas.isConnected) {
+        stopFireworks();
+        return;
+      }
+      if (volume) volume.gain.value = soundEnabled() ? 1 : 0;
+      while (cue < cues.length && time >= cues[cue]) {
+        addBurst(0.18 + Math.random() * 0.64, 0.16 + Math.random() * 0.36, time);
+        cue++;
+      }
+
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pixelsWide = Math.round(width * dpr);
+      const pixelsHigh = Math.round(height * dpr);
+      if (canvas.width !== pixelsWide || canvas.height !== pixelsHigh) {
+        canvas.width = pixelsWide;
+        canvas.height = pixelsHigh;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const { x, y, time: launched, color, sparks } = bursts[i];
+        const age = time - launched - flight;
+        if (age >= lifetime - flight) {
+          bursts.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = color;
+        ctx.globalAlpha = age < 0 ? 1 : 1 - age / (lifetime - flight);
+        if (age < 0) {
+          const rise = (1 - y) * (age / flight) ** 2;
+          point(x * width, (y + rise) * height, 2);
+          continue;
+        }
+        const gravity = 52 * age * age;
+        sparks.forEach(({ vx, vy, size }) => {
+          point(x * width + vx * age, y * height + vy * age + gravity, size);
+        });
+      }
+      frame = requestAnimationFrame(draw);
+    }
+
+    finishFireworks = () => {
+      finishFireworks = null;
+      cancelAnimationFrame(frame);
+      clearTimeout(deadline);
+      canvas.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("pagehide", stopFireworks);
+      canvas.remove();
+      bursts.length = 0;
+      volume?.disconnect();
+      voices.forEach((source) => source.stop());
+      voices.clear();
+      buttons.forEach((button) => button.setAttribute("aria-pressed", "false"));
+    };
+    const deadline = setTimeout(stopFireworks, 4900);
+    if (!reduced) canvas.addEventListener("pointerdown", onPointer);
+    window.addEventListener("pagehide", stopFireworks);
+    draw(start);
+  }
+
   function playSound(kind, enabled) {
     if (!enabled) return;
     try {
@@ -1600,6 +1779,8 @@ window.WeddingHallFun = (function () {
 
   return {
     playSound,
+    launchFireworks,
+    stopFireworks,
     burstConfetti,
     showCenterBanner,
     cancelEffects,

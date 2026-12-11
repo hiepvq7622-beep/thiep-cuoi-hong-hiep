@@ -626,10 +626,29 @@
       (entry.id == null || typeof entry.id === "string");
   }
 
+  function mergedWishes() {
+    const remoteIds = new Set(remoteWishes.filter((wish) => wish.id).map((wish) => wish.id));
+    return [...localWishes.filter((wish) => !remoteIds.has(wish.id)), ...remoteWishes];
+  }
+
+  const wishesUpdated = "wedding:wishes-updated";
+  const listWishes = () => mergedWishes().map(({ name, message }) => ({ name, message }));
+  window.WeddingWishes = {
+    list: listWishes,
+    subscribe(callback) {
+      const listener = (event) => callback(event.detail);
+      window.addEventListener(wishesUpdated, listener);
+      return () => window.removeEventListener(wishesUpdated, listener);
+    },
+  };
+
+  function publishWishes() {
+    window.dispatchEvent(new CustomEvent(wishesUpdated, { detail: listWishes() }));
+  }
+
   function renderWishes() {
     const grid = document.getElementById("wishes-grid");
-    const remoteIds = new Set(remoteWishes.filter((wish) => wish.id).map((wish) => wish.id));
-    const wishes = [...localWishes.filter((wish) => !remoteIds.has(wish.id)), ...remoteWishes];
+    const wishes = mergedWishes();
     if (!hasRemoteWishes) wishes.push(...(cfg.sampleWishes || []).filter(isWish));
     wishesCount.textContent = `${wishes.length} lời chúc dành cho ${coupleNames}`;
     grid.replaceChildren();
@@ -664,6 +683,7 @@
       });
       hasRemoteWishes = true;
       renderWishes();
+      publishWishes();
     } catch (error) {
       wishesLoadMessage.textContent = `Chưa tải được lời chúc từ Google Sheets. ${error.message}`;
     }
@@ -685,6 +705,7 @@
     const saved = saveLocal(STORAGE_WISHES_KEY, localWishes);
     const localStatus = saved ? SAVED : SESSION;
     renderWishes();
+    publishWishes();
 
     try {
       if (backendUrl) {
