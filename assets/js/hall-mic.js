@@ -358,9 +358,9 @@ window.WeddingHallMic = (function () {
     });
     find(".mic-pick").onclick = () => { line.textContent = pickLine(); };
     find(".mic-share").onclick = () => {
-      try { onShareLine?.(line.textContent); } finally {
-        if (session === s) closeMicModal();
-      }
+      if (session !== s) return;
+      closeMicModal();
+      onShareLine?.(line.textContent);
     };
     const closeButton = find(".mic-close");
     closeButton.onclick = closeMicModal;

@@ -168,6 +168,8 @@
   let isPlaying = false;
   let inPartyMusic = false;
   let wasPlayingBeforeParty = true;
+  let micSuspensions = 0;
+  let micMusic = null;
   const partyStartSec = Number(cfg.music?.partyStartSeconds) || 0;
   const musicBtn = document.getElementById("btn-music");
 
@@ -224,7 +226,7 @@
         partyAudio.addEventListener("ended", () => {
           if (!inPartyMusic) return;
           seekPartyToStart();
-          partyAudio.play().catch(() => {});
+          if (!deferMusicForMic(partyAudio)) partyAudio.play().catch(() => {});
         });
       }
     }
@@ -237,12 +239,15 @@
       partyAudio.pause();
     }
     mainAudio.volume = 0.92;
+    if (deferMusicForMic(mainAudio)) return;
     mainAudio
       .play()
       .then(() => {
         setMusicState(true);
       })
-      .catch(() => setMusicState(false));
+      .catch(() => {
+        if (micMusic?.active !== mainAudio) setMusicState(false);
+      });
   }
 
   function startPartyMusic() {
@@ -263,6 +268,7 @@
       partyAudio.muted = false;
     }
 
+    if (deferMusicForMic(partyAudio)) return;
     partyAudio
       .play()
       .then(() => {
@@ -275,7 +281,7 @@
       })
       .catch(() => {
         partyAudio.muted = false;
-        setMusicState(false);
+        if (micMusic?.active !== partyAudio) setMusicState(false);
       });
   }
 
@@ -306,15 +312,19 @@
     }, ms);
   }
 
-  let micSuspensions = 0;
-  let micMusic = null;
+  function deferMusicForMic(active) {
+    if (!micSuspensions) return false;
+    micMusic = { active, inPartyMusic };
+    setMusicState(true);
+    return true;
+  }
 
   function suspendForMic() {
     if (micSuspensions++ > 0) return;
     const active = inPartyMusic ? partyAudio : mainAudio;
     const wasPlaying = Boolean(active && !active.paused && !active.ended);
     if (!wasPlaying) return;
-    micMusic = { active, inPartyMusic, wasPlaying };
+    micMusic = { active, inPartyMusic };
     active.pause();
   }
 
@@ -322,7 +332,7 @@
     if (micSuspensions === 0 || --micSuspensions > 0) return;
     const saved = micMusic;
     micMusic = null;
-    if (saved?.wasPlaying && saved.inPartyMusic === inPartyMusic) {
+    if (saved && saved.inPartyMusic === inPartyMusic) {
       saved.active.play().catch(() => {});
     }
   }

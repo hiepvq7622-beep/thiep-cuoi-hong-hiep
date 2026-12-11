@@ -8,6 +8,9 @@ window.WeddingHall = (function () {
   const Art = window.WeddingHallArt;
   const Fun = window.WeddingHallFun;
   const Extras = window.WeddingHallExtras;
+  const Mic = window.WeddingHallMic;
+
+  const CHAMPAGNE_TOAST_LINE = "Cảm ơn cả nhà đã nâng ly chúc phúc cho hai đứa! 🥂❤️";
 
   const CHAR_TYPES = [
     { id: "nam", label: "Nam", sub: "Người lớn" },
@@ -81,10 +84,13 @@ window.WeddingHall = (function () {
   let walkTimer = null;
   let poseTimer = null;
   let tableToastTimer = null;
+  let champagneToastTimer = null;
+  let champagneSparkleTimer = null;
   let gateTimer = null;
   let seatSession = 0;
   let stageRun = 0;
   let stageTimer = null;
+  let stageModalOpen = false;
   let zoomRun = 0;
   let viewportFrame = null;
   let viewportBaseline = 0;
@@ -179,6 +185,12 @@ window.WeddingHall = (function () {
     seatSession++;
     clearTimeout(poseTimer);
     clearTimeout(tableToastTimer);
+    clearTimeout(champagneToastTimer);
+    champagneToastTimer = null;
+    clearTimeout(champagneSparkleTimer);
+    champagneSparkleTimer = null;
+    root?.querySelector(".champagne-sparkle")?.remove();
+    if (state.coupleBubble === CHAMPAGNE_TOAST_LINE) state.coupleBubble = "";
     state.actionPose = null;
     state.allTableToast = false;
     state.champagneToast = false;
@@ -201,6 +213,9 @@ window.WeddingHall = (function () {
     spinningTables.forEach((timer) => clearTimeout(timer));
     spinningTables.clear();
     if (state.partyMode) setPartyMode(false);
+    stageModalOpen = false;
+    Fun?.closeCeremonyModals?.();
+    Mic?.closeMicModal?.();
     Extras?.closePhotoBooth?.();
     Extras?.closeQuizModal?.();
     document.getElementById("modal-fortune")?.classList.remove("is-open");
@@ -215,13 +230,13 @@ window.WeddingHall = (function () {
   }
 
   function finishStageRun(duration) {
+    clearTimeout(stageTimer);
     const run = ++stageRun;
     stageTimer = setTimeout(() => {
       if (run !== stageRun) return;
       stageTimer = null;
       state.stageBubble = "";
-      state.coupleBubble = "";
-      state.champagneToast = false;
+      if (state.coupleBubble !== CHAMPAGNE_TOAST_LINE) state.coupleBubble = "";
       updateStageBubblesDOM();
       syncAvatarActionDOM();
     }, duration);
@@ -1717,24 +1732,51 @@ window.WeddingHall = (function () {
       setPartyMode(!state.partyMode);
     });
 
+    const onStageModalClose = () => { stageModalOpen = false; };
+    const ceremonyOptions = () => ({
+      soundOn: state.soundOn,
+      brideSkin: SKINS[0],
+      groomSkin: SKINS[1],
+      brideName: cfg.couple?.bride?.name || "Hồng",
+      groomName: cfg.couple?.groom?.name || "Hiệp",
+      onClose: onStageModalClose,
+    });
+
     // 5. Cầm mic bục 囍 trên sân khấu
     root.querySelector("[data-grab-mic]")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (stageTimer !== null) return;
-      const line = Fun?.pickMicLine();
-      if (!line) return;
-      playSfx("clap");
-      Fun?.burstConfetti(22);
-      state.stageBubble = line;
-      updateStageBubblesDOM();
-      Fun?.showCenterBanner(line, 2400);
-      (cfg.onlineParty?.tables || []).forEach((t) => {
-        if (t.guests.length) showBubble(t.id, 0, "Hay quá! 👏👏👏");
-      });
-      if (state.seatedTableId) {
-        pushChatMessage({ author: `🎤 ${state.name || "Khách mời"} (Bục sân khấu)`, text: line, isMe: true });
+      if (stageTimer !== null || stageModalOpen) return;
+      const isCurrent = currentSeat();
+      const pickLine = () => Fun?.pickMicLine?.() || "Chúc hai bạn trăm năm hạnh phúc! 🎶";
+      const onShareLine = (line) => {
+        if (!isCurrent()) return;
+        playSfx("clap");
+        Fun?.burstConfetti(22);
+        state.stageBubble = line;
+        updateStageBubblesDOM();
+        Fun?.showCenterBanner(line, 2400);
+        (cfg.onlineParty?.tables || []).forEach((t) => {
+          if (t.guests.length) showBubble(t.id, 0, "Hay quá! 👏👏👏");
+        });
+        if (state.seatedTableId) {
+          pushChatMessage({ author: `🎤 ${state.name || "Khách mời"} (Bục sân khấu)`, text: line, isMe: true });
+        }
+        finishStageRun(3600);
+      };
+
+      if (!Mic?.openMicModal) {
+        onShareLine(pickLine());
+        return;
       }
-      finishStageRun(3600);
+      stageModalOpen = true;
+      Mic.openMicModal({
+        charSVG: Art.characterSVG({ charType: state.charType, side: playerSide(), outfit: currentOutfit(), skin: state.skin }),
+        playerName: state.name || "Khách mời",
+        soundOn: state.soundOn,
+        pickLine,
+        onShareLine,
+        onClose: onStageModalClose,
+      });
     });
 
     // 6. Rút quẻ đi ăn cưới hài hước
@@ -1782,48 +1824,73 @@ window.WeddingHall = (function () {
     // 8. Nghi thức Rót Tháp Champagne trên sân khấu
     root.querySelector("[data-pour-champagne]")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (stageTimer !== null) return;
-      Fun?.playSound("dzo", state.soundOn);
-      Fun?.burstConfetti(30);
-      Fun?.showCenterBanner("🥂 NGHI THỨC RÓT THÁP CHAMPAGNE 🥂", 2000);
-      state.coupleBubble = "Cảm ơn cả nhà đã nâng ly chúc phúc cho hai đứa! 🥂❤️";
-      state.champagneToast = true;
-      updateStageBubblesDOM();
-      syncAvatarActionDOM();
-      (cfg.onlineParty?.tables || []).forEach((t) => {
-        if (t.guests.length) showBubble(t.id, 0, "Chúc mừng hai bạn! 🥂");
+      if (stageTimer !== null || stageModalOpen || !Fun?.openChampagneModal) return;
+      const isCurrent = currentSeat();
+      stageModalOpen = true;
+      Fun.openChampagneModal({
+        ...ceremonyOptions(),
+        onComplete: () => {
+          if (!isCurrent()) return;
+          state.coupleBubble = CHAMPAGNE_TOAST_LINE;
+          state.champagneToast = true;
+          updateStageBubblesDOM();
+          syncAvatarActionDOM();
+          (cfg.onlineParty?.tables || []).forEach((t) => {
+            if (t.guests.length) showBubble(t.id, 0, "Chúc mừng hai bạn! 🥂");
+          });
+          if (state.seatedTableId) {
+            pushChatMessage({ author: "MC Tiệc cưới", text: "🥂 Cô dâu và Chú rể vừa rót tháp Champagne! Mời cả 8 bàn đồng loạt nâng ly!", isMe: false });
+          }
+          const layer = root.querySelector(".world-layer");
+          if (layer) {
+            clearTimeout(champagneSparkleTimer);
+            layer.querySelector(".champagne-sparkle")?.remove();
+            const sparkle = document.createElement("div");
+            sparkle.className = "champagne-sparkle";
+            sparkle.textContent = "✨🥂✨";
+            layer.appendChild(sparkle);
+            champagneSparkleTimer = setTimeout(() => {
+              champagneSparkleTimer = null;
+              sparkle.remove();
+            }, 1700);
+          }
+          clearTimeout(champagneToastTimer);
+          champagneToastTimer = setTimeout(() => {
+            champagneToastTimer = null;
+            state.champagneToast = false;
+            if (state.coupleBubble === CHAMPAGNE_TOAST_LINE) state.coupleBubble = "";
+            updateStageBubblesDOM();
+            syncAvatarActionDOM();
+          }, 6000);
+        },
       });
-      if (state.seatedTableId) {
-        pushChatMessage({ author: "MC Tiệc cưới", text: "🥂 Cô dâu và Chú rể vừa rót tháp Champagne! Mời cả 8 bàn đồng loạt nâng ly!", isMe: false });
-      }
-      const layer = root?.querySelector(".world-layer");
-      if (layer) {
-        const sp = document.createElement("div");
-        sp.className = "champagne-sparkle";
-        sp.textContent = "✨🥂✨";
-        layer.appendChild(sp);
-        setTimeout(() => sp.remove(), 1700);
-      }
-      finishStageRun(3400);
     });
 
     // 9. Nghi thức Cắt Bánh Cưới 3 tầng trên sân khấu
     root.querySelector("[data-cut-cake]")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (stageTimer !== null) return;
-      Fun?.playSound("fanfare", state.soundOn);
-      Fun?.burstConfetti(32);
-      spawnFloatingEmoji("❤️");
-      Fun?.showCenterBanner("🎂 NGHI THỨC CẮT BÁNH CƯỚI 🎂", 2000);
-      state.coupleBubble = "Cùng cắt bánh ngọt mừng ngày chung đôi nha! 🎂❤️";
-      updateStageBubblesDOM();
-      (cfg.onlineParty?.tables || []).forEach((t, i) => {
-        if (t.guests.length) showBubble(t.id, 0, i % 2 === 0 ? "Hôn đi! Hôn đi! 😘" : "Ngọt ngào quá trời! 🎂❤️");
+      if (stageTimer !== null || stageModalOpen || !Fun?.openCakeModal) return;
+      const isCurrent = currentSeat();
+      stageModalOpen = true;
+      Fun.openCakeModal({
+        ...ceremonyOptions(),
+        onComplete: () => {
+          if (!isCurrent()) return;
+          Fun.playSound("fanfare", state.soundOn);
+          Fun.burstConfetti(32);
+          spawnFloatingEmoji("❤️");
+          Fun.showCenterBanner("🎂 NGHI THỨC CẮT BÁNH CƯỚI 🎂", 2000);
+          state.coupleBubble = "Cùng cắt bánh ngọt mừng ngày chung đôi nha! 🎂❤️";
+          updateStageBubblesDOM();
+          (cfg.onlineParty?.tables || []).forEach((t, i) => {
+            if (t.guests.length) showBubble(t.id, 0, i % 2 === 0 ? "Hôn đi! Hôn đi! 😘" : "Ngọt ngào quá trời! 🎂❤️");
+          });
+          if (state.seatedTableId) {
+            pushChatMessage({ author: "MC Tiệc cưới", text: "🎂 Cô dâu và Chú rể vừa cắt bánh cưới 3 tầng! Cả hội trường hô to: Hôn đi! 😘", isMe: false });
+          }
+          finishStageRun(3400);
+        },
       });
-      if (state.seatedTableId) {
-        pushChatMessage({ author: "MC Tiệc cưới", text: "🎂 Cô dâu và Chú rể vừa cắt bánh cưới 3 tầng! Cả hội trường hô to: Hôn đi! 😘", isMe: false });
-      }
-      finishStageRun(3400);
     });
 
     root.querySelectorAll("[data-react]").forEach((b) =>
