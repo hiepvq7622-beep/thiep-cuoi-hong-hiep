@@ -1,7 +1,7 @@
 /**
  * Tiện ích nâng cao cho Tiệc Cưới Online:
  * - Đố vui 5 câu "Hiểu Cô dâu & Chú rể" + phong danh hiệu VIP hài hước
- * - Photo Booth nâng cấp: 3 khung ảnh + ghép ảnh Selfie thật từ máy khách (100% client-side)
+ * - Photo Booth nâng cấp: 4 khung ảnh + ghép ảnh Selfie thật từ máy khách (100% client-side)
  */
 window.WeddingHallExtras = (function () {
   function esc(str) {
@@ -170,13 +170,84 @@ window.WeddingHallExtras = (function () {
   }
 
   /* =========================================================
-     PHOTO BOOTH NÂNG CẤP (3 KHUNG ẢNH + GHÉP SELFIE THẬT)
+     PHOTO BOOTH NÂNG CẤP (4 KHUNG ẢNH + GHÉP SELFIE THẬT)
      ========================================================= */
   const PB_THEMES = {
     crimson: { bg1: "#9b1a1e", bg2: "#5c0d11", border: "#ecca84", text: "#fffaf4", sub: "#f3d79d" },
     royal: { bg1: "#231426", bg2: "#4d1a2d", border: "#f5d78e", text: "#fff8eb", sub: "#f5d78e" },
     ivory: { bg1: "#faf2e7", bg2: "#efe0cc", border: "#b8893e", text: "#7c1217", sub: "#8a6225" },
+    vip: { bg1: "#9f1a1f", bg2: "#530a0e", border: "#f0cf88", gold: "#d4a44c", text: "#fffaf2", sub: "#f6dca2", stub: "#fff7e8", ink: "#5c0d11" },
   };
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  function traceTicketPath(ctx, x, y, w, h, r, notchY, nr) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, notchY - nr);
+    ctx.arc(x + w, notchY, nr, -Math.PI / 2, Math.PI / 2, true);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, notchY + nr);
+    ctx.arc(x, notchY, nr, Math.PI / 2, -Math.PI / 2, true);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawCornerOrnament(ctx, cx, cy, sx, sy, color) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(sx, sy);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 34);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(34, 0);
+    ctx.moveTo(10, 24);
+    ctx.lineTo(10, 10);
+    ctx.lineTo(24, 10);
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(10, 10, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function fitCanvasText(ctx, rawText, maxWidth, weight, startSize, minSize, family) {
+    const text = String(rawText || "").trim();
+    let size = startSize;
+    ctx.font = `${weight} ${size}px ${family}`;
+    while (size > minSize && ctx.measureText(text).width > maxWidth) {
+      size -= 2;
+      ctx.font = `${weight} ${size}px ${family}`;
+    }
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    const chars = Array.from(text);
+    while (chars.length > 1 && ctx.measureText(chars.join("").trimEnd() + "…").width > maxWidth) {
+      chars.pop();
+    }
+    return chars.join("").trimEnd() + "…";
+  }
 
   let pbTheme = "crimson";
   let renderToken = 0;
@@ -320,7 +391,389 @@ window.WeddingHallExtras = (function () {
     }
     const characters = loadCharacters().catch(() => null);
 
+    function paintVip([brideImg, groomImg, userImg]) {
+      const ctx = canvas.getContext("2d");
+      const w = 1080;
+      const h = 1350;
+      canvas.width = w;
+      canvas.height = h;
+      const th = PB_THEMES.vip;
+
+      const brideName = cfg?.couple?.bride?.name || "Hồng";
+      const groomName = cfg?.couple?.groom?.name || "Hiệp";
+      const dateStr = cfg?.couple?.dateDisplay || "17.01.2027";
+      const venueParts = String(cfg?.onlineParty?.venueName || "Ninh Bình")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const cityStr = venueParts.length ? venueParts[venueParts.length - 1] : "Ninh Bình";
+      const guestName = String(userState?.name || "Khách mời").trim() || "Khách mời";
+      const relStr = String(relationText || "Khách quý").trim();
+      const badgeStr = userState?.quizBadge ? ` · ${userState.quizBadge}` : "";
+      const roleLine = `${relStr}${badgeStr}`;
+
+      // 1. Nền sơn son đậm bên ngoài tấm vé
+      const outerGrad = ctx.createLinearGradient(0, 0, w, h);
+      outerGrad.addColorStop(0, "#6d0e13");
+      outerGrad.addColorStop(0.5, "#42070b");
+      outerGrad.addColorStop(1, "#260306");
+      ctx.fillStyle = outerGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const halo = ctx.createRadialGradient(w / 2, 460, 40, w / 2, 520, 620);
+      halo.addColorStop(0, "rgba(240, 207, 136, 0.22)");
+      halo.addColorStop(1, "rgba(240, 207, 136, 0)");
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, w, h);
+
+      // Hoa văn chấm sao nhũ vàng nhẹ ở viền ngoài
+      ctx.fillStyle = "rgba(246, 220, 162, 0.35)";
+      const stars = [
+        [30, 140, 3], [1050, 180, 3], [28, 620, 2.5], [1052, 690, 3],
+        [32, 1120, 3], [1048, 1180, 2.5], [220, 24, 2.5], [860, 26, 3],
+        [310, 1326, 2.5], [780, 1324, 3],
+      ];
+      stars.forEach(([sx, sy, sr]) => {
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 2. Thân tấm vé VIP có lỗ bấm bán nguyệt hai bên
+      const tx = 56;
+      const ty = 52;
+      const tw = w - tx * 2;
+      const thgt = h - ty * 2;
+      const notchY = 955;
+      const nr = 28;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 12;
+      traceTicketPath(ctx, tx, ty, tw, thgt, 34, notchY, nr);
+      const cardGrad = ctx.createLinearGradient(tx, ty, tx + tw, ty + thgt);
+      cardGrad.addColorStop(0, th.bg1);
+      cardGrad.addColorStop(0.55, "#781116");
+      cardGrad.addColorStop(1, th.bg2);
+      ctx.fillStyle = cardGrad;
+      ctx.fill();
+      ctx.restore();
+
+      const goldGrad = ctx.createLinearGradient(tx, ty, tx + tw, ty + thgt);
+      goldGrad.addColorStop(0, "#fae4ad");
+      goldGrad.addColorStop(0.35, "#cfa052");
+      goldGrad.addColorStop(0.7, "#f7dfa4");
+      goldGrad.addColorStop(1, "#c89643");
+
+      traceTicketPath(ctx, tx, ty, tw, thgt, 34, notchY, nr);
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      // Khung viền chỉ vàng bên trong phần thân trên & phần cuống vé
+      ctx.strokeStyle = "rgba(246, 220, 162, 0.48)";
+      ctx.lineWidth = 1.6;
+      drawRoundedRect(ctx, tx + 20, ty + 20, tw - 40, notchY - ty - 42, 22);
+      ctx.stroke();
+      drawRoundedRect(ctx, tx + 20, notchY + 22, tw - 40, ty + thgt - notchY - 42, 22);
+      ctx.stroke();
+
+      // Hoa văn 4 góc phần thân trên
+      drawCornerOrnament(ctx, tx + 32, ty + 32, 1, 1, "#f0cf88");
+      drawCornerOrnament(ctx, tx + tw - 32, ty + 32, -1, 1, "#f0cf88");
+      drawCornerOrnament(ctx, tx + 32, notchY - 34, 1, -1, "#f0cf88");
+      drawCornerOrnament(ctx, tx + tw - 32, notchY - 34, -1, -1, "#f0cf88");
+
+      // 3. Chữ Hỷ & dải trang trí đầu vé
+      ctx.textAlign = "center";
+      ctx.strokeStyle = "rgba(240, 207, 136, 0.6)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(180, 126);
+      ctx.lineTo(484, 126);
+      ctx.moveTo(596, 126);
+      ctx.lineTo(900, 126);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(27, 5, 7, 0.45)";
+      ctx.beginPath();
+      ctx.arc(w / 2, 126, 36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = th.border;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#f9e3ad";
+      ctx.font = "400 40px serif";
+      ctx.fillText("囍", w / 2, 140);
+
+      ctx.fillStyle = th.sub;
+      ctx.font = "600 19px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("✦  VÉ CHECK-IN TIỆC CƯỚI ĐẶC BIỆT  ✦", w / 2, 194);
+
+      // 4. Tiêu đề chính "TÔI ĐI ĂN CƯỚI HỒNG & HIỆP"
+      ctx.save();
+      ctx.shadowColor = "rgba(38, 4, 6, 0.55)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = "#f8dea2";
+      const line1 = fitCanvasText(ctx, "TÔI ĐI ĂN CƯỚI", 620, "700", 44, 30, "'Be Vietnam Pro', sans-serif");
+      ctx.fillText(line1, w / 2, 256);
+
+      ctx.fillStyle = th.text;
+      const coupleUpper = `${brideName} & ${groomName}`.toUpperCase();
+      const line2 = fitCanvasText(ctx, coupleUpper, 660, "700", 72, 42, "'Noto Serif Display', Georgia, serif");
+      ctx.fillText(line2, w / 2, 336);
+      ctx.restore();
+
+      // 5. Dòng ngày & địa điểm: "17.01.2027 · Ninh Bình"
+      drawRoundedRect(ctx, w / 2 - 235, 362, 470, 48, 24);
+      ctx.fillStyle = "rgba(32, 5, 8, 0.55)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(240, 207, 136, 0.72)";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = "#fae3ae";
+      const dateLine = fitCanvasText(ctx, `✦  ${dateStr} · ${cityStr}  ✦`, 436, "600", 23, 17, "'Be Vietnam Pro', sans-serif");
+      ctx.fillText(dateLine, w / 2, 394);
+
+      // 6. Tem tròn xoay nghiêng "KHÁCH MỜI VIP"
+      ctx.save();
+      ctx.translate(888, 196);
+      ctx.rotate(-0.24);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = "rgba(116, 14, 19, 0.94)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 74, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.strokeStyle = "#f5d792";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 74, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "rgba(248, 224, 168, 0.85)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, 62, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f6dca2";
+      ctx.font = "700 13px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("★ ★ ★", 0, -32);
+      ctx.font = "700 16px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("KHÁCH MỜI", 0, -6);
+      ctx.fillStyle = "#fff9e6";
+      ctx.font = "800 32px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("VIP", 0, 28);
+      ctx.fillStyle = "#f6dca2";
+      ctx.font = "700 13px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("★ ★ ★", 0, 48);
+      ctx.restore();
+
+      // 7. Vùng sân khấu ảnh trung tâm (Cô dâu Hồng + Khách Selfie/Chibi + Chú rể Hiệp)
+      const stageX = 104;
+      const stageY = 436;
+      const stageW = 872;
+      const stageH = 486;
+
+      drawRoundedRect(ctx, stageX, stageY, stageW, stageH, 28);
+      const stageBg = ctx.createRadialGradient(w / 2, stageY + 130, 30, w / 2, stageY + 260, 480);
+      stageBg.addColorStop(0, "rgba(255, 228, 174, 0.2)");
+      stageBg.addColorStop(0.55, "rgba(88, 12, 16, 0.42)");
+      stageBg.addColorStop(1, "rgba(31, 4, 7, 0.72)");
+      ctx.fillStyle = stageBg;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(240, 207, 136, 0.62)";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Vầng sáng nền dưới chân nhân vật
+      ctx.save();
+      const floorGlow = ctx.createRadialGradient(w / 2, 845, 20, w / 2, 845, 360);
+      floorGlow.addColorStop(0, "rgba(245, 214, 146, 0.42)");
+      floorGlow.addColorStop(1, "rgba(245, 214, 146, 0)");
+      ctx.fillStyle = floorGlow;
+      ctx.beginPath();
+      ctx.ellipse(w / 2, 845, 360, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Cô dâu Hồng bên trái & Chú rể Hiệp bên phải
+      ctx.drawImage(brideImg, 132, 492, 230, 345);
+      ctx.drawImage(groomImg, 718, 492, 230, 345);
+
+      // Trung tâm: ảnh Selfie thật (bo góc/cover-crop) hoặc Chibi khách mời
+      if (selfie) {
+        const fx = 385;
+        const fy = 472;
+        const fw = 310;
+        const fh = 368;
+        const fr = 30;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetY = 8;
+        drawRoundedRect(ctx, fx, fy, fw, fh, fr);
+        ctx.fillStyle = "#3a070b";
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        drawRoundedRect(ctx, fx, fy, fw, fh, fr);
+        ctx.clip();
+        const scale = Math.max(fw / selfie.width, fh / selfie.height);
+        const dw = selfie.width * scale;
+        const dh = selfie.height * scale;
+        ctx.drawImage(selfie, fx + (fw - dw) / 2, fy + (fh - dh) / 2, dw, dh);
+        ctx.restore();
+
+        drawRoundedRect(ctx, fx, fy, fw, fh, fr);
+        ctx.strokeStyle = goldGrad;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        drawRoundedRect(ctx, fx + 7, fy + 7, fw - 14, fh - 14, fr - 5);
+        ctx.strokeStyle = "rgba(255, 250, 240, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Nhãn nhỏ trên đỉnh khung selfie
+        drawRoundedRect(ctx, w / 2 - 96, fy - 16, 192, 32, 16);
+        ctx.fillStyle = "#f0cf88";
+        ctx.fill();
+        ctx.fillStyle = "#530a0e";
+        ctx.font = "700 15px 'Be Vietnam Pro', sans-serif";
+        ctx.fillText("★ VIP CHECK-IN ★", w / 2, fy + 5);
+      } else {
+        drawRoundedRect(ctx, 404, 466, 272, 378, 136);
+        const spotGrad = ctx.createLinearGradient(540, 466, 540, 844);
+        spotGrad.addColorStop(0, "rgba(246, 220, 162, 0.22)");
+        spotGrad.addColorStop(1, "rgba(246, 220, 162, 0.04)");
+        ctx.fillStyle = spotGrad;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(240, 207, 136, 0.65)";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.drawImage(userImg, 418, 474, 244, 366);
+      }
+
+      // Nhãn tên nhỏ dưới 3 nhân vật
+      function drawNamePill(cx, py, pw, ph, label, highlight) {
+        drawRoundedRect(ctx, cx - pw / 2, py, pw, ph, ph / 2);
+        ctx.fillStyle = highlight ? "#f0cf88" : "rgba(29, 5, 8, 0.78)";
+        ctx.fill();
+        ctx.strokeStyle = highlight ? "#fff5d8" : "rgba(240, 207, 136, 0.65)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.fillStyle = highlight ? "#4e090d" : "#fff7ea";
+        const fitted = fitCanvasText(ctx, label, pw - 24, "700", 19, 14, "'Be Vietnam Pro', sans-serif");
+        ctx.fillText(fitted, cx, py + ph / 2 + 7);
+      }
+
+      drawNamePill(247, 862, 196, 38, `Cô dâu ${brideName}`, false);
+      drawNamePill(w / 2, 859, 236, 44, `★ ${guestName}`, true);
+      drawNamePill(833, 862, 196, 38, `Chú rể ${groomName}`, false);
+
+      // 8. Đường răng cưa xé vé nối giữa 2 lỗ bấm
+      ctx.save();
+      ctx.setLineDash([12, 12]);
+      ctx.strokeStyle = "rgba(246, 220, 162, 0.75)";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(tx + nr + 16, notchY);
+      ctx.lineTo(tx + tw - nr - 16, notchY);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#700f14";
+      ctx.beginPath();
+      ctx.arc(w / 2, notchY, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f5d792";
+      ctx.font = "600 18px serif";
+      ctx.fillText("✦", w / 2, notchY + 6);
+
+      // 9. Cuống vé VIP màu kem ngà độ tương phản cao
+      const stubX = 104;
+      const stubY = 988;
+      const stubW = 872;
+      const stubH = 266;
+
+      drawRoundedRect(ctx, stubX, stubY, stubW, stubH, 22);
+      ctx.fillStyle = th.stub;
+      ctx.fill();
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      drawRoundedRect(ctx, stubX + 10, stubY + 10, stubW - 20, stubH - 20, 15);
+      ctx.strokeStyle = "rgba(155, 26, 30, 0.22)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#9b1a1e";
+      ctx.font = "700 18px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText("KHÁCH MỜI DANH DỰ  ·  ĐÃ CHECK-IN TIỆC CƯỚI", w / 2, stubY + 44);
+
+      ctx.strokeStyle = "rgba(207, 160, 82, 0.65)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(250, stubY + 60);
+      ctx.lineTo(830, stubY + 60);
+      ctx.stroke();
+
+      // Tên khách mời (tự co chữ hoặc cắt "…" nếu quá dài)
+      ctx.fillStyle = th.ink;
+      const fittedGuest = fitCanvasText(ctx, guestName, 790, "700", 50, 26, "'Noto Serif Display', Georgia, serif");
+      ctx.fillText(fittedGuest, w / 2, stubY + 122);
+
+      // Vai vế nhân vật (+ danh hiệu quiz nếu có)
+      ctx.fillStyle = "#8a1519";
+      const fittedRole = fitCanvasText(ctx, roleLine, 780, "600", 24, 16, "'Be Vietnam Pro', sans-serif");
+      ctx.fillText(fittedRole, w / 2, stubY + 166);
+
+      // Đường chân cuống vé & mã check-in
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = "rgba(155, 26, 30, 0.25)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(stubX + 34, stubY + 196);
+      ctx.lineTo(stubX + stubW - 34, stubY + 196);
+      ctx.stroke();
+      ctx.restore();
+
+      const codeDate = dateStr.replace(/\D/g, "") || "17012027";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#7c5223";
+      ctx.font = "600 18px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText(`🎟️ VÉ VIP · TIỆC CƯỚI ${coupleUpper}`, stubX + 38, stubY + 232);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#9b1a1e";
+      ctx.font = "700 18px 'Be Vietnam Pro', sans-serif";
+      ctx.fillText(`MÃ CHECK-IN: HH-${codeDate}`, stubX + stubW - 38, stubY + 232);
+      ctx.textAlign = "center";
+    }
+
     function paint([brideImg, groomImg, userImg]) {
+      if (pbTheme === "vip") {
+        paintVip([brideImg, groomImg, userImg]);
+        return;
+      }
       const ctx = canvas.getContext("2d");
       const w = 1080;
       const h = 810;
