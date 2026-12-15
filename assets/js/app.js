@@ -150,12 +150,25 @@
   albumGrid.innerHTML = cfg.album
     .map(
       (item, idx) => `
-      <button type="button" class="album-item" data-album-idx="${idx}" aria-label="Xem ảnh ${idx + 1}">
+      <button type="button" class="album-item" data-album-idx="${idx}" aria-label="Xem ảnh ${idx + 1}${item.caption ? `: ${escapeHTML(item.caption)}` : ""}">
         <img src="${escapeHTML(item.src)}" alt="${escapeHTML(item.caption || `Ảnh ${idx + 1}`)}" loading="lazy" decoding="async" />
+        ${item.caption ? `<span class="album-caption">${escapeHTML(item.caption)}</span>` : ""}
       </button>
     `
     )
     .join("");
+
+  albumGrid.querySelectorAll(".album-item").forEach((btn) => {
+    const img = btn.querySelector("img");
+    if (!img) return;
+    const syncOrientation = () => {
+      if (img.naturalWidth && img.naturalHeight) {
+        btn.classList.toggle("is-landscape", img.naturalWidth > img.naturalHeight * 1.12);
+      }
+    };
+    if (img.complete) syncOrientation();
+    else img.addEventListener("load", syncOrientation, { once: true });
+  });
 
   window.WeddingLightbox.init(cfg.album);
   albumGrid.querySelectorAll("[data-album-idx]").forEach((btn) => {
@@ -375,6 +388,7 @@
     setTimeout(() => {
       splash.classList.add("is-opened");
       document.body.classList.remove("no-scroll");
+      document.body.classList.add("is-hero-ready");
     }, 680);
   }
   splash.addEventListener("click", openEnvelope);
@@ -393,6 +407,10 @@
     m.addEventListener("click", (e) => {
       if (e.target === m) m.classList.remove("is-open");
     });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    document.querySelectorAll(".modal.is-open").forEach((m) => m.classList.remove("is-open"));
   });
 
   // 8. Google Apps Script và dữ liệu lưu trên máy
@@ -778,4 +796,142 @@
       setTimeout(() => window.WeddingHall.open(), 200);
     }
   }
+
+  // 13. UI Polish: Countdown, Header/Progress, Mobile Nav & Scroll Reveal
+  (function initUiPolish() {
+    // 13a. Live Wedding Countdown
+    const cdBox = document.getElementById("hero-countdown");
+    const firstEv = cfg.events?.[0];
+    if (cdBox && firstEv?.dateISO) {
+      const targetMs = new Date(`${firstEv.dateISO}T${firstEv.startTime || "08:00"}:00+07:00`).getTime();
+      const dEl = document.getElementById("cd-days");
+      const hEl = document.getElementById("cd-hours");
+      const mEl = document.getElementById("cd-mins");
+      const sEl = document.getElementById("cd-secs");
+      const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
+
+      if (Number.isFinite(targetMs)) {
+        let timer = null;
+        const tick = () => {
+          const diff = targetMs - Date.now();
+          if (diff <= 0) {
+            cdBox.hidden = true;
+            if (timer) clearInterval(timer);
+            return;
+          }
+          const totalSec = Math.floor(diff / 1000);
+          const days = Math.floor(totalSec / 86400);
+          const hours = Math.floor((totalSec % 86400) / 3600);
+          const mins = Math.floor((totalSec % 3600) / 60);
+          const secs = totalSec % 60;
+          if (dEl) dEl.textContent = String(days);
+          if (hEl) hEl.textContent = pad(hours);
+          if (mEl) mEl.textContent = pad(mins);
+          if (sEl) sEl.textContent = pad(secs);
+        };
+        tick();
+        timer = setInterval(tick, 1000);
+      }
+    }
+
+    // 13b. Sticky Header State & Reading Progress Bar
+    const header = document.getElementById("wp-head");
+    const progress = document.getElementById("read-progress");
+    let scrollTicking = false;
+    const syncScrollUi = () => {
+      scrollTicking = false;
+      const y = window.scrollY || window.pageYOffset || 0;
+      if (header) header.classList.toggle("is-scrolled", y > 40);
+      if (progress) {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = docH > 0 ? Math.min(1, Math.max(0, y / docH)) : 0;
+        progress.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        progress.classList.toggle("is-visible", y > 60);
+      }
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(syncScrollUi);
+      },
+      { passive: true }
+    );
+    syncScrollUi();
+
+    // 13c. Mobile Quick-Nav Drawer
+    const menuBtn = document.getElementById("btn-mobile-menu");
+    const mobileNav = document.getElementById("mobile-nav");
+    if (menuBtn && mobileNav) {
+      const setMenuOpen = (open) => {
+        mobileNav.classList.toggle("is-open", open);
+        mobileNav.setAttribute("aria-hidden", open ? "false" : "true");
+        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+      menuBtn.addEventListener("click", () => {
+        setMenuOpen(!mobileNav.classList.contains("is-open"));
+      });
+      mobileNav.addEventListener("click", (e) => {
+        if (e.target === mobileNav || e.target.closest("a")) setMenuOpen(false);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && mobileNav.classList.contains("is-open")) setMenuOpen(false);
+      });
+      window.addEventListener(
+        "resize",
+        () => {
+          if (window.innerWidth > 960 && mobileNav.classList.contains("is-open")) setMenuOpen(false);
+        },
+        { passive: true }
+      );
+    }
+
+    // 13d. Active Nav Section Highlight
+    const navAnchors = Array.from(document.querySelectorAll(".nav-links a[href^='#'], .mobile-nav-panel a[href^='#']"));
+    const sections = Array.from(document.querySelectorAll("main section[id]"));
+    if (navAnchors.length && sections.length && "IntersectionObserver" in window) {
+      const setActive = (id) => {
+        navAnchors.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${id}`));
+      };
+      const navObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) setActive(entry.target.id);
+          });
+        },
+        { rootMargin: "-30% 0px -55% 0px", threshold: 0.01 }
+      );
+      sections.forEach((sec) => navObserver.observe(sec));
+    }
+
+    // 13e. Lightweight Scroll Reveal (respects prefers-reduced-motion)
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const revealTargets = Array.from(
+      document.querySelectorAll(
+        ".section-head, .invite-card, .parents-grid, .person-card, .story-item, .event-card, .live-banner, .album-item, .rsvp-card, .wish-form-card, .gift-band-inner"
+      )
+    );
+    if (!reduceMotion && "IntersectionObserver" in window && revealTargets.length) {
+      revealTargets.forEach((el) => {
+        el.classList.add("reveal");
+        const parent = el.parentElement;
+        if (parent && (parent.matches(".couple-grid, .events-grid, .album-grid"))) {
+          const idx = Array.from(parent.children).indexOf(el);
+          el.style.setProperty("--reveal-delay", `${Math.min(idx % 4, 3) * 65}ms`);
+        }
+      });
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-revealed");
+            revealObserver.unobserve(entry.target);
+          });
+        },
+        { rootMargin: "0px 0px -6% 0px", threshold: 0.06 }
+      );
+      revealTargets.forEach((el) => revealObserver.observe(el));
+    }
+  })();
 })();

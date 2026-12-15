@@ -9,23 +9,23 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Hồng &amp; Hiệp | Thiệp Mời Cưới — 17.01.2027" />
     <meta property="og:description" content="Trân trọng kính mời bạn đến chung vui ngày trọng đại của Hồng & Hiệp (Chủ nhật, 17.01.2027 · tức 10/12 năm Bính Ngọ)." />
-    <meta property="og:image" content="https://honghiep.pages.dev/assets/images/og-cover.jpg?v=31" />
+    <meta property="og:image" content="https://honghiep.pages.dev/assets/images/og-cover.jpg?v=32" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="vi_VN" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://honghiep.pages.dev/assets/images/og-cover.jpg?v=31" />
+    <meta name="twitter:image" content="https://honghiep.pages.dev/assets/images/og-cover.jpg?v=32" />
     <meta property="og:url" content="https://honghiep.pages.dev/" />
     <link rel="canonical" href="https://honghiep.pages.dev/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,400;1,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./assets/css/style.css?v=31" />
-    <link rel="stylesheet" href="./assets/css/hall.css?v=31" />
-    <link rel="stylesheet" href="./assets/css/hall-mic.css?v=31" />
+    <link rel="stylesheet" href="./assets/css/style.css?v=32" />
+    <link rel="stylesheet" href="./assets/css/hall.css?v=32" />
+    <link rel="stylesheet" href="./assets/css/hall-mic.css?v=32" />
   </head>
   <body class="no-scroll">
     <!-- 1. OPENING ENVELOPE SPLASH -->
@@ -49,8 +49,11 @@
       <div class="splash-hint">Chạm để mở thiệp</div>
     </div>
 
+    <!-- READING PROGRESS -->
+    <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
     <!-- 2. STICKY HEADER -->
-    <header class="wp-head">
+    <header class="wp-head" id="wp-head">
       <a class="brand" href="#top" id="brand-monogram">
         <span>H</span><span class="brand-xi">囍</span><span>H</span>
       </a>
@@ -89,8 +92,39 @@
             <circle cx="18" cy="16" r="3"></circle>
           </svg>
         </button>
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="btn-mobile-menu"
+          aria-label="Mở mục lục thiệp cưới"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+        >
+          <svg class="menu-icon-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg class="menu-icon-close" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
       </div>
     </header>
+
+    <!-- MOBILE QUICK NAV DRAWER -->
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mục lục nhanh" aria-hidden="true">
+      <div class="mobile-nav-panel">
+        <a href="#loi-moi">Lời mời &amp; Gia đình</a>
+        <a href="#chuyen-tinh">Chuyện tình của chúng mình</a>
+        <a href="#le-cuoi">Lịch trình &amp; Chỉ đường</a>
+        <a href="#album">Album ảnh cưới</a>
+        <a href="#xac-nhan">Xác nhận tham dự (RSVP)</a>
+        <a href="#luu-but">Sổ lưu bút</a>
+        <a href="#mung-cuoi">Hộp mừng cưới</a>
+      </div>
+    </nav>
 
     <main id="top">
       <!-- 3. HERO -->
@@ -103,6 +137,12 @@
             <div class="hero-badge" id="hero-badge">Thiệp mời cưới</div>
             <h2 class="hero-title" id="hero-title">Hồng <em>và</em> Hiệp</h2>
             <p class="hero-date" id="hero-date"></p>
+            <div class="hero-countdown" id="hero-countdown" aria-label="Đếm ngược đến ngày cưới">
+              <div class="cd-unit"><span class="cd-num" id="cd-days">--</span><span class="cd-lbl">Ngày</span></div>
+              <div class="cd-unit"><span class="cd-num" id="cd-hours">--</span><span class="cd-lbl">Giờ</span></div>
+              <div class="cd-unit"><span class="cd-num" id="cd-mins">--</span><span class="cd-lbl">Phút</span></div>
+              <div class="cd-unit"><span class="cd-num" id="cd-secs">--</span><span class="cd-lbl">Giây</span></div>
+            </div>
             <div class="hero-ctas">
               <a href="#xac-nhan" class="btn btn-primary">Xác nhận tham dự</a>
               <button type="button" class="btn btn-glass" id="hero-party-btn" data-open-party>
@@ -116,6 +156,13 @@
               </button>
             </div>
           </div>
+          <a href="#loi-moi" class="hero-scroll-cue" aria-label="Cuộn xuống xem thiệp mời">
+            <span>Khám phá thiệp</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 5v14"></path>
+              <path d="M19 12l-7 7-7-7"></path>
+            </svg>
+          </a>
         </div>
       </section>
 
@@ -541,16 +588,16 @@
 
     <!-- Thư viện QR nhẹ để vẽ QR vào Ảnh báo hỷ <canvas> không bị lỗi CORS -->
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-    <script src="./config.js?v=31"></script>
-    <script src="./assets/js/calendar.js?v=31"></script>
-    <script src="./assets/js/lightbox.js?v=31"></script>
-    <script src="./assets/js/gift.js?v=31"></script>
-    <script src="./assets/js/share-card.js?v=31"></script>
-    <script src="./assets/js/hall-art.js?v=31"></script>
-    <script src="./assets/js/hall-fun.js?v=31"></script>
-    <script src="./assets/js/hall-extras.js?v=31"></script>
-    <script src="./assets/js/hall-mic.js?v=31"></script>
-    <script src="./assets/js/hall.js?v=31"></script>
-    <script src="./assets/js/app.js?v=31"></script>
+    <script src="./config.js?v=32"></script>
+    <script src="./assets/js/calendar.js?v=32"></script>
+    <script src="./assets/js/lightbox.js?v=32"></script>
+    <script src="./assets/js/gift.js?v=32"></script>
+    <script src="./assets/js/share-card.js?v=32"></script>
+    <script src="./assets/js/hall-art.js?v=32"></script>
+    <script src="./assets/js/hall-fun.js?v=32"></script>
+    <script src="./assets/js/hall-extras.js?v=32"></script>
+    <script src="./assets/js/hall-mic.js?v=32"></script>
+    <script src="./assets/js/hall.js?v=32"></script>
+    <script src="./assets/js/app.js?v=32"></script>
   </body>
 </html>
