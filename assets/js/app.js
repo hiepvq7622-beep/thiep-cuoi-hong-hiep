@@ -142,7 +142,7 @@
         <p class="event-venue">${escapeHTML(ev.venue)}</p>
         <p class="event-address">${escapeHTML(ev.address)}</p>
         <div class="event-actions">
-          <a class="btn btn-outline" href="${escapeHTML(ev.mapUrl)}" target="_blank" rel="noopener">Xem bản đồ</a>
+          <a class="btn btn-outline hr-pulse-soft" href="${escapeHTML(ev.mapUrl)}" target="_blank" rel="noopener">Xem bản đồ</a>
           <button type="button" class="btn btn-primary" data-cal-event="${escapeHTML(ev.id)}">Thêm vào lịch</button>
         </div>
       </article>
@@ -436,6 +436,7 @@
       splash.classList.add("is-opened");
       document.body.classList.remove("no-scroll");
       document.body.classList.add("is-hero-ready");
+      window.dispatchEvent(new CustomEvent("wedding:envelope-opened"));
     }, 680);
   }
   splash.addEventListener("click", openEnvelope);
@@ -957,33 +958,89 @@
       sections.forEach((sec) => navObserver.observe(sec));
     }
 
-    // 13e. Lightweight Scroll Reveal (respects prefers-reduced-motion)
+    // 13e. Hoa Rum Signature Text & Element Reveal Choreography
     const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const revealTargets = Array.from(
-      document.querySelectorAll(
-        ".hr-party-card, .hr-feature-portrait, .hr-invite-block, .event-card, .hr-timeline-card, .story-item, .album-item, .hr-finale-card"
-      )
-    );
-    if (!reduceMotion && "IntersectionObserver" in window && revealTargets.length) {
-      revealTargets.forEach((el) => {
-        el.classList.add("reveal");
-        const parent = el.parentElement;
-        if (parent && parent.matches(".hr-album-grid, .hr-events-list")) {
-          const idx = Array.from(parent.children).indexOf(el);
-          el.style.setProperty("--reveal-delay", `${Math.min(idx % 2, 1) * 70}ms`);
-        }
-      });
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      const heroSpecs = [
+        [".hr-save-date", "fx-slideInRight", "2.8s"],
+        [".hr-polaroid--left", "fx-zoomInLeftTilt", "2s"],
+        [".hr-polaroid--right", "fx-zoomInRightTilt", "2s"],
+        [".hr-tagline", "fx-slideInLeft", "2.8s"],
+        [".hr-hero-subdate", "fx-fadeIn", "2.4s"],
+      ];
+
+      const scrollSpecs = [
+        // Monogram & Countdown & Tiệc Online
+        [".hr-tick-kicker", "fx-fadeInLeft", "2.6s"],
+        [".hr-tick-grid", "fx-fadeInRight", "2.6s"],
+        [".hr-party-card", "fx-zoomIn", "2s"],
+        // Couple portrait, salutation, polaroid labels & two families
+        [".hr-feature-frame", "fx-flipInY", "2s"],
+        [".hr-invite-block", "fx-zoomIn", "2.6s"],
+        [".person-body", "fx-slideInUp", "2s"],
+        [".hr-floral--couple-br", "fx-zoomIn", "2.6s"],
+        [".hr-parents-grid .parent-box:first-child", "fx-slideInLeft", "2.6s"],
+        [".hr-parents-grid .parent-box:last-child", "fx-slideInRight", "2.6s"],
+        // Events details & Timeline & Dress code
+        [".event-card .event-title", "fx-zoomIn", "2.4s"],
+        [".event-card .hr-event-date-row", "fx-zoomIn", "2.4s"],
+        [".event-card .hr-event-lunar", "fx-fadeIn", "2.4s"],
+        [".event-card .hr-event-pin", "fx-zoomIn", "2.4s"],
+        [".event-card .event-venue", "fx-fadeIn", "2.4s"],
+        [".event-card .event-address", "fx-fadeIn", "2.4s"],
+        [".hr-timeline-card", "fx-zoomIn", "2s"],
+        [".hr-dresscode", "fx-fadeIn", "2s"],
+        // Love story alternating text
+        [".story-item:nth-child(odd) .story-copy", "fx-fadeInRight", "2.2s"],
+        [".story-item:nth-child(even) .story-copy", "fx-fadeInLeft", "2.2s"],
+        // Album photo cells
+        [".hr-album-grid .album-item", "fx-zoomIn", "2.4s"],
+        // RSVP, Guestbook, Gift leads & cards
+        [".hr-rsvp-sec .hr-sec-lead", "fx-fadeIn", "2s"],
+        [".wish-form-card", "fx-zoomIn", "2s"],
+        [".hr-gift-lead", "fx-fadeIn", "2s"],
+        // Finale & Footer
+        [".hr-finale-card", "fx-zoomIn", "2s"],
+        [".hr-footer-script", "fx-zoomIn", "2.8s"],
+        [".hr-footer .foot-title", "fx-fadeInUp", "2.4s"],
+        [".hr-footer-note", "fx-fadeInUp", "2.6s"],
+      ];
+
+      const prepNodes = (specs) => {
+        const list = [];
+        specs.forEach(([sel, fx, dur]) => {
+          document.querySelectorAll(sel).forEach((el) => {
+            el.classList.add("hr-reveal", fx);
+            el.style.animationDuration = dur;
+            list.push(el);
+          });
+        });
+        return list;
+      };
+
+      const heroNodes = prepNodes(heroSpecs);
+      const scrollNodes = prepNodes(scrollSpecs);
+
+      const triggerHero = () => {
+        heroNodes.forEach((el) => el.classList.add("reveal-in"));
+      };
+      if (document.body.classList.contains("is-hero-ready") || !document.body.classList.contains("no-scroll")) {
+        triggerHero();
+      } else {
+        window.addEventListener("wedding:envelope-opened", triggerHero, { once: true });
+      }
+
       const revealObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
-            entry.target.classList.add("is-revealed");
+            entry.target.classList.add("reveal-in");
             revealObserver.unobserve(entry.target);
           });
         },
-        { rootMargin: "0px 0px -5% 0px", threshold: 0.05 }
+        { rootMargin: "0px 0px -6% 0px", threshold: 0.08 }
       );
-      revealTargets.forEach((el) => revealObserver.observe(el));
+      scrollNodes.forEach((el) => revealObserver.observe(el));
     }
   })();
 })();
