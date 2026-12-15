@@ -3,73 +3,88 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#9b1a1e" />
+    <meta name="theme-color" content="#6b1526" />
     <title>Hồng &amp; Hiệp | Thiệp Mời Cưới</title>
     <meta name="description" content="Trân trọng kính mời bạn đến chung vui ngày trọng đại của Hồng & Hiệp — Chủ nhật, 17.01.2027." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Hồng &amp; Hiệp | Thiệp Mời Cưới — 17.01.2027" />
     <meta property="og:description" content="Trân trọng kính mời bạn đến chung vui ngày trọng đại của Hồng & Hiệp (Chủ nhật, 17.01.2027 · tức 10/12 năm Bính Ngọ)." />
-    <meta property="og:image" content="https://honghiep.pages.dev/assets/images/og-cover.jpg?v=32" />
+    <meta property="og:image" content="https://honghiep.pages.dev/assets/images/og-cover.jpg?v=33" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="vi_VN" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://honghiep.pages.dev/assets/images/og-cover.jpg?v=32" />
+    <meta name="twitter:image" content="https://honghiep.pages.dev/assets/images/og-cover.jpg?v=33" />
     <meta property="og:url" content="https://honghiep.pages.dev/" />
     <link rel="canonical" href="https://honghiep.pages.dev/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./assets/css/style.css?v=32" />
-    <link rel="stylesheet" href="./assets/css/hall.css?v=32" />
-    <link rel="stylesheet" href="./assets/css/hall-mic.css?v=32" />
+    <link rel="stylesheet" href="./assets/css/style.css?v=33" />
+    <link rel="stylesheet" href="./assets/css/hall.css?v=33" />
+    <link rel="stylesheet" href="./assets/css/hall-mic.css?v=33" />
   </head>
-  <body class="no-scroll">
-    <!-- 1. OPENING ENVELOPE SPLASH -->
-    <div id="envelope-splash" class="envelope-splash" role="button" tabindex="0" aria-label="Chạm để mở thiệp mời cưới">
-      <div class="splash-meta">
-        <div class="splash-badge" id="splash-badge">Thiệp mời cưới</div>
-        <h1 class="splash-guest" id="splash-guest">Thiệp mời gửi tới Quý khách</h1>
-      </div>
-
-      <div class="envelope-stage" aria-hidden="true">
-        <div class="envelope-back"></div>
-        <div class="envelope-card">
-          <div class="envelope-card-kicker">Trân trọng kính mời</div>
-          <div class="envelope-card-names" id="splash-names">Hồng &amp; Hiệp</div>
-          <div class="envelope-card-date" id="splash-date">17.01.2027</div>
-        </div>
-        <div class="envelope-front"></div>
-        <div class="envelope-seal">囍</div>
-      </div>
-
-      <div class="splash-hint">Chạm để mở thiệp</div>
-    </div>
-
-    <!-- READING PROGRESS -->
+  <body class="no-scroll hr-body">
+    <!-- READING PROGRESS BAR -->
     <div class="read-progress" id="read-progress" aria-hidden="true"></div>
 
-    <!-- 2. STICKY HEADER -->
-    <header class="wp-head" id="wp-head">
-      <a class="brand" href="#top" id="brand-monogram">
+    <!-- 1. OPENING ENVELOPE COVER (HOA RUM PAPER STATIONERY) -->
+    <div id="envelope-splash" class="envelope-splash hr-welcome" role="button" tabindex="0" aria-label="Chạm vào thiệp để mở">
+      <div class="hr-welcome-stage">
+        <div class="hr-welcome-top">
+          <div class="splash-badge" id="splash-badge">Thân mời</div>
+          <h1 class="splash-guest" id="splash-guest">Quý khách</h1>
+        </div>
+
+        <div class="hr-env-closed" aria-hidden="true">
+          <img class="hr-floral hr-floral--welcome-tl" src="./assets/images/theme/calla-stem.svg" alt="" />
+          <img class="hr-floral hr-floral--welcome-br" src="./assets/images/theme/calla-bouquet.svg" alt="" />
+
+          <div class="hr-env-peek">
+            <img src="./assets/images/album-09.webp" alt="" />
+          </div>
+
+          <div class="hr-env-body">
+            <div class="hr-env-flap-top"></div>
+            <div class="hr-env-flap-bottom"></div>
+            <div class="hr-env-sheen"></div>
+            <img class="hr-wax-seal" src="./assets/images/theme/wax-seal.svg" alt="" />
+          </div>
+        </div>
+
+        <div class="splash-hint hr-open-hint">
+          <span>Chạm vào thiệp để mở</span>
+        </div>
+
+        <div class="hr-welcome-foot">
+          <div class="hr-welcome-script">Thiệp Mời</div>
+          <div class="hr-welcome-names" id="splash-names">Hồng &amp; Hiệp</div>
+          <div class="hr-welcome-date" id="splash-date">17.01.2027</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOATING COMPACT CONTROLS (OUTSIDE 480px CARD — KHÔNG CHE THIỆP) -->
+    <header class="wp-head hr-float-bar" id="wp-head">
+      <a class="brand sr-only" href="#top" id="brand-monogram">
         <span>H</span><span class="brand-xi">囍</span><span>H</span>
       </a>
 
-      <nav class="nav-links" aria-label="Điều hướng">
-        <a href="#loi-moi">Lời mời</a>
-        <a href="#chuyen-tinh">Chuyện tình</a>
-        <a href="#le-cuoi">Lễ cưới</a>
-        <a href="#album">Album</a>
-        <a href="#xac-nhan">Tham dự</a>
-        <a href="#luu-but">Lưu bút</a>
-        <a href="#mung-cuoi">Mừng cưới</a>
-      </nav>
+      <div class="hr-float-left">
+        <button type="button" class="icon-btn hr-music-fab" id="btn-music" title="Bật/tắt nhạc nền" aria-label="Bật/tắt nhạc nền">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </button>
+      </div>
 
-      <div class="head-actions">
-        <button type="button" class="live-pill" id="header-party-btn" data-open-party>
+      <div class="hr-float-right head-actions">
+        <button type="button" class="live-pill hr-party-fab" id="header-party-btn" data-open-party>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
             <circle cx="9" cy="7" r="4"></circle>
@@ -78,34 +93,27 @@
           </svg>
           Tiệc online
         </button>
-        <button type="button" class="icon-btn" id="btn-share-card" title="Tạo ảnh báo hỷ" aria-label="Tạo ảnh báo hỷ">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" class="icon-btn hr-fab-btn" id="btn-share-card" title="Tạo ảnh báo hỷ" aria-label="Tạo ảnh báo hỷ">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="18" height="18" rx="3"></rect>
             <circle cx="8.5" cy="8.5" r="1.5"></circle>
             <path d="M21 15l-5-5L5 21"></path>
           </svg>
         </button>
-        <button type="button" class="icon-btn" id="btn-music" title="Bật/tắt nhạc nền" aria-label="Bật/tắt nhạc nền">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M9 18V5l12-2v13"></path>
-            <circle cx="6" cy="18" r="3"></circle>
-            <circle cx="18" cy="16" r="3"></circle>
-          </svg>
-        </button>
         <button
           type="button"
-          class="icon-btn mobile-menu-btn"
+          class="icon-btn hr-fab-btn mobile-menu-btn"
           id="btn-mobile-menu"
           aria-label="Mở mục lục thiệp cưới"
           aria-expanded="false"
           aria-controls="mobile-nav"
         >
-          <svg class="menu-icon-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <svg class="menu-icon-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="4" y1="7" x2="20" y2="7"></line>
             <line x1="4" y1="12" x2="20" y2="12"></line>
             <line x1="4" y1="17" x2="20" y2="17"></line>
           </svg>
-          <svg class="menu-icon-close" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <svg class="menu-icon-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="6" y1="6" x2="18" y2="18"></line>
             <line x1="18" y1="6" x2="6" y2="18"></line>
           </svg>
@@ -113,40 +121,159 @@
       </div>
     </header>
 
-    <!-- MOBILE QUICK NAV DRAWER -->
+    <!-- QUICK NAV DRAWER -->
     <nav class="mobile-nav" id="mobile-nav" aria-label="Mục lục nhanh" aria-hidden="true">
       <div class="mobile-nav-panel">
-        <a href="#loi-moi">Lời mời &amp; Gia đình</a>
+        <div class="mobile-nav-head">Mục lục thiệp cưới</div>
+        <a href="#top">Phong bì &amp; Lịch cưới</a>
+        <a href="#loi-moi">Cô dâu &amp; Chú rể</a>
+        <a href="#le-cuoi">Thông tin Lễ cưới &amp; Lịch trình</a>
         <a href="#chuyen-tinh">Chuyện tình của chúng mình</a>
-        <a href="#le-cuoi">Lịch trình &amp; Chỉ đường</a>
-        <a href="#album">Album ảnh cưới</a>
-        <a href="#xac-nhan">Xác nhận tham dự (RSVP)</a>
+        <a href="#album">Album hình cưới</a>
+        <a href="#xac-nhan">Xác nhận tham dự</a>
         <a href="#luu-but">Sổ lưu bút</a>
-        <a href="#mung-cuoi">Hộp mừng cưới</a>
+        <a href="#mung-cuoi">Gửi quà mừng cưới</a>
       </div>
     </nav>
 
-    <main id="top">
-      <!-- 3. HERO -->
-      <section class="wp-hero">
-        <img id="hero-bg" class="hero-bg" src="" alt="Ảnh cưới cặp đôi" />
-        <div class="hero-scrim"></div>
+    <!-- CENTERED 480px HOA RUM PAPER SHELL -->
+    <div class="hr-shell">
+      <main id="top" class="hr-page">
+        <!-- 2. HERO: OPENED ENVELOPE & TWO TILTED POLAROIDS -->
+        <section class="hr-hero" aria-label="Thiệp cưới">
+          <div class="hr-hero-kicker" id="hero-badge">Thiệp mời cưới</div>
+          <h2 class="hr-save-date">Save our date!</h2>
+          <span class="sr-only" id="hero-title">Hồng và Hiệp</span>
 
-        <div class="wrap hero-inner">
-          <div class="hero-copy">
-            <div class="hero-badge" id="hero-badge">Thiệp mời cưới</div>
-            <h2 class="hero-title" id="hero-title">Hồng <em>và</em> Hiệp</h2>
-            <p class="hero-date" id="hero-date"></p>
-            <div class="hero-countdown" id="hero-countdown" aria-label="Đếm ngược đến ngày cưới">
-              <div class="cd-unit"><span class="cd-num" id="cd-days">--</span><span class="cd-lbl">Ngày</span></div>
-              <div class="cd-unit"><span class="cd-num" id="cd-hours">--</span><span class="cd-lbl">Giờ</span></div>
-              <div class="cd-unit"><span class="cd-num" id="cd-mins">--</span><span class="cd-lbl">Phút</span></div>
-              <div class="cd-unit"><span class="cd-num" id="cd-secs">--</span><span class="cd-lbl">Giây</span></div>
+          <div class="hr-env-open">
+            <img class="hr-floral hr-floral--hero-l" src="./assets/images/theme/calla-stem.svg" alt="" aria-hidden="true" />
+            <img class="hr-floral hr-floral--hero-r" src="./assets/images/theme/calla-bouquet.svg" alt="" aria-hidden="true" />
+
+            <!-- Opened envelope back flap -->
+            <div class="hr-env-open-flap" aria-hidden="true"></div>
+            <div class="hr-env-open-back" aria-hidden="true"></div>
+
+            <!-- Two overlapping tilted polaroids -->
+            <figure class="hr-polaroid hr-polaroid--left">
+              <div class="hr-polaroid-img">
+                <img src="./assets/images/album-12.webp" alt="Hồng và Hiệp dưới khăn voan" />
+              </div>
+              <figcaption class="hr-polaroid-cap">
+                <span>Hồng</span>
+                <span class="hr-cap-heart" aria-hidden="true">♥</span>
+                <span>Hiệp</span>
+              </figcaption>
+            </figure>
+
+            <figure class="hr-polaroid hr-polaroid--right">
+              <div class="hr-polaroid-img">
+                <img src="./assets/images/album-09.webp" alt="Hồng và Hiệp cầm sổ Vows" />
+              </div>
+              <figcaption class="hr-polaroid-cap hr-polaroid-cap--date">17.01.2027</figcaption>
+            </figure>
+
+            <!-- Front pocket & wax seal -->
+            <div class="hr-env-open-pocket" aria-hidden="true">
+              <img class="hr-wax-seal hr-wax-seal--hero" src="./assets/images/theme/wax-seal.svg" alt="" />
             </div>
-            <div class="hero-ctas">
-              <a href="#xac-nhan" class="btn btn-primary">Xác nhận tham dự</a>
-              <button type="button" class="btn btn-glass" id="hero-party-btn" data-open-party>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          </div>
+
+          <p class="hr-tagline">Một tình yêu được khắc trên tim</p>
+          <p class="hr-hero-subdate" id="hero-date"></p>
+        </section>
+
+        <!-- 3. JANUARY 2027 FROSTED PHOTO CALENDAR -->
+        <section class="hr-calendar-band" aria-label="Lịch ngày cưới tháng 01 năm 2027">
+          <img id="hero-bg" class="hr-cal-bg" src="" alt="Ảnh cưới Hồng và Hiệp" />
+          <div class="hr-cal-veil" aria-hidden="true"></div>
+
+          <div class="hr-cal-inner">
+            <h3 class="hr-cal-month">Tháng 01 - 2027</h3>
+            <div class="hr-cal-grid" role="table" aria-label="Lịch tháng 1 năm 2027">
+              <div class="hr-cal-dow">T2</div>
+              <div class="hr-cal-dow">T3</div>
+              <div class="hr-cal-dow">T4</div>
+              <div class="hr-cal-dow">T5</div>
+              <div class="hr-cal-dow">T6</div>
+              <div class="hr-cal-dow">T7</div>
+              <div class="hr-cal-dow">CN</div>
+
+              <span class="hr-cal-empty"></span>
+              <span class="hr-cal-empty"></span>
+              <span class="hr-cal-empty"></span>
+              <span class="hr-cal-empty"></span>
+              <span class="hr-cal-day">1</span>
+              <span class="hr-cal-day">2</span>
+              <span class="hr-cal-day">3</span>
+
+              <span class="hr-cal-day">4</span>
+              <span class="hr-cal-day">5</span>
+              <span class="hr-cal-day">6</span>
+              <span class="hr-cal-day">7</span>
+              <span class="hr-cal-day">8</span>
+              <span class="hr-cal-day">9</span>
+              <span class="hr-cal-day">10</span>
+
+              <span class="hr-cal-day">11</span>
+              <span class="hr-cal-day">12</span>
+              <span class="hr-cal-day">13</span>
+              <span class="hr-cal-day">14</span>
+              <span class="hr-cal-day">15</span>
+              <span class="hr-cal-day">16</span>
+              <span class="hr-cal-day is-wedding-day" aria-label="Ngày cưới Chủ nhật 17 tháng 1 năm 2027">
+                <svg class="hr-cal-heart" viewBox="0 0 64 58" aria-hidden="true">
+                  <path d="M32 55.6C29.6 53.5 4 36.2 4 19.2 4 9.5 11.4 3 20.1 3c5.3 0 9.6 2.8 11.9 7 2.3-4.2 6.6-7 11.9-7C52.6 3 60 9.5 60 19.2c0 17-25.6 34.3-28 36.4z" fill="#ffffff" />
+                </svg>
+                <span>17</span>
+              </span>
+
+              <span class="hr-cal-day">18</span>
+              <span class="hr-cal-day">19</span>
+              <span class="hr-cal-day">20</span>
+              <span class="hr-cal-day">21</span>
+              <span class="hr-cal-day">22</span>
+              <span class="hr-cal-day">23</span>
+              <span class="hr-cal-day">24</span>
+
+              <span class="hr-cal-day">25</span>
+              <span class="hr-cal-day">26</span>
+              <span class="hr-cal-day">27</span>
+              <span class="hr-cal-day">28</span>
+              <span class="hr-cal-day">29</span>
+              <span class="hr-cal-day">30</span>
+              <span class="hr-cal-day">31</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. MONOGRAM, COUNTDOWN & ONLINE PARTY PROMO -->
+        <section class="hr-sec hr-tick-sec">
+          <img class="hr-floral hr-floral--tick-r" src="./assets/images/theme/calla-stem.svg" alt="" aria-hidden="true" />
+
+          <div class="hr-monogram">
+            <img src="./assets/images/theme/monogram-wreath.svg" alt="" aria-hidden="true" />
+            <div class="hr-monogram-letters" aria-label="Hồng và Hiệp">
+              <span>H</span><small>&amp;</small><span>H</span>
+            </div>
+          </div>
+
+          <p class="hr-tick-kicker">Happily ever after starts in...</p>
+
+          <div class="hr-tick-grid" id="hero-countdown" aria-label="Đếm ngược đến ngày cưới">
+            <div class="hr-tick-item"><span class="hr-tick-num" id="cd-days">--</span><span class="hr-tick-lbl">Ngày</span></div>
+            <div class="hr-tick-item"><span class="hr-tick-num" id="cd-hours">--</span><span class="hr-tick-lbl">Giờ</span></div>
+            <div class="hr-tick-item"><span class="hr-tick-num" id="cd-mins">--</span><span class="hr-tick-lbl">Phút</span></div>
+            <div class="hr-tick-item"><span class="hr-tick-num" id="cd-secs">--</span><span class="hr-tick-lbl">Giây</span></div>
+          </div>
+
+          <!-- TIỆC CƯỚI ONLINE — NỔI BẬT NGAY ĐẦU THIỆP -->
+          <div class="hr-party-card" id="party-promo-box">
+            <div class="hr-party-eyebrow">Trải nghiệm tương tác đặc biệt</div>
+            <h3 class="hr-party-title">Tiệc Cưới Online</h3>
+            <p class="hr-party-desc" id="party-promo-desc"></p>
+            <div class="hr-party-actions">
+              <button type="button" class="hr-btn hr-btn--wine" id="hero-party-btn" data-open-party>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                   <circle cx="9" cy="7" r="4"></circle>
                   <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -154,117 +281,122 @@
                 </svg>
                 Vào tiệc cưới online
               </button>
+              <a href="#xac-nhan" class="hr-btn hr-btn--outline">Xác nhận tham dự</a>
             </div>
           </div>
-          <a href="#loi-moi" class="hero-scroll-cue" aria-label="Cuộn xuống xem thiệp mời">
-            <span>Khám phá thiệp</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M12 5v14"></path>
-              <path d="M19 12l-7 7-7-7"></path>
-            </svg>
-          </a>
-        </div>
-      </section>
+        </section>
 
-      <!-- 4. LỜI MỜI & GIA ĐÌNH -->
-      <section id="loi-moi" class="section">
-        <div class="wrap">
-          <div class="invite-card">
-            <span class="section-kicker">Trân trọng kính mời</span>
-            <h2 class="invite-guest" id="invite-guest">Quý khách</h2>
-            <p class="invite-text" id="invite-message"></p>
-            <div class="ornament" aria-hidden="true">❖</div>
-          </div>
-
-          <div class="parents-grid" id="parents-grid"></div>
-          <div class="couple-grid" id="couple-grid"></div>
-        </div>
-      </section>
-
-      <!-- 5. CHUYỆN TÌNH -->
-      <section id="chuyen-tinh" class="section section-tinted">
-        <div class="wrap">
-          <div class="section-head">
-            <span class="section-kicker">Hành trình bên nhau</span>
-            <h2 class="section-title">Chuyện tình của chúng mình</h2>
-            <p class="section-sub">Những dấu mốc nhỏ đã dẫn hai đứa tới ngày hôm nay.</p>
-          </div>
-          <div class="timeline" id="story-timeline"></div>
-        </div>
-      </section>
-
-      <!-- 6. LỊCH TRÌNH LỄ CƯỚI -->
-      <section id="le-cuoi" class="section">
-        <div class="wrap">
-          <div class="section-head">
-            <span class="section-kicker">Thời gian &amp; Địa điểm</span>
-            <h2 class="section-title">Lịch trình ngày vui</h2>
-            <p class="section-sub" id="schedule-date-sub"></p>
-          </div>
-          <div class="events-grid" id="events-grid"></div>
-
-          <div class="live-banner" id="party-promo-box">
-            <div>
-              <span class="section-kicker" style="margin-bottom: 4px">Trải nghiệm tương tác</span>
-              <h3>Tiệc cưới online</h3>
-              <p id="party-promo-desc"></p>
+        <!-- 5. COUPLE PORTRAIT, PERSONALIZED SALUTATION & DUAL POLAROIDS -->
+        <section id="loi-moi" class="hr-sec hr-couple-sec">
+          <div class="hr-feature-portrait">
+            <img class="hr-floral hr-floral--portrait-bl" src="./assets/images/theme/calla-bouquet.svg" alt="" aria-hidden="true" />
+            <div class="hr-feature-frame">
+              <img src="./assets/images/album-11.webp" alt="Hồng và Hiệp" loading="lazy" />
             </div>
-            <button type="button" class="btn btn-primary" data-open-party>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-              Vào tiệc cưới online
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 7. ALBUM ẢNH -->
-      <section id="album" class="section section-tinted">
-        <div class="wrap">
-          <div class="section-head">
-            <span class="section-kicker">Khoảnh khắc</span>
-            <h2 class="section-title">Album ảnh cưới</h2>
-            <p class="section-sub">Chạm vào từng bức ảnh để xem trọn kích thước.</p>
-          </div>
-          <div class="album-grid" id="album-grid"></div>
-        </div>
-      </section>
-
-      <!-- 8. XÁC NHẬN THAM DỰ (RSVP) -->
-      <section id="xac-nhan" class="section">
-        <div class="wrap">
-          <div class="section-head">
-            <span class="section-kicker">RSVP</span>
-            <h2 class="section-title">Bạn sẽ đến chung vui chứ?</h2>
-            <p class="section-sub">Phản hồi của bạn giúp gia đình chúng mình đón tiếp chu đáo hơn.</p>
           </div>
 
-          <div class="rsvp-card">
+          <div class="hr-invite-block">
+            <div class="hr-invite-kicker">Thân mời</div>
+            <h2 class="invite-guest hr-invite-guest" id="invite-guest">Quý khách</h2>
+            <div class="hr-invite-sub">Tham dự tiệc chung vui cùng gia đình chúng mình</div>
+            <p class="invite-text hr-invite-msg" id="invite-message"></p>
+          </div>
+
+          <!-- Dual Tilted Polaroids rendered from config.js -->
+          <div class="hr-couple-stage">
+            <div class="couple-grid hr-couple-grid" id="couple-grid"></div>
+            <img class="hr-floral hr-floral--couple-br" src="./assets/images/theme/calla-stem.svg" alt="" aria-hidden="true" />
+          </div>
+
+          <!-- Two Families rendered from config.js -->
+          <div class="parents-grid hr-parents-grid" id="parents-grid"></div>
+        </section>
+
+        <!-- 6. WEDDING EVENTS & TIMELINE -->
+        <section id="le-cuoi" class="hr-sec hr-events-sec">
+          <div class="hr-script-heading">
+            <h2>Thông Tin Lễ Cưới</h2>
+            <span class="hr-heading-line" aria-hidden="true"></span>
+          </div>
+          <p class="hr-sec-sub" id="schedule-date-sub"></p>
+
+          <!-- Interactive Side Switch Pills (Nhà gái / Nhà trai / Tất cả) -->
+          <div class="hr-side-tabs" id="events-side-tabs" role="tablist" aria-label="Chọn nhà gái hoặc nhà trai">
+            <button type="button" class="hr-pill-tab is-active" data-event-side="all" role="tab" aria-selected="true">Tất cả</button>
+            <button type="button" class="hr-pill-tab" data-event-side="bride" role="tab" aria-selected="false">Nhà gái</button>
+            <button type="button" class="hr-pill-tab" data-event-side="groom" role="tab" aria-selected="false">Nhà trai</button>
+          </div>
+
+          <div class="events-grid hr-events-list" id="events-grid"></div>
+
+          <!-- Chronological Timeline Card & Dress Code -->
+          <div class="hr-timeline-wrap">
+            <div class="hr-script-heading">
+              <h2>Lịch Trình</h2>
+              <span class="hr-heading-line" aria-hidden="true"></span>
+            </div>
+            <div class="hr-timeline-card" id="wedding-timeline-card"></div>
+
+            <div class="hr-dresscode" aria-label="Gợi ý trang phục dự tiệc">
+              <div class="hr-dresscode-title">Dress code</div>
+              <div class="hr-swatches">
+                <span class="hr-swatch" style="background: #ffffff" title="Trắng tinh khôi"></span>
+                <span class="hr-swatch" style="background: #d9c7b8" title="Kem Champagne"></span>
+                <span class="hr-swatch" style="background: #6b1526" title="Đỏ rượu vang"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. LOVE STORY (ALTERNATING POLAROIDS) -->
+        <section id="chuyen-tinh" class="hr-sec hr-story-sec">
+          <div class="hr-script-heading">
+            <h2>Chuyện Tình Yêu</h2>
+            <span class="hr-heading-line" aria-hidden="true"></span>
+          </div>
+          <p class="hr-sec-lead">Những dấu mốc nhỏ đã dẫn Hồng và Hiệp tới ngày chung đôi hôm nay.</p>
+          <div class="timeline hr-story-list" id="story-timeline"></div>
+        </section>
+
+        <!-- 8. WEDDING PHOTO ALBUM -->
+        <section id="album" class="hr-sec hr-album-sec">
+          <div class="hr-script-heading">
+            <h2>Album Hình Cưới</h2>
+            <span class="hr-heading-line" aria-hidden="true"></span>
+          </div>
+          <p class="hr-sec-lead">Những khoảnh khắc ngọt ngào nhất trước ngày trọng đại. Chạm vào từng bức ảnh để xem trọn kích thước.</p>
+          <div class="album-grid hr-album-grid" id="album-grid"></div>
+        </section>
+
+        <!-- 9. RSVP FORM (MINIMALIST PILL DESIGN) -->
+        <section id="xac-nhan" class="hr-sec hr-rsvp-sec">
+          <div class="hr-script-heading">
+            <h2>Xác Nhận Tham Dự</h2>
+            <span class="hr-heading-line" aria-hidden="true"></span>
+          </div>
+          <p class="hr-sec-lead">Phản hồi của bạn giúp gia đình Hồng &amp; Hiệp chuẩn bị đón tiếp chu đáo hơn.</p>
+
+          <div class="rsvp-card hr-rsvp-box">
             <form id="rsvp-form">
+              <div class="field">
+                <label for="rsvp-name">Tên của bạn *</label>
+                <input id="rsvp-name" class="input hr-pill-input" type="text" required placeholder="Tên của bạn là gì?" />
+              </div>
+
+              <div class="field">
+                <label>Bạn là khách bên nào?</label>
+                <div class="choice-group two-col" data-choice="side">
+                  <button type="button" class="choice-btn is-active" data-value="Nhà gái">Nhà gái</button>
+                  <button type="button" class="choice-btn" data-value="Nhà trai">Nhà trai</button>
+                </div>
+              </div>
+
               <div class="field">
                 <label>Tình trạng tham dự</label>
                 <div class="choice-group" data-choice="status">
                   <button type="button" class="choice-btn is-active" data-value="Chắc chắn đến">Chắc chắn đến</button>
                   <button type="button" class="choice-btn" data-value="Dự tiệc online">Dự tiệc online</button>
                   <button type="button" class="choice-btn" data-value="Rất tiếc, không đến được">Tiếc quá, vắng mặt</button>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="field">
-                  <label for="rsvp-name">Tên của bạn *</label>
-                  <input id="rsvp-name" class="input" type="text" required placeholder="Nhập tên của bạn..." />
-                </div>
-                <div class="field">
-                  <label>Khách của bên</label>
-                  <div class="choice-group two-col" data-choice="side">
-                    <button type="button" class="choice-btn is-active" data-value="Nhà gái">Nhà gái</button>
-                    <button type="button" class="choice-btn" data-value="Nhà trai">Nhà trai</button>
-                  </div>
                 </div>
               </div>
 
@@ -281,11 +413,11 @@
 
               <div class="field">
                 <label for="rsvp-note">Ghi chú thêm (không bắt buộc)</label>
-                <textarea id="rsvp-note" class="textarea" placeholder="VD: Ăn chay, đi cùng bé nhỏ..."></textarea>
+                <textarea id="rsvp-note" class="textarea hr-pill-textarea" placeholder="VD: Ăn chay, đi cùng bé nhỏ..."></textarea>
               </div>
 
-              <button type="submit" class="btn btn-primary" style="width: 100%" id="rsvp-submit-btn">
-                Gửi xác nhận
+              <button type="submit" class="hr-btn hr-btn--black hr-btn--full" id="rsvp-submit-btn">
+                Xác nhận tham dự
               </button>
             </form>
 
@@ -293,87 +425,102 @@
               <h3 id="rsvp-done-title">Cảm ơn bạn!</h3>
               <p id="rsvp-done-summary"></p>
               <div class="rsvp-done-actions">
-                <button type="button" class="btn btn-primary" id="rsvp-add-cal">Thêm tiệc cưới vào lịch</button>
-                <button type="button" class="btn btn-outline" id="rsvp-edit-btn">Sửa câu trả lời</button>
+                <button type="button" class="hr-btn hr-btn--black" id="rsvp-add-cal">Thêm tiệc cưới vào lịch</button>
+                <button type="button" class="hr-btn hr-btn--outline" id="rsvp-edit-btn">Sửa câu trả lời</button>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 9. SỔ LƯU BÚT -->
-      <section id="luu-but" class="section section-tinted">
-        <div class="wrap">
-          <div class="section-head">
-            <span class="section-kicker">Lời chúc yêu thương</span>
-            <h2 class="section-title">Sổ lưu bút</h2>
-            <p class="section-sub" id="wishes-count">Gửi gắm đôi lời chúc phúc tới cô dâu và chú rể.</p>
+        <!-- 10. GUESTBOOK / SỔ LƯU BÚT -->
+        <section id="luu-but" class="hr-sec hr-wishes-sec">
+          <div class="hr-script-heading">
+            <h2>Sổ Lưu Bút</h2>
+            <span class="hr-heading-line" aria-hidden="true"></span>
           </div>
+          <p class="hr-sec-lead" id="wishes-count">Gửi gắm đôi lời chúc phúc tới cô dâu và chú rể.</p>
 
-          <div class="wish-form-card">
+          <div class="wish-form-card hr-paper-card">
+            <img class="hr-floral hr-floral--wish-tr" src="./assets/images/theme/calla-stem.svg" alt="" aria-hidden="true" />
             <form id="wish-form">
-              <div class="form-row">
-                <div class="field">
-                  <label for="wish-name">Tên của bạn *</label>
-                  <input id="wish-name" class="input" type="text" required placeholder="Nhập tên của bạn..." />
-                </div>
-                <div class="field">
-                  <label for="wish-relation">Bạn là</label>
-                  <select id="wish-relation" class="select">
-                    <option value="Bạn của cô dâu">Bạn của cô dâu</option>
-                    <option value="Bạn của chú rể">Bạn của chú rể</option>
-                    <option value="Người thân nhà gái">Người thân nhà gái</option>
-                    <option value="Người thân nhà trai">Người thân nhà trai</option>
-                    <option value="Đồng nghiệp">Đồng nghiệp</option>
-                    <option value="Khách mời">Khách mời</option>
-                  </select>
-                </div>
+              <div class="field">
+                <label for="wish-name">Tên của bạn *</label>
+                <input id="wish-name" class="input hr-pill-input" type="text" required placeholder="Nhập tên của bạn..." />
+              </div>
+              <div class="field">
+                <label for="wish-relation">Bạn là</label>
+                <select id="wish-relation" class="select hr-pill-input">
+                  <option value="Bạn của cô dâu">Bạn của cô dâu</option>
+                  <option value="Bạn của chú rể">Bạn của chú rể</option>
+                  <option value="Người thân nhà gái">Người thân nhà gái</option>
+                  <option value="Người thân nhà trai">Người thân nhà trai</option>
+                  <option value="Đồng nghiệp">Đồng nghiệp</option>
+                  <option value="Khách mời">Khách mời</option>
+                </select>
               </div>
               <div class="field">
                 <label for="wish-message">Lời chúc *</label>
-                <textarea id="wish-message" class="textarea" required placeholder="Viết lời chúc của bạn tại đây..."></textarea>
+                <textarea id="wish-message" class="textarea hr-pill-textarea" required placeholder="Viết lời chúc của bạn tại đây..."></textarea>
               </div>
-              <button type="submit" class="btn btn-primary" id="wish-submit-btn">Gửi lời chúc</button>
+              <button type="submit" class="hr-btn hr-btn--black hr-btn--full" id="wish-submit-btn">Gửi lời chúc</button>
             </form>
           </div>
 
-          <div class="wishes-grid" id="wishes-grid"></div>
-        </div>
-      </section>
-
-      <!-- 10. MỪNG CƯỚI TỪ XA -->
-      <section id="mung-cuoi" class="gift-band">
-        <div class="wrap gift-band-inner">
-          <div class="gift-copy">
-            <span class="section-kicker">Gửi quà mừng từ xa</span>
-            <h2 class="section-title">Hộp mừng cưới</h2>
-            <p>
-              Sự có mặt của bạn đã là món quà lớn nhất. Nếu ở xa không thể trực tiếp chung vui,
-              bạn có thể gửi lời chúc và món quà nhỏ tới cô dâu hoặc chú rể qua mã VietQR.
-            </p>
-            <div class="gift-actions">
-              <button type="button" class="btn btn-ivory" data-open-gift="groom">Gửi tới chú rể</button>
-              <button type="button" class="btn btn-glass" data-open-gift="bride">Gửi tới cô dâu</button>
-            </div>
+          <div class="hr-wishes-head">
+            <span>Lời chúc</span>
           </div>
+          <div class="wishes-grid hr-wishes-list" id="wishes-grid"></div>
+        </section>
 
-          <svg class="gift-envelope-art" viewBox="0 0 180 140" fill="none" aria-hidden="true">
-            <rect x="6" y="14" width="168" height="114" rx="14" fill="#7D1216" stroke="#E2BF82" stroke-width="2" />
-            <path d="M12 20L90 78L168 20" stroke="#E2BF82" stroke-width="2" fill="#8E171B" />
-            <circle cx="90" cy="76" r="22" fill="#D4AF6A" />
-            <text x="90" y="83" text-anchor="middle" fill="#630D11" font-size="20" font-family="serif">囍</text>
-          </svg>
-        </div>
-      </section>
-    </main>
+        <!-- 11. WEDDING GIFT QR -->
+        <section id="mung-cuoi" class="hr-sec hr-gift-sec">
+          <p class="hr-gift-lead">
+            Sự hiện diện của bạn là món quà quý giá nhất. Nếu ở xa không thể trực tiếp chung vui,
+            bạn có thể gửi lời chúc và món quà nhỏ tới cô dâu hoặc chú rể qua mã VietQR.
+          </p>
+          <div class="hr-gift-actions">
+            <button type="button" class="hr-btn hr-btn--black hr-btn--full" data-open-gift="groom">Gửi quà mừng tới Chú rể</button>
+            <button type="button" class="hr-btn hr-btn--outline hr-btn--full" data-open-gift="bride">Gửi quà mừng tới Cô dâu</button>
+          </div>
+        </section>
 
-    <!-- 11. FOOTER -->
-    <footer class="wp-foot">
-      <div class="wrap">
-        <p class="foot-title" id="footer-title">Hẹn gặp bạn ngày 17.01.2027 · Hồng &amp; Hiệp</p>
-        <p>Cảm ơn bạn đã dành thời gian ghé thăm thiệp cưới của chúng mình.</p>
-      </div>
-    </footer>
+        <!-- 12. FINALE WINE HEART COUNTDOWN CARD -->
+        <section class="hr-sec hr-finale-sec" aria-label="Đếm ngược tới ngày cưới">
+          <div class="hr-finale-card">
+            <img class="hr-floral hr-floral--finale-tl" src="./assets/images/theme/calla-stem.svg" alt="" aria-hidden="true" />
+            <h3 class="hr-finale-script">See you on our big day!</h3>
+
+            <div class="hr-finale-heart-wrap" id="finale-countdown">
+              <svg class="hr-finale-heart" viewBox="0 0 120 108" aria-hidden="true">
+                <path d="M60 104C55.4 100 6 67 6 35 6 16.5 20.2 4 36.8 4c10.1 0 18.4 5.3 23.2 13.4C64.8 9.3 73.1 4 83.2 4 99.8 4 114 16.5 114 35c0 32-49.4 65-54 69z" fill="#6b1526" />
+              </svg>
+              <div class="hr-finale-heart-text">
+                <strong id="fin-days">--</strong>
+                <span>Ngày nữa</span>
+              </div>
+            </div>
+
+            <div class="hr-finale-hms">
+              <div><strong id="fin-hours">--</strong><span>Giờ</span></div>
+              <div><strong id="fin-mins">--</strong><span>Phút</span></div>
+              <div><strong id="fin-secs">--</strong><span>Giây</span></div>
+            </div>
+
+            <div class="hr-finale-date">Chủ nhật · 17.01.2027</div>
+          </div>
+        </section>
+
+        <!-- 13. FOOTER WITH VEIL PHOTO & FROSTED PAPER RIBBON -->
+        <footer class="wp-foot hr-footer">
+          <img class="hr-footer-bg" src="./assets/images/album-12.webp" alt="Hồng và Hiệp" loading="lazy" />
+          <div class="hr-footer-band">
+            <div class="hr-footer-script">Lời cảm ơn!</div>
+            <p class="foot-title" id="footer-title">Hẹn gặp bạn ngày 17.01.2027 · Hồng &amp; Hiệp</p>
+            <p class="hr-footer-note">Cảm ơn bạn đã dành thời gian ghé thăm thiệp cưới của chúng mình.</p>
+          </div>
+        </footer>
+      </main>
+    </div>
 
     <!-- MODAL: THÊM VÀO LỊCH -->
     <div class="modal" id="modal-calendar" role="dialog" aria-modal="true" aria-labelledby="cal-modal-title">
@@ -495,7 +642,7 @@
       <div class="lb-caption" id="lb-caption"></div>
     </div>
 
-    <!-- TIỆC CƯỚI ONLINE (FULLSCREEN OVERLAY) -->
+    <!-- TIỆC CƯỚI ONLINE (FULLSCREEN OVERLAY — GIỮ NGUYÊN 100%) -->
     <div id="hall-root" class="hall-root" hidden></div>
 
     <!-- MODAL: THỰC ĐƠN TIỆC CƯỚI -->
@@ -509,7 +656,7 @@
       </div>
     </div>
 
-    <!-- MODAL: CHỤP ẢNH KỶ NIỆM TẠI SẢNH NGOÀI (3 KHUNG + SELFIE) -->
+    <!-- MODAL: CHỤP ẢNH KỶ NIỆM TẠI SẢNH NGOÀI (4 KHUNG + SELFIE) -->
     <div class="modal" id="modal-photobooth" role="dialog" aria-modal="true" aria-labelledby="pb-modal-title">
       <div class="sheet" style="width: min(600px, 100%)">
         <div class="sheet-head">
@@ -588,16 +735,16 @@
 
     <!-- Thư viện QR nhẹ để vẽ QR vào Ảnh báo hỷ <canvas> không bị lỗi CORS -->
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-    <script src="./config.js?v=32"></script>
-    <script src="./assets/js/calendar.js?v=32"></script>
-    <script src="./assets/js/lightbox.js?v=32"></script>
-    <script src="./assets/js/gift.js?v=32"></script>
-    <script src="./assets/js/share-card.js?v=32"></script>
-    <script src="./assets/js/hall-art.js?v=32"></script>
-    <script src="./assets/js/hall-fun.js?v=32"></script>
-    <script src="./assets/js/hall-extras.js?v=32"></script>
-    <script src="./assets/js/hall-mic.js?v=32"></script>
-    <script src="./assets/js/hall.js?v=32"></script>
-    <script src="./assets/js/app.js?v=32"></script>
+    <script src="./config.js?v=33"></script>
+    <script src="./assets/js/calendar.js?v=33"></script>
+    <script src="./assets/js/lightbox.js?v=33"></script>
+    <script src="./assets/js/gift.js?v=33"></script>
+    <script src="./assets/js/share-card.js?v=33"></script>
+    <script src="./assets/js/hall-art.js?v=33"></script>
+    <script src="./assets/js/hall-fun.js?v=33"></script>
+    <script src="./assets/js/hall-extras.js?v=33"></script>
+    <script src="./assets/js/hall-mic.js?v=33"></script>
+    <script src="./assets/js/hall.js?v=33"></script>
+    <script src="./assets/js/app.js?v=33"></script>
   </body>
 </html>

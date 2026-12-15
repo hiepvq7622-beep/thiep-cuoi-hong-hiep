@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 340" fill="none">
+  <defs>
+    <linearGradient id="stem1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6b8250"/>
+      <stop offset="55%" stop-color="#4d6237"/>
+      <stop offset="100%" stop-color="#354624"/>
+    </linearGradient>
+    <linearGradient id="stem2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c945d"/>
+      <stop offset="100%" stop-color="#41542d"/>
+    </linearGradient>
+    <linearGradient id="wineOuter" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#9e243e"/>
+      <stop offset="45%" stop-color="#6b1526"/>
+      <stop offset="100%" stop-color="#3b0813"/>
+    </linearGradient>
+    <linearGradient id="wineInner" x1="0.2" y1="0.1" x2="0.8" y2="0.95">
+      <stop offset="0%" stop-color="#3a0712"/>
+      <stop offset="55%" stop-color="#5a1020"/>
+      <stop offset="100%" stop-color="#872137"/>
+    </linearGradient>
+    <linearGradient id="wineRim" x1="0" y1="0" x2="1" y2="0.8">
+      <stop offset="0%" stop-color="#c6536b"/>
+      <stop offset="50%" stop-color="#8a1e35"/>
+      <stop offset="100%" stop-color="#4e0c1a"/>
+    </linearGradient>
+    <linearGradient id="creamOuter" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="58%" stop-color="#f3eee2"/>
+      <stop offset="100%" stop-color="#d8cfb9"/>
+    </linearGradient>
+    <linearGradient id="creamInner" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0%" stop-color="#efe9da"/>
+      <stop offset="65%" stop-color="#c9c4a8"/>
+      <stop offset="100%" stop-color="#7d8a55"/>
+    </linearGradient>
+    <linearGradient id="spadixGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2cd7c"/>
+      <stop offset="100%" stop-color="#b57d28"/>
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5d7344"/>
+      <stop offset="100%" stop-color="#2f3f20"/>
+    </linearGradient>
+    <filter id="softDrop" x="-12%" y="-12%" width="128%" height="128%">
+      <feDropShadow dx="1" dy="3" stdDeviation="3" flood-color="#221014" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#softDrop)">
+    <!-- Slender bouquet stems gathered near bottom -->
+    <path d="M126 112 C122 178 134 252 146 330" stroke="url(#stem1)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M168 95 C154 170 144 248 137 332" stroke="url(#stem2)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M92 150 C112 204 128 265 130 330" stroke="url(#stem1)" stroke-width="5.8" stroke-linecap="round"/>
+    <path d="M198 148 C172 205 154 265 153 332" stroke="url(#stem2)" stroke-width="5.8" stroke-linecap="round"/>
+    <path d="M148 158 C144 218 143 275 142 334" stroke="url(#stem1)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M78 192 C106 232 124 278 124 326" stroke="url(#stem2)" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Subtle elongated leaves -->
+    <path d="M125 225 C92 198 54 185 38 196 C58 212 88 228 128 238 Z" fill="url(#leafGrad)"/>
+    <path d="M158 214 C190 184 226 168 246 176 C224 196 192 214 156 228 Z" fill="url(#leafGrad)"/>
+
+    <!-- Cream silk tie ribbon -->
+    <path d="M123 256 C134 262 152 262 161 255 L159 266 C149 271 135 271 124 266 Z" fill="#e6dcc8" stroke="#c8ba9f" stroke-width="0.8"/>
+
+    <!-- Flower 1 (Top Center-Right — Tall Deep Burgundy Calla) -->
+    <g transform="translate(174, 72) rotate(16)">
+      <path d="M-24 24 C-32 -8 -18 -54 2 -68 C16 -46 36 -18 28 20 C22 44 4 56 -6 56 C-16 56 -20 42 -24 24 Z" fill="url(#wineOuter)"/>
+      <path d="M-16 14 C-18 -14 -8 -44 2 -54 C14 -36 18 -12 12 18 C8 34 -2 40 -8 38 C-14 36 -15 24 -16 14 Z" fill="url(#wineInner)"/>
+      <path d="M-2 22 C-2 0 0 -18 4 -30" stroke="url(#spadixGold)" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M-24 22 C-10 34 10 26 24 8 C12 32 -4 44 -14 40 C-20 38 -23 30 -24 22 Z" fill="url(#wineRim)" opacity="0.85"/>
+    </g>
+
+    <!-- Flower 2 (Top Left — Ivory Cream Calla) -->
+    <g transform="translate(114, 92) rotate(-24)">
+      <path d="M-24 22 C-34 -10 -16 -52 4 -64 C18 -40 34 -14 26 22 C20 44 2 54 -8 54 C-18 54 -20 40 -24 22 Z" fill="url(#creamOuter)"/>
+      <path d="M-15 12 C-17 -14 -7 -40 3 -50 C14 -32 18 -10 11 18 C7 32 -3 38 -8 36 C-13 34 -14 22 -15 12 Z" fill="url(#creamInner)"/>
+      <path d="M-1 22 C-1 2 1 -16 4 -28" stroke="url(#spadixGold)" stroke-width="4.4" stroke-linecap="round"/>
+      <path d="M-22 20 C-8 32 10 24 23 8 C12 30 -4 42 -14 38 Z" fill="#ffffff" opacity="0.72"/>
+    </g>
+
+    <!-- Flower 3 (Far Right — Ivory Cream Calla) -->
+    <g transform="translate(212, 134) rotate(36)">
+      <path d="M-21 18 C-29 -8 -14 -46 3 -56 C16 -36 30 -12 22 18 C17 38 2 48 -7 48 C-16 48 -18 35 -21 18 Z" fill="url(#creamOuter)"/>
+      <path d="M-13 10 C-14 -12 -6 -34 3 -44 C12 -28 15 -8 9 16 C6 28 -2 33 -7 31 Z" fill="url(#creamInner)"/>
+      <path d="M-1 18 C-1 2 1 -14 3 -24" stroke="url(#spadixGold)" stroke-width="3.8" stroke-linecap="round"/>
+      <path d="M-19 16 C-6 27 8 20 20 6 C10 26 -4 36 -12 33 Z" fill="#ffffff" opacity="0.7"/>
+    </g>
+
+    <!-- Flower 4 (Mid Left — Rich Burgundy Calla) -->
+    <g transform="translate(80, 146) rotate(-42)">
+      <path d="M-23 20 C-32 -8 -16 -50 2 -62 C16 -40 32 -14 25 20 C19 42 3 52 -7 52 C-16 52 -19 38 -23 20 Z" fill="url(#wineOuter)"/>
+      <path d="M-15 12 C-16 -12 -7 -38 2 -48 C13 -30 16 -8 10 16 C6 30 -2 36 -7 34 Z" fill="url(#wineInner)"/>
+      <path d="M-1 20 C-1 2 1 -16 4 -26" stroke="url(#spadixGold)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-22 18 C-8 30 10 22 22 6 C11 28 -4 39 -13 36 Z" fill="url(#wineRim)" opacity="0.88"/>
+    </g>
+
+    <!-- Flower 5 (Center Focal — Deep Velvet Burgundy Calla) -->
+    <g transform="translate(148, 152) rotate(4)">
+      <path d="M-26 24 C-36 -8 -18 -54 2 -68 C18 -44 38 -16 30 22 C24 46 4 58 -6 58 C-17 58 -22 44 -26 24 Z" fill="url(#wineOuter)"/>
+      <path d="M-17 14 C-19 -14 -8 -44 2 -54 C15 -34 19 -10 13 18 C8 34 -2 40 -8 38 Z" fill="url(#wineInner)"/>
+      <path d="M-1 24 C-1 2 1 -18 4 -30" stroke="url(#spadixGold)" stroke-width="4.4" stroke-linecap="round"/>
+      <path d="M-25 22 C-10 35 12 26 26 8 C13 33 -4 45 -15 41 Z" fill="url(#wineRim)" opacity="0.9"/>
+    </g>
+
+    <!-- Flower 6 (Lower Right — Small Burgundy Bud) -->
+    <g transform="translate(194, 186) rotate(48)">
+      <path d="M-18 16 C-25 -6 -12 -38 2 -48 C13 -30 24 -10 18 16 C14 32 2 40 -6 40 C-14 40 -15 29 -18 16 Z" fill="url(#wineOuter)"/>
+      <path d="M-11 8 C-12 -10 -5 -28 2 -36 C10 -22 12 -6 7 14 C4 24 -2 28 -6 26 Z" fill="url(#wineInner)"/>
+      <path d="M-1 15 C-1 2 1 -10 3 -19" stroke="url(#spadixGold)" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+
+    <!-- Flower 7 (Lower Left — Cream Accent Calla) -->
+    <g transform="translate(108, 194) rotate(-54)">
+      <path d="M-18 16 C-24 -6 -12 -38 2 -48 C14 -30 24 -10 18 16 C14 32 2 40 -6 40 C-14 40 -15 29 -18 16 Z" fill="url(#creamOuter)"/>
+      <path d="M-11 8 C-12 -10 -5 -28 2 -36 C10 -22 12 -6 7 14 C4 24 -2 28 -6 26 Z" fill="url(#creamInner)"/>
+      <path d="M-1 15 C-1 2 1 -10 3 -19" stroke="url(#spadixGold)" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

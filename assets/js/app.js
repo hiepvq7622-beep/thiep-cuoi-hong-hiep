@@ -29,8 +29,8 @@
 
   // 1. Meta & Hero & Splash
   document.title = cfg.meta.title;
-  document.getElementById("splash-badge").textContent = cfg.meta.badgeText;
-  document.getElementById("splash-guest").textContent = `Thiệp mời gửi tới ${guestName}`;
+  document.getElementById("splash-badge").textContent = "Thân mời";
+  document.getElementById("splash-guest").textContent = guestName;
   document.getElementById("splash-names").textContent = coupleNames;
   document.getElementById("splash-date").textContent = cfg.couple.dateDisplay;
 
@@ -115,27 +115,39 @@
     )
     .join("");
 
-  // 4. Events Schedule
+  // 4. Events Schedule (Hoa Rum date-block + side filter + timeline)
   const eventsGrid = document.getElementById("events-grid");
+  const pinSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>';
   eventsGrid.innerHTML = cfg.events
-    .map(
-      (ev) => `
-      <article class="event-card">
-        <div>
-          <div class="event-top">
-            <div class="event-time">${escapeHTML(ev.time)}</div>
+    .map((ev) => {
+      const [yStr, mStr, dStr] = String(ev.dateISO || "2027-01-17").split("-");
+      const isBrideSide = ev.id === "vuquy" || /nhà gái/i.test(ev.venue || "");
+      const side = isBrideSide ? "bride" : "groom";
+      return `
+      <article class="event-card" data-side="${side}">
+        <h3 class="event-title">${escapeHTML(ev.title)}</h3>
+        <div class="hr-event-date-row">
+          <div class="hr-event-col">
+            <strong>${escapeHTML(ev.time)}</strong>
+            <span>${escapeHTML(cfg.couple.weekday || "Chủ nhật")}</span>
           </div>
-          <h3 class="event-title">${escapeHTML(ev.title)}</h3>
-          <p class="event-venue">${escapeHTML(ev.venue)}</p>
-          <p class="event-address">${escapeHTML(ev.address)}</p>
+          <div class="hr-event-day">${escapeHTML(dStr || "17")}</div>
+          <div class="hr-event-col">
+            <strong>Tháng ${escapeHTML(mStr || "01")}</strong>
+            <span>${escapeHTML(yStr || "2027")}</span>
+          </div>
         </div>
+        <p class="hr-event-lunar">(${escapeHTML(cfg.couple.lunarDate)})</p>
+        <div class="hr-event-pin" aria-hidden="true">${pinSvg}</div>
+        <p class="event-venue">${escapeHTML(ev.venue)}</p>
+        <p class="event-address">${escapeHTML(ev.address)}</p>
         <div class="event-actions">
-          <a class="btn btn-outline" href="${escapeHTML(ev.mapUrl)}" target="_blank" rel="noopener">Chỉ đường</a>
+          <a class="btn btn-outline" href="${escapeHTML(ev.mapUrl)}" target="_blank" rel="noopener">Xem bản đồ</a>
           <button type="button" class="btn btn-primary" data-cal-event="${escapeHTML(ev.id)}">Thêm vào lịch</button>
         </div>
       </article>
-    `
-    )
+    `;
+    })
     .join("");
 
   eventsGrid.querySelectorAll("[data-cal-event]").forEach((btn) => {
@@ -144,6 +156,41 @@
       if (ev) window.WeddingCalendar.openModal(ev, cfg.events, coupleNames);
     });
   });
+
+  const sideTabs = document.getElementById("events-side-tabs");
+  if (sideTabs) {
+    sideTabs.querySelectorAll("[data-event-side]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const chosen = tab.dataset.eventSide;
+        sideTabs.querySelectorAll("[data-event-side]").forEach((b) => {
+          const active = b === tab;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        eventsGrid.querySelectorAll(".event-card").forEach((card) => {
+          card.hidden = chosen !== "all" && card.dataset.side !== chosen;
+        });
+      });
+    });
+  }
+
+  const tlCard = document.getElementById("wedding-timeline-card");
+  if (tlCard) {
+    tlCard.innerHTML = cfg.events
+      .map(
+        (ev) => `
+        <div class="hr-tl-row">
+          <div class="hr-tl-time">${escapeHTML(ev.time)}</div>
+          <div class="hr-tl-dot" aria-hidden="true"></div>
+          <div class="hr-tl-info">
+            <strong>${escapeHTML(ev.title)}</strong>
+            <span>${escapeHTML(ev.venue)} · ${escapeHTML(ev.address)}</span>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+  }
 
   // 5. Album & Lightbox
   const albumGrid = document.getElementById("album-grid");
@@ -797,9 +844,9 @@
     }
   }
 
-  // 13. UI Polish: Countdown, Header/Progress, Mobile Nav & Scroll Reveal
+  // 13. UI Polish: Dual Countdowns, Progress, Quick-Nav Drawer & Scroll Reveal
   (function initUiPolish() {
-    // 13a. Live Wedding Countdown
+    // 13a. Live Wedding Countdowns (Top 4-box + Finale wine heart)
     const cdBox = document.getElementById("hero-countdown");
     const firstEv = cfg.events?.[0];
     if (cdBox && firstEv?.dateISO) {
@@ -808,6 +855,10 @@
       const hEl = document.getElementById("cd-hours");
       const mEl = document.getElementById("cd-mins");
       const sEl = document.getElementById("cd-secs");
+      const fdEl = document.getElementById("fin-days");
+      const fhEl = document.getElementById("fin-hours");
+      const fmEl = document.getElementById("fin-mins");
+      const fsEl = document.getElementById("fin-secs");
       const pad = (n) => String(Math.max(0, n)).padStart(2, "0");
 
       if (Number.isFinite(targetMs)) {
@@ -816,6 +867,10 @@
           const diff = targetMs - Date.now();
           if (diff <= 0) {
             cdBox.hidden = true;
+            if (fdEl) fdEl.textContent = "0";
+            if (fhEl) fhEl.textContent = "00";
+            if (fmEl) fmEl.textContent = "00";
+            if (fsEl) fsEl.textContent = "00";
             if (timer) clearInterval(timer);
             return;
           }
@@ -828,13 +883,17 @@
           if (hEl) hEl.textContent = pad(hours);
           if (mEl) mEl.textContent = pad(mins);
           if (sEl) sEl.textContent = pad(secs);
+          if (fdEl) fdEl.textContent = String(days);
+          if (fhEl) fhEl.textContent = pad(hours);
+          if (fmEl) fmEl.textContent = pad(mins);
+          if (fsEl) fsEl.textContent = pad(secs);
         };
         tick();
         timer = setInterval(tick, 1000);
       }
     }
 
-    // 13b. Sticky Header State & Reading Progress Bar
+    // 13b. Reading Progress Bar
     const header = document.getElementById("wp-head");
     const progress = document.getElementById("read-progress");
     let scrollTicking = false;
@@ -860,7 +919,7 @@
     );
     syncScrollUi();
 
-    // 13c. Mobile Quick-Nav Drawer
+    // 13c. Quick-Nav Drawer
     const menuBtn = document.getElementById("btn-mobile-menu");
     const mobileNav = document.getElementById("mobile-nav");
     if (menuBtn && mobileNav) {
@@ -878,17 +937,10 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && mobileNav.classList.contains("is-open")) setMenuOpen(false);
       });
-      window.addEventListener(
-        "resize",
-        () => {
-          if (window.innerWidth > 960 && mobileNav.classList.contains("is-open")) setMenuOpen(false);
-        },
-        { passive: true }
-      );
     }
 
     // 13d. Active Nav Section Highlight
-    const navAnchors = Array.from(document.querySelectorAll(".nav-links a[href^='#'], .mobile-nav-panel a[href^='#']"));
+    const navAnchors = Array.from(document.querySelectorAll(".mobile-nav-panel a[href^='#']"));
     const sections = Array.from(document.querySelectorAll("main section[id]"));
     if (navAnchors.length && sections.length && "IntersectionObserver" in window) {
       const setActive = (id) => {
@@ -900,7 +952,7 @@
             if (entry.isIntersecting) setActive(entry.target.id);
           });
         },
-        { rootMargin: "-30% 0px -55% 0px", threshold: 0.01 }
+        { rootMargin: "-28% 0px -55% 0px", threshold: 0.01 }
       );
       sections.forEach((sec) => navObserver.observe(sec));
     }
@@ -909,16 +961,16 @@
     const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const revealTargets = Array.from(
       document.querySelectorAll(
-        ".section-head, .invite-card, .parents-grid, .person-card, .story-item, .event-card, .live-banner, .album-item, .rsvp-card, .wish-form-card, .gift-band-inner"
+        ".hr-party-card, .hr-feature-portrait, .hr-invite-block, .event-card, .hr-timeline-card, .story-item, .album-item, .hr-finale-card"
       )
     );
     if (!reduceMotion && "IntersectionObserver" in window && revealTargets.length) {
       revealTargets.forEach((el) => {
         el.classList.add("reveal");
         const parent = el.parentElement;
-        if (parent && (parent.matches(".couple-grid, .events-grid, .album-grid"))) {
+        if (parent && parent.matches(".hr-album-grid, .hr-events-list")) {
           const idx = Array.from(parent.children).indexOf(el);
-          el.style.setProperty("--reveal-delay", `${Math.min(idx % 4, 3) * 65}ms`);
+          el.style.setProperty("--reveal-delay", `${Math.min(idx % 2, 1) * 70}ms`);
         }
       });
       const revealObserver = new IntersectionObserver(
@@ -929,7 +981,7 @@
             revealObserver.unobserve(entry.target);
           });
         },
-        { rootMargin: "0px 0px -6% 0px", threshold: 0.06 }
+        { rootMargin: "0px 0px -5% 0px", threshold: 0.05 }
       );
       revealTargets.forEach((el) => revealObserver.observe(el));
     }

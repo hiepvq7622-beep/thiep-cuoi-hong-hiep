@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <radialGradient id="waxBody" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#96233c"/>
+      <stop offset="48%" stop-color="#6b1526"/>
+      <stop offset="85%" stop-color="#4c0b18"/>
+      <stop offset="100%" stop-color="#360610"/>
+    </radialGradient>
+    <radialGradient id="waxInner" cx="42%" cy="36%" r="58%">
+      <stop offset="0%" stop-color="#7c1a2e"/>
+      <stop offset="68%" stop-color="#5d1020"/>
+      <stop offset="100%" stop-color="#410814"/>
+    </radialGradient>
+    <linearGradient id="waxRimHi" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c95b73" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#6b1526" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#29040b" stop-opacity="0.75"/>
+    </linearGradient>
+    <filter id="waxDrop" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#22060c" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#waxDrop)">
+    <!-- Organic melted wax outer silhouette -->
+    <path d="M62 8 C78 7 95 16 104 30 C112 43 114 59 109 74 C104 90 93 104 76 109 C61 114 43 112 29 103 C16 94 9 79 9 62 C9 46 15 30 27 20 C38 11 49 9 62 8 Z" fill="url(#waxBody)"/>
+    <!-- Raised wax rim specular -->
+    <path d="M61 12 C75 11 91 19 99 32 C107 44 109 59 104 73 C100 87 89 99 74 104 C60 109 44 107 32 99 C20 91 14 77 14 62 C14 47 19 33 30 24 C40 16 49 13 61 12 Z" fill="none" stroke="url(#waxRimHi)" stroke-width="5"/>
+
+    <!-- Stamped recessed circular well -->
+    <circle cx="60" cy="60" r="35" fill="url(#waxInner)" stroke="#3c0712" stroke-width="2.2"/>
+    <circle cx="60" cy="60" r="32.5" fill="none" stroke="#a63c53" stroke-opacity="0.35" stroke-width="1.2"/>
+
+    <!-- Embossed Calla Lily silhouette inside stamp -->
+    <g transform="translate(60 60)">
+      <!-- Subtle dark shadow under emboss -->
+      <g transform="translate(1 1.4)" opacity="0.55" stroke="#2d040c" fill="#2d040c">
+        <path d="M2 -20 C-9 -14 -13 1 -6 10 C0 15 9 11 12 2 C15 -7 9 -16 2 -20 Z" stroke-width="1.2"/>
+        <path d="M-2 10 C-3 16 -4 21 -3 25" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+      <!-- Raised emboss highlight -->
+      <path d="M2 -20 C-9 -14 -13 1 -6 10 C0 15 9 11 12 2 C15 -7 9 -16 2 -20 Z" fill="#7f1d32" stroke="#bc5168" stroke-opacity="0.55" stroke-width="1.2"/>
+      <path d="M2 -14 C-4 -9 -6 0 -2 6 C2 9 7 6 8 0 C9 -6 6 -11 2 -14 Z" fill="#5a1020"/>
+      <path d="M2 -10 L1 3" stroke="#d57b8e" stroke-opacity="0.7" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M-2 10 C-3 16 -4 21 -3 25" stroke="#b64d64" stroke-opacity="0.75" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M-2 17 C4 14 10 14 13 16 C9 19 4 21 -2 20 Z" fill="#9c354c" opacity="0.75"/>
+    </g>
+  </g>
+</svg>
