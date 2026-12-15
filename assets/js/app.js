@@ -716,8 +716,17 @@
     const grid = document.getElementById("wishes-grid");
     const wishes = mergedWishes();
     if (!hasRemoteWishes) wishes.push(...(cfg.sampleWishes || []).filter(isWish));
-    wishesCount.textContent = `${wishes.length} lời chúc dành cho ${coupleNames}`;
+    wishesCount.textContent = wishes.length
+      ? `${wishes.length} lời chúc dành cho ${coupleNames}`
+      : `Hãy là người đầu tiên gửi lời chúc tới ${coupleNames}!`;
     grid.replaceChildren();
+    if (!wishes.length) {
+      const empty = document.createElement("p");
+      empty.className = "hr-wishes-empty";
+      empty.textContent = "Chưa có lời chúc nào được gửi. Hãy viết đôi lời chúc phúc tới cô dâu & chú rể ở biểu mẫu phía trên nhé!";
+      grid.append(empty);
+      return;
+    }
     wishes.forEach((wish) => {
       const card = document.createElement("article");
       card.className = "wish-card";
@@ -902,6 +911,11 @@
       scrollTicking = false;
       const y = window.scrollY || window.pageYOffset || 0;
       if (header) header.classList.toggle("is-scrolled", y > 40);
+      if (y < 140) {
+        document.querySelectorAll(".hr-desk-nav a.is-active, .mobile-nav-panel a.is-active").forEach((a) => {
+          a.classList.remove("is-active");
+        });
+      }
       if (progress) {
         const docH = document.documentElement.scrollHeight - window.innerHeight;
         const ratio = docH > 0 ? Math.min(1, Math.max(0, y / docH)) : 0;
@@ -940,8 +954,8 @@
       });
     }
 
-    // 13d. Active Nav Section Highlight
-    const navAnchors = Array.from(document.querySelectorAll(".mobile-nav-panel a[href^='#']"));
+    // 13d. Active Nav Section Highlight (both Desktop Top Nav & Mobile Drawer)
+    const navAnchors = Array.from(document.querySelectorAll(".hr-desk-nav a[href^='#'], .mobile-nav-panel a[href^='#']"));
     const sections = Array.from(document.querySelectorAll("main section[id]"));
     if (navAnchors.length && sections.length && "IntersectionObserver" in window) {
       const setActive = (id) => {
@@ -962,11 +976,13 @@
     const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduceMotion && "IntersectionObserver" in window) {
       const heroSpecs = [
-        [".hr-save-date", "fx-slideInRight", "2.8s"],
+        [".hr-save-date", "fx-slideInRight", "2.4s"],
+        [".hr-desk-couple", "fx-fadeIn", "2.2s"],
         [".hr-polaroid--left", "fx-zoomInLeftTilt", "2s"],
         [".hr-polaroid--right", "fx-zoomInRightTilt", "2s"],
-        [".hr-tagline", "fx-slideInLeft", "2.8s"],
-        [".hr-hero-subdate", "fx-fadeIn", "2.4s"],
+        [".hr-tagline", "fx-slideInLeft", "2.4s"],
+        [".hr-hero-subdate", "fx-fadeIn", "2.2s"],
+        [".hr-desk-hero-ctas", "fx-fadeInUp", "2s"],
       ];
 
       const scrollSpecs = [

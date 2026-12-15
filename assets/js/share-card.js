@@ -116,7 +116,7 @@ window.WeddingShareCard = (function () {
 
     // 4. Couple Names
     ctx.fillStyle = fgPrimary;
-    ctx.font = "400 88px 'Noto Serif Display', Georgia, serif";
+    ctx.font = "400 88px 'Noto Serif Display', 'Lora', Georgia, serif";
     ctx.fillText(coupleNames, w / 2, h * 0.43);
 
     // 5. Date & Lunar Date
@@ -203,9 +203,24 @@ window.WeddingShareCard = (function () {
     bindGroup("sc-theme-group", "theme", "theme");
     bindGroup("sc-caption-group", "caption", "caption");
 
+    const coupleNames = `${cfg.couple.bride.name} & ${cfg.couple.groom.name}`;
+    const ensureCanvasFonts = () => {
+      if (!document.fonts?.load) return;
+      Promise.all([
+        document.fonts.load("400 88px 'Noto Serif Display'", coupleNames),
+        document.fonts.load("600 42px 'Be Vietnam Pro'", coupleNames),
+      ])
+        .then(() => {
+          if (modal.classList.contains("is-open")) render();
+        })
+        .catch(() => {});
+    };
+    ensureCanvasFonts();
+
     document.getElementById("btn-share-card").addEventListener("click", () => {
       modal.classList.add("is-open");
       render();
+      ensureCanvasFonts();
     });
 
     const exportError = "Không mở được tệp PNG. Hãy thử chọn mẫu Sơn son hoặc Ngà.";

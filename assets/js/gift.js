@@ -65,7 +65,10 @@ window.WeddingGift = (function () {
     });
 
     // Mỗi yêu cầu có ảnh riêng để sự kiện tải cũ không ghi đè trạng thái mới.
+    // Bắt buộc loading="eager" vì ảnh hidden=true + loading="lazy" sẽ bị trình duyệt trì hoãn tải vĩnh viễn.
     const image = qrImg.cloneNode(false);
+    image.loading = "eager";
+    image.removeAttribute("loading");
     image.removeAttribute("src");
     image.hidden = true;
     qrImg.replaceWith(image);

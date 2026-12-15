@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+Display:wght@400&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./assets/css/style.css?v=34" />
+    <link rel="stylesheet" href="./assets/css/style.css?v=35" />
     <style>
       .maker-wrap {
         width: min(980px, calc(100% - 32px));
@@ -36,6 +36,12 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 16px;
+        align-items: end;
+      }
+      .maker-grid .field {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
       }
       .guest-list {
         display: grid;
@@ -124,7 +130,7 @@ Nhóm bạn học ...</textarea>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script src="./config.js?v=34"></script>
+    <script src="./config.js?v=35"></script>
     <script>
       (function () {
         const cfg = window.WEDDING_CONFIG;
