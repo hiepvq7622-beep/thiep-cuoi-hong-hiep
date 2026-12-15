@@ -189,10 +189,10 @@ window.WEDDING_CONFIG = {
   // 7. ALBUM ẢNH (12 ảnh mẫu — thay bằng ảnh cưới thật của Quang Hiệp & Thị Hồng)
   album: [
     { src: "./assets/images/12-album-01.webp", caption: "Khoảnh khắc đầu ngày" },
-    { src: "./assets/images/13-album-02-ngang.webp", caption: "Nắm tay đi qua bốn mùa" },
+    { src: "./assets/images/13-album-02.webp", caption: "Nắm tay đi qua bốn mùa" },
     { src: "./assets/images/14-album-03.webp", caption: "Kỷ niệm bên nhau" },
     { src: "./assets/images/15-album-04.webp", caption: "Nụ cười rạng rỡ" },
-    { src: "./assets/images/16-album-05-ngang.webp", caption: "Chiếc nhẫn hẹn ước" },
+    { src: "./assets/images/16-album-05.webp", caption: "Chiếc nhẫn hẹn ước" },
     { src: "./assets/images/17-album-06-ngang.webp", caption: "Bình yên bên nhau" },
     { src: "./assets/images/18-album-07-ngang.webp", caption: "Khoảnh khắc ngọt ngào" },
     { src: "./assets/images/19-album-08.webp", caption: "Dưới ánh nắng chiều" },

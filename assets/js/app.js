@@ -98,7 +98,8 @@
     .join("");
 
   // 3. Story Timeline
-  document.getElementById("story-timeline").innerHTML = cfg.story
+  const storyWrap = document.getElementById("story-timeline");
+  storyWrap.innerHTML = cfg.story
     .map(
       (s) => `
       <article class="story-item">
@@ -114,6 +115,18 @@
     `
     )
     .join("");
+
+  storyWrap.querySelectorAll(".story-media").forEach((media) => {
+    const img = media.querySelector("img");
+    if (!img) return;
+    const syncStoryRatio = () => {
+      if (img.naturalWidth && img.naturalHeight) {
+        media.classList.toggle("is-portrait", img.naturalHeight > img.naturalWidth * 1.08);
+      }
+    };
+    if (img.complete) syncStoryRatio();
+    else img.addEventListener("load", syncStoryRatio, { once: true });
+  });
 
   // 4. Events Schedule (Hoa Rum date-block + side filter + timeline)
   const eventsGrid = document.getElementById("events-grid");

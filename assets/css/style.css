@@ -1665,6 +1665,11 @@ a {
   object-position: center 22%;
 }
 
+.story-media.is-portrait img {
+  aspect-ratio: 3 / 4;
+  object-position: center 20%;
+}
+
 .story-year {
   font-family: var(--f-script);
   font-size: 30px;
