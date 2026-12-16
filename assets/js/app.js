@@ -172,11 +172,11 @@
 
     const famLeft = activeSide === "bride" ? bride : groom;
     const famRight = activeSide === "bride" ? groom : bride;
-    const famLeftRole = activeSide === "bride" ? "Cô dâu: Lê Thị Hồng" : "Chú rể: Vũ Quang Hiệp";
-    const famRightRole = activeSide === "bride" ? "Chú rể: Vũ Quang Hiệp" : "Cô dâu: Lê Thị Hồng";
+    const famLeftRole = activeSide === "bride" ? "Cô dâu: Bích Hồng" : "Chú rể: Quang Hiệp";
+    const famRightRole = activeSide === "bride" ? "Chú rể: Quang Hiệp" : "Cô dâu: Bích Hồng";
 
-    const coupleFirst = activeSide === "bride" ? "Lê Thị Hồng" : "Vũ Quang Hiệp";
-    const coupleSecond = activeSide === "bride" ? "Vũ Quang Hiệp" : "Lê Thị Hồng";
+    const coupleFirst = activeSide === "bride" ? "Bích Hồng" : "Quang Hiệp";
+    const coupleSecond = activeSide === "bride" ? "Quang Hiệp" : "Bích Hồng";
     const ceremonyLead =
       activeSide === "bride"
         ? "Tới dự <em>Lễ Vu Quy</em> của hai con chúng tôi"
