@@ -238,7 +238,7 @@
 
         <!-- CÁNH PHẢI: CHỦ NHẬT 17.01.2027 — LỄ THÀNH HÔN / LỄ VU QUY -->
         <article class="hr-diptych-leaf hr-diptych-leaf--right">
-          <img class="hr-diptych-floral" src="./assets/images/theme/calla-bouquet.svg" alt="" aria-hidden="true" />
+          <img class="hr-diptych-floral" src="./assets/images/theme/calla-bouquet.svg?v=45" alt="" aria-hidden="true" />
           <div class="hr-diptych-arch">
             <div class="hr-card-day-pill hr-card-day-pill--wine">${escapeHTML(sunEv.dayLabel || "Ngày 02 · Chủ Nhật")}</div>
             <div class="hr-card-kicker">Trân trọng kính mời</div>
