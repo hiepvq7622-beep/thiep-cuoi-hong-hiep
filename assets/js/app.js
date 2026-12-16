@@ -286,18 +286,10 @@
     });
 
     if (tlCard) {
-      const timelineRows =
-        activeSide === "bride"
-          ? [
-              { day: "T7 · 16.01", time: satEv.time, title: satEv.title, sub: `${satEv.venue} · ${satEv.address}` },
-              { day: "CN · 17.01", time: sunEv.time, title: sunEv.title, sub: `${sunEv.venue} · ${sunEv.address}` },
-              { day: "CN · 17.01", time: "09:15", title: "Lễ rước dâu", sub: "Đón dâu từ tư gia nhà gái về tư gia nhà trai" },
-            ]
-          : [
-              { day: "T7 · 16.01", time: satEv.time, title: satEv.title, sub: `${satEv.venue} · ${satEv.address}` },
-              { day: "CN · 17.01", time: sunEv.time, title: sunEv.title, sub: `${sunEv.venue} · ${sunEv.address}` },
-              { day: "CN · 17.01", time: "11:30", title: "Tiệc mừng chung vui", sub: `${sunEv.venue} · ${sunEv.address}` },
-            ];
+      const timelineRows = [
+        { day: "Thứ Bảy · 16.01", time: satEv.time, title: satEv.title, sub: `${satEv.venue} · ${satEv.address}` },
+        { day: "Chủ Nhật · 17.01", time: sunEv.time, title: sunEv.title, sub: `${sunEv.venue} · ${sunEv.address}` },
+      ];
 
       tlCard.innerHTML = timelineRows
         .map(
@@ -307,7 +299,7 @@
               <span class="hr-tl-day-tag">${escapeHTML(row.day)}</span>
               <strong>${escapeHTML(row.time)}</strong>
             </div>
-            <div class="hr-tl-dot" aria-hidden="true"></div>
+            <div class="hr-tl-axis" aria-hidden="true"><span class="hr-tl-dot"></span></div>
             <div class="hr-tl-info">
               <strong>${escapeHTML(row.title)}</strong>
               <span>${escapeHTML(row.sub)}</span>
