@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+Display:wght@400&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./assets/css/style.css?v=40" />
+    <link rel="stylesheet" href="./assets/css/style.css?v=41" />
     <style>
       .maker-wrap {
         width: min(980px, calc(100% - 32px));
@@ -100,6 +100,15 @@
       </div>
 
       <div class="maker-card">
+        <div class="field" style="margin-bottom: 16px">
+          <label>Chọn loại thiệp muốn tạo link gửi khách</label>
+          <div class="choice-group" id="side-mode-group" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+            <button type="button" class="choice-btn is-active" data-side-mode="nhatrai">Thiệp Nhà Trai (riêng)</button>
+            <button type="button" class="choice-btn" data-side-mode="nhagai">Thiệp Nhà Gái (riêng)</button>
+            <button type="button" class="choice-btn" data-side-mode="all">Thiệp chung</button>
+          </div>
+        </div>
+
         <div class="maker-grid">
           <div class="field">
             <label for="base-url">Đường dẫn trang thiệp cưới của bạn</label>
@@ -130,7 +139,7 @@ Nhóm bạn học ...</textarea>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script src="./config.js?v=40"></script>
+    <script src="./config.js?v=41"></script>
     <script>
       (function () {
         const cfg = window.WEDDING_CONFIG;
@@ -143,6 +152,23 @@ Nhóm bạn học ...</textarea>
         const listEl = document.getElementById("guest-list");
         const countEl = document.getElementById("count-label");
         const toastEl = document.getElementById("toast");
+        const sideModeBtns = Array.from(document.querySelectorAll("[data-side-mode]"));
+        let sideMode = "nhatrai";
+
+        const SIDE_PRESETS = {
+          nhatrai: {
+            url: "https://honghiep.pages.dev/nha-trai.html",
+            tpl: `Trân trọng kính mời {ten} đến dự Bữa cơm thân mật (17:00 Thứ Bảy 16.01) & Lễ Thành Hôn (10:00 Chủ Nhật 17.01.2027) của ${couple} tại Tư gia Nhà trai. Xem thiệp mời & vào tiệc online tại: {link}`,
+          },
+          nhagai: {
+            url: "https://honghiep.pages.dev/nha-gai.html",
+            tpl: `Trân trọng kính mời {ten} đến dự Bữa cơm thân mật (17:00 Thứ Bảy 16.01) & Lễ Vu Quy (08:00 Chủ Nhật 17.01.2027) của ${couple} tại Tư gia Nhà gái. Xem thiệp mời & vào tiệc online tại: {link}`,
+          },
+          all: {
+            url: "https://honghiep.pages.dev/",
+            tpl: `Trân trọng kính mời {ten} đến chung vui đám cưới của ${couple} (16 – 17.01.2027). Xem thiệp mời & vào tiệc online tại: {link}`,
+          },
+        };
 
         const baseError = document.createElement("div");
         baseError.id = "base-url-error";
@@ -173,9 +199,19 @@ Nhóm bạn học ...</textarea>
           toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2600);
         }
 
-        const defaultBase = "https://honghiep.pages.dev/";
-        baseUrlEl.value = defaultBase;
-        tplEl.value = `Trân trọng kính mời {ten} đến chung vui đám cưới của ${couple} (${dateStr}). Xem thiệp mời & vào tiệc online tại: {link}`;
+        function applySideMode(mode) {
+          sideMode = SIDE_PRESETS[mode] ? mode : "nhatrai";
+          sideModeBtns.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.sideMode === sideMode));
+          baseUrlEl.value = SIDE_PRESETS[sideMode].url;
+          tplEl.value = SIDE_PRESETS[sideMode].tpl;
+        }
+        applySideMode("nhatrai");
+        sideModeBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            applySideMode(btn.dataset.sideMode);
+            buildRows();
+          });
+        });
 
         async function copy(value, successMessage, anchor) {
           const request = ++copyRequest;

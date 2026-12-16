@@ -8,6 +8,14 @@
   const coupleNames = `${cfg.couple.bride.name} & ${cfg.couple.groom.name}`;
   const params = new URLSearchParams(window.location.search);
   const guestName = (params.get("guest") || "").trim() || cfg.meta.defaultGuestName;
+  const rawSide = (params.get("side") || "").trim().toLowerCase();
+  const urlSide =
+    rawSide === "nhagai" || rawSide === "nha-gai" || rawSide === "bride" || rawSide === "gai"
+      ? "bride"
+      : rawSide === "nhatrai" || rawSide === "nha-trai" || rawSide === "groom" || rawSide === "trai"
+        ? "groom"
+        : "";
+  let activeSide = urlSide || "groom";
 
   // Toast helper
   let toastTimer = null;
@@ -28,11 +36,18 @@
   }
 
   // 1. Meta & Hero & Splash
-  document.title = cfg.meta.title;
-  document.getElementById("splash-badge").textContent = "Thân mời";
+  if (urlSide === "groom") {
+    document.title = `${coupleNames} | Thiệp Mời Nhà Trai — 16–17.01.2027`;
+  } else if (urlSide === "bride") {
+    document.title = `${coupleNames} | Thiệp Mời Nhà Gái — 16–17.01.2027`;
+  } else {
+    document.title = cfg.meta.title;
+  }
+  document.getElementById("splash-badge").textContent =
+    urlSide === "groom" ? "Thiệp mời Nhà trai" : urlSide === "bride" ? "Thiệp mời Nhà gái" : "Thân mời";
   document.getElementById("splash-guest").textContent = guestName;
   document.getElementById("splash-names").textContent = coupleNames;
-  document.getElementById("splash-date").textContent = cfg.couple.dateDisplay;
+  document.getElementById("splash-date").textContent = "16 – 17.01.2027";
 
   document.getElementById("brand-monogram").innerHTML = `
     <span>${escapeHTML(cfg.meta.monogramLeft)}</span>
@@ -47,8 +62,9 @@
 
   document.getElementById("invite-guest").textContent = guestName;
   document.getElementById("invite-message").textContent = cfg.couple.invitationMessage;
-  document.getElementById("schedule-date-sub").textContent = `${cfg.couple.weekday}, ${cfg.couple.dateDisplay} (${cfg.couple.lunarDate})`;
-  document.getElementById("footer-title").textContent = `Hẹn gặp bạn ngày ${cfg.couple.dateDisplay} · ${coupleNames}`;
+  document.getElementById("schedule-date-sub").textContent =
+    "Thứ Bảy, 16.01 & Chủ Nhật, 17.01.2027 (09 – 10 tháng 12 năm Bính Ngọ)";
+  document.getElementById("footer-title").textContent = `Hẹn gặp bạn ngày 16 – 17.01.2027 · ${coupleNames}`;
 
   // Pre-fill tên khách vào form RSVP & Lưu bút nếu URL có ?guest=
   if (params.get("guest")) {
@@ -128,81 +144,197 @@
     else img.addEventListener("load", syncStoryRatio, { once: true });
   });
 
-  // 4. Events Schedule (Hoa Rum date-block + side filter + timeline)
+  // 4. Events Schedule — Luxury 2-Wing Opened Hoa Rum Wedding Card (Thứ Bảy 16.01 & Chủ Nhật 17.01.2027)
   const eventsGrid = document.getElementById("events-grid");
-  const pinSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>';
-  eventsGrid.innerHTML = cfg.events
-    .map((ev) => {
-      const [yStr, mStr, dStr] = String(ev.dateISO || "2027-01-17").split("-");
-      const isBrideSide = ev.id === "vuquy" || /nhà gái/i.test(ev.venue || "");
-      const side = isBrideSide ? "bride" : "groom";
-      return `
-      <article class="event-card" data-side="${side}">
-        <h3 class="event-title">${escapeHTML(ev.title)}</h3>
-        <div class="hr-event-date-row">
-          <div class="hr-event-col">
-            <strong>${escapeHTML(ev.time)}</strong>
-            <span>${escapeHTML(cfg.couple.weekday || "Chủ nhật")}</span>
-          </div>
-          <div class="hr-event-day">${escapeHTML(dStr || "17")}</div>
-          <div class="hr-event-col">
-            <strong>Tháng ${escapeHTML(mStr || "01")}</strong>
-            <span>${escapeHTML(yStr || "2027")}</span>
-          </div>
-        </div>
-        <p class="hr-event-lunar">(${escapeHTML(cfg.couple.lunarDate)})</p>
-        <div class="hr-event-pin" aria-hidden="true">${pinSvg}</div>
-        <p class="event-venue">${escapeHTML(ev.venue)}</p>
-        <p class="event-address">${escapeHTML(ev.address)}</p>
-        <div class="event-actions">
-          <a class="btn btn-outline hr-pulse-soft" href="${escapeHTML(ev.mapUrl)}" target="_blank" rel="noopener">Xem bản đồ</a>
-          <button type="button" class="btn btn-primary" data-cal-event="${escapeHTML(ev.id)}">Thêm vào lịch</button>
-        </div>
-      </article>
-    `;
-    })
-    .join("");
-
-  eventsGrid.querySelectorAll("[data-cal-event]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const ev = cfg.events.find((e) => e.id === btn.dataset.calEvent);
-      if (ev) window.WeddingCalendar.openModal(ev, cfg.events, coupleNames);
-    });
-  });
-
+  const tlCard = document.getElementById("wedding-timeline-card");
   const sideTabs = document.getElementById("events-side-tabs");
-  if (sideTabs) {
-    sideTabs.querySelectorAll("[data-event-side]").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const chosen = tab.dataset.eventSide;
-        sideTabs.querySelectorAll("[data-event-side]").forEach((b) => {
-          const active = b === tab;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-selected", active ? "true" : "false");
-        });
-        eventsGrid.querySelectorAll(".event-card").forEach((card) => {
-          card.hidden = chosen !== "all" && card.dataset.side !== chosen;
-        });
-      });
+  const pinSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>';
+
+  function getSideEvents(side) {
+    return cfg.events.filter((ev) => {
+      const s = ev.side || (ev.id === "vuquy" || /nhà gái/i.test(ev.venue || "") ? "bride" : "groom");
+      return s === side;
     });
   }
 
-  const tlCard = document.getElementById("wedding-timeline-card");
-  if (tlCard) {
-    tlCard.innerHTML = cfg.events
-      .map(
-        (ev) => `
-        <div class="hr-tl-row">
-          <div class="hr-tl-time">${escapeHTML(ev.time)}</div>
-          <div class="hr-tl-dot" aria-hidden="true"></div>
-          <div class="hr-tl-info">
-            <strong>${escapeHTML(ev.title)}</strong>
-            <span>${escapeHTML(ev.venue)} · ${escapeHTML(ev.address)}</span>
+  function formatDateDots(dateISO) {
+    const [yStr, mStr, dStr] = String(dateISO || "2027-01-17").split("-");
+    return { d: dStr || "17", m: mStr || "01", y: yStr || "2027" };
+  }
+
+  function renderEventsDiptych(side) {
+    activeSide = side === "bride" ? "bride" : "groom";
+    const sideEvents = getSideEvents(activeSide);
+    const satEv = sideEvents[0] || cfg.events[0];
+    const sunEv = sideEvents[1] || sideEvents[0] || cfg.events[1];
+    const satDate = formatDateDots(satEv.dateISO);
+    const sunDate = formatDateDots(sunEv.dateISO);
+
+    const famLeft = activeSide === "bride" ? bride : groom;
+    const famRight = activeSide === "bride" ? groom : bride;
+    const famLeftRole = activeSide === "bride" ? "Cô dâu: Lê Thị Hồng" : "Chú rể: Vũ Quang Hiệp";
+    const famRightRole = activeSide === "bride" ? "Chú rể: Vũ Quang Hiệp" : "Cô dâu: Lê Thị Hồng";
+
+    const coupleFirst = activeSide === "bride" ? "Lê Thị Hồng" : "Vũ Quang Hiệp";
+    const coupleSecond = activeSide === "bride" ? "Vũ Quang Hiệp" : "Lê Thị Hồng";
+    const ceremonyLead =
+      activeSide === "bride"
+        ? "Tới dự <em>Lễ Vu Quy</em> của hai con chúng tôi"
+        : "Tới dự <em>Lễ Thành Hôn</em> của hai con chúng tôi";
+
+    eventsGrid.innerHTML = `
+      <div class="hr-diptych" data-active-side="${activeSide}">
+        <!-- CÁNH TRÁI: THỨ BẢY 16.01.2027 — BỮA CƠM THÂN MẬT -->
+        <article class="hr-diptych-leaf hr-diptych-leaf--left">
+          <div class="hr-diptych-frame">
+            <div class="hr-card-crest" aria-hidden="true">
+              <span>${escapeHTML(cfg.meta.monogramLeft)}<em>&amp;</em>${escapeHTML(cfg.meta.monogramRight)}</span>
+            </div>
+
+            <div class="hr-card-day-pill">${escapeHTML(satEv.dayLabel || "Ngày 01 · Thứ Bảy")}</div>
+            <div class="hr-card-kicker">Trân trọng kính mời</div>
+            <div class="hr-card-guest-line"><span>${escapeHTML(guestName)}</span></div>
+
+            <p class="hr-card-lead">${escapeHTML(satEv.inviteLead || "Tới dự bữa cơm thân mật chung vui cùng gia đình chúng tôi")}</p>
+
+            <div class="hr-card-venue-box">
+              <div class="hr-card-venue-label">Tại ${escapeHTML(satEv.venue)}</div>
+              <div class="hr-card-venue-addr">${pinSvg}<span>${escapeHTML(satEv.address)}</span></div>
+            </div>
+
+            <div class="hr-card-datetime">
+              <div class="hr-card-time-line">Vào lúc <strong>${escapeHTML(satEv.timeText || satEv.time)}</strong> · ${escapeHTML(satEv.weekday || "Thứ Bảy")}</div>
+              <div class="hr-card-big-date">${escapeHTML(satDate.d)}<span>·</span>${escapeHTML(satDate.m)}<span>·</span>${escapeHTML(satDate.y)}</div>
+              <div class="hr-card-lunar">(${escapeHTML(satEv.lunarDate || "Tức ngày 09 tháng 12 năm Bính Ngọ")})</div>
+            </div>
+
+            <p class="hr-card-script-note">Rất hân hạnh được đón tiếp!</p>
+
+            <div class="hr-card-families">
+              <div class="hr-card-fam-col">
+                <h4>${escapeHTML(famLeft.parentsTitle)}</h4>
+                <p>${escapeHTML(famLeft.father)}</p>
+                <p>${escapeHTML(famLeft.mother)}</p>
+                <p class="hr-card-fam-child">${escapeHTML(famLeftRole)}</p>
+                <p class="hr-card-fam-addr">${escapeHTML(famLeft.address)}</p>
+              </div>
+              <div class="hr-card-fam-col">
+                <h4>${escapeHTML(famRight.parentsTitle)}</h4>
+                <p>${escapeHTML(famRight.father)}</p>
+                <p>${escapeHTML(famRight.mother)}</p>
+                <p class="hr-card-fam-child">${escapeHTML(famRightRole)}</p>
+                <p class="hr-card-fam-addr">${escapeHTML(famRight.address)}</p>
+              </div>
+            </div>
+
+            <div class="event-actions hr-card-actions">
+              <a class="btn btn-outline hr-pulse-soft" href="${escapeHTML(satEv.mapUrl)}" target="_blank" rel="noopener">Xem bản đồ</a>
+              <button type="button" class="btn btn-primary" data-cal-event="${escapeHTML(satEv.id)}">Thêm vào lịch</button>
+            </div>
           </div>
-        </div>
-      `
-      )
-      .join("");
+        </article>
+
+        <div class="hr-diptych-fold" aria-hidden="true"><span>囍</span></div>
+
+        <!-- CÁNH PHẢI: CHỦ NHẬT 17.01.2027 — LỄ THÀNH HÔN / LỄ VU QUY -->
+        <article class="hr-diptych-leaf hr-diptych-leaf--right">
+          <img class="hr-diptych-floral" src="./assets/images/theme/calla-bouquet.svg" alt="" aria-hidden="true" />
+          <div class="hr-diptych-arch">
+            <div class="hr-card-day-pill hr-card-day-pill--wine">${escapeHTML(sunEv.dayLabel || "Ngày 02 · Chủ Nhật")}</div>
+            <div class="hr-card-kicker">Trân trọng kính mời</div>
+            <div class="hr-card-guest-line"><span>${escapeHTML(guestName)}</span></div>
+
+            <p class="hr-card-ceremony-lead">${ceremonyLead}</p>
+
+            <div class="hr-card-couple">
+              <span>${escapeHTML(coupleFirst)}</span>
+              <em class="hr-card-amp">&amp;</em>
+              <span>${escapeHTML(coupleSecond)}</span>
+            </div>
+
+            <div class="hr-card-venue-box">
+              <div class="hr-card-venue-sub">Được tổ chức tại</div>
+              <div class="hr-card-venue-label">${escapeHTML(sunEv.venue)}</div>
+              <div class="hr-card-venue-addr">${pinSvg}<span>${escapeHTML(sunEv.address)}</span></div>
+            </div>
+
+            <div class="hr-card-datetime hr-card-datetime--main">
+              <div class="hr-card-time-line">Vào lúc <strong>${escapeHTML(sunEv.timeText || sunEv.time)}</strong> · ${escapeHTML(sunEv.weekday || "Chủ Nhật")}</div>
+              <div class="hr-card-big-date">${escapeHTML(sunDate.d)}<span>·</span>${escapeHTML(sunDate.m)}<span>·</span>${escapeHTML(sunDate.y)}</div>
+              <div class="hr-card-lunar">(${escapeHTML(sunEv.lunarDate || "Tức ngày 10 tháng 12 năm Bính Ngọ")})</div>
+            </div>
+
+            <div class="hr-card-blessing">
+              <p>Sự hiện diện của Quý vị là niềm vinh dự cho gia đình chúng tôi.</p>
+              <p class="hr-card-script-note">Rất hân hạnh được đón tiếp!</p>
+            </div>
+
+            <div class="event-actions hr-card-actions">
+              <a class="btn btn-outline hr-pulse-soft" href="${escapeHTML(sunEv.mapUrl)}" target="_blank" rel="noopener">Xem bản đồ</a>
+              <button type="button" class="btn btn-primary" data-cal-event="${escapeHTML(sunEv.id)}">Thêm vào lịch</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    `;
+
+    eventsGrid.querySelectorAll("[data-cal-event]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ev = cfg.events.find((e) => e.id === btn.dataset.calEvent);
+        if (ev) window.WeddingCalendar.openModal(ev, sideEvents, coupleNames);
+      });
+    });
+
+    if (tlCard) {
+      const timelineRows =
+        activeSide === "bride"
+          ? [
+              { day: "T7 · 16.01", time: satEv.time, title: satEv.title, sub: `${satEv.venue} · ${satEv.address}` },
+              { day: "CN · 17.01", time: sunEv.time, title: sunEv.title, sub: `${sunEv.venue} · ${sunEv.address}` },
+              { day: "CN · 17.01", time: "09:15", title: "Lễ rước dâu", sub: "Đón dâu từ tư gia nhà gái về tư gia nhà trai" },
+            ]
+          : [
+              { day: "T7 · 16.01", time: satEv.time, title: satEv.title, sub: `${satEv.venue} · ${satEv.address}` },
+              { day: "CN · 17.01", time: sunEv.time, title: sunEv.title, sub: `${sunEv.venue} · ${sunEv.address}` },
+              { day: "CN · 17.01", time: "11:30", title: "Tiệc mừng chung vui", sub: `${sunEv.venue} · ${sunEv.address}` },
+            ];
+
+      tlCard.innerHTML = timelineRows
+        .map(
+          (row) => `
+          <div class="hr-tl-row">
+            <div class="hr-tl-time">
+              <span class="hr-tl-day-tag">${escapeHTML(row.day)}</span>
+              <strong>${escapeHTML(row.time)}</strong>
+            </div>
+            <div class="hr-tl-dot" aria-hidden="true"></div>
+            <div class="hr-tl-info">
+              <strong>${escapeHTML(row.title)}</strong>
+              <span>${escapeHTML(row.sub)}</span>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    if (sideTabs) {
+      sideTabs.querySelectorAll("[data-event-side]").forEach((b) => {
+        const active = b.dataset.eventSide === activeSide;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+  }
+
+  renderEventsDiptych(activeSide);
+
+  if (sideTabs) {
+    sideTabs.querySelectorAll("[data-event-side]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        renderEventsDiptych(tab.dataset.eventSide);
+      });
+    });
   }
 
   // 5. Album & Lightbox
@@ -577,7 +709,11 @@
   const rsvpSubmit = document.getElementById("rsvp-submit-btn");
   const rsvpMessage = formMessage(rsvpSubmit);
   const savedRsvp = readSaved(storageRsvpKey);
-  const rsvpState = { status: "Chắc chắn đến", side: "Nhà gái", guests: "1" };
+  const rsvpState = {
+    status: "Chắc chắn đến",
+    side: urlSide === "groom" ? "Nhà trai" : "Nhà gái",
+    guests: "1",
+  };
 
   if (typeof savedRsvp?.id === "string") {
     rsvpName.input.value = savedRsvp.name;
@@ -679,8 +815,10 @@
   });
 
   document.getElementById("rsvp-add-cal").addEventListener("click", () => {
-    const party = cfg.events[cfg.events.length - 1];
-    if (party) window.WeddingCalendar.openModal(party, cfg.events, coupleNames);
+    const sideKey = rsvpState.side === "Nhà trai" ? "groom" : "bride";
+    const sideEvents = getSideEvents(sideKey);
+    const mainEv = sideEvents[1] || sideEvents[0] || cfg.events[0];
+    if (mainEv) window.WeddingCalendar.openModal(mainEv, sideEvents, coupleNames);
   });
 
   // 10. Guestbook / Lưu bút
