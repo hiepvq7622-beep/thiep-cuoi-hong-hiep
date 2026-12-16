@@ -916,18 +916,20 @@ a {
 }
 
 .hr-cal-day.is-dinner-day {
+  font-size: 20px;
   font-weight: 700;
   color: var(--hr-wine);
 }
 
 .hr-cal-day.is-dinner-day span {
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1.5px dashed rgba(107, 21, 38, 0.55);
-  background: rgba(255, 255, 255, 0.52);
+  position: relative;
+  z-index: 2;
+  transform: translateY(-1px);
+}
+
+.hr-cal-heart--dinner {
+  opacity: 0.88;
+  filter: drop-shadow(0 2px 6px rgba(107, 21, 38, 0.16));
 }
 
 .hr-cal-day.is-wedding-day {
@@ -3457,21 +3459,10 @@ a {
   }
 
   .hr-cal-day.is-dinner-day {
-  font-weight: 700;
-  color: var(--hr-wine);
-}
+    font-size: 24px;
+  }
 
-.hr-cal-day.is-dinner-day span {
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1.5px dashed rgba(107, 21, 38, 0.55);
-  background: rgba(255, 255, 255, 0.52);
-}
-
-.hr-cal-day.is-wedding-day {
+  .hr-cal-day.is-wedding-day {
     font-size: 26px;
   }
 
